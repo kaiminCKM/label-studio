@@ -1,0 +1,60 @@
+schema: review-gated
+
+# 项目上下文（AI 生成规格产物时参考）
+context: |
+  项目：Label Studio fork（label-studio，版本见 `pyproject.toml` 与根目录 `CODEBUDDY.md`）。
+  后端：Python 3.11+、Django 5.2、Django REST Framework、django-rq/RQ、Redis、PostgreSQL/SQLite，依赖用 uv 管理。
+    - `label_studio/core/`：核心模型、权限、settings、URL、通用工具与测试
+    - `label_studio/` 下业务域：projects、tasks、data_manager、data_export、data_import、io_storages、ml、ml_models、users、organizations、webhooks、fsm、session_policy、jwt_auth、labels_manager、annotation_templates
+  前端：`web/` 为 bun workspaces monorepo；主应用 `web/apps/labelstudio`（React + TypeScript + Vite），共享库 `web/libs/{core,ui,editor,datamanager,app-common,...}`；Tailwind + shadcn/ui + Jotai + TanStack Query；静态检查用 Biome，单测用 bun 脚本，E2E 用 Cypress。
+  仓库内约定：根目录 `CODEBUDDY.md`；`.codebuddy/rules/` 为团队硬约束（尤其 `修改边界/RULE.md`、`前端工程约定/RULE.md`、`Django工程约定/RULE.md`）；`.cursor/rules/` 保留上游详细规则；`DESIGN.md` 为设计系统说明。
+  权限与隔离：DRF 默认使用 `core.api_permissions.HasObjectPermission` 与 `IsAuthenticated`；涉及组织/项目数据的改动必须保持作用域过滤与对象权限。
+  验证：以 `.codebuddy/skills/project-verification/SKILL.md` 为唯一命令口径；默认做改动范围静态检查与直接受影响测试，不把全量测试当每个任务的闸门。
+  修改边界：红线区未经明确要求不改（`label_studio/core/settings/**`、`label_studio/core/urls.py`、`label_studio/core/api_permissions.py`、`label_studio/core/permissions.py`、`label_studio/jwt_auth/auth.py`、依赖清单与锁文件、CI/部署/环境配置）；谨慎区涉及共享工具、模型/迁移、前端共享库与既有测试；其余为正常业务区。
+  迁移：模型改动由 `uv run python label_studio/manage.py makemigrations` 生成迁移；长耗时 DDL/回填按 `.codebuddy/rules/Django工程约定/RULE.md` 使用异步迁移。
+  提交信息：type(scope): subject（feat/fix/docs/style/refactor/test/chore）。
+  变更工作流：新建变更默认 `review-gated`（边界先行 + 编号验收句 + 证据评审，不强制新增测试）；需要以测试为主的重变更可显式 `--schema spec-driven`。
+
+# 产物规则
+rules:
+  proposal:
+    - 变更需说明影响范围与兼容性结论（启动/配置、接口契约、数据结构、下游模块/前端）
+    - 修改边界表必须给出可匹配的文件或目录路径，不接受「相关模块」「周边代码」这类无法核对范围的表述
+    - 红线区默认列入「不改动」；确需改动时单列并写明理由与回滚方式
+  specs:
+    - 每个新增场景标题写成 `#### Scenario` 后接 `S1 <场景名>`，编号在本次变更内全局唯一、全局递增，不按能力分段
+    - 每条 THEN 必须能在代码或运行结果中核对；禁止「正确处理」「合理校验」「友好提示」这类不可判定的表述
+    - 修改既有需求时整块复制原需求（含全部场景）后再改，不写片段
+  design:
+    - 给出数据流/业务流程、文件清单（新建/修改/不动）与边界影响面；不要求测试策略章节
+  tasks:
+    - 一个任务组对应一个可核对的行为，预计 10~20 分钟完成；相邻任务组落点文件与区域高度重合时合并
+    - 每个 AI 任务项给出实现落点、覆盖的验收句编号（`S<n>`）与可直接复制的验证命令；实现落点必须是具体文件路径
+    - 验证命令遵循 `.codebuddy/skills/project-verification/SKILL.md`：后端用 ruff/pytest，前端用 biome/bun test，不默认跑全量测试
+    - 不强制每个任务新增测试；关键行为（计算、状态、权限/作用域、外部契约）写聚焦测试或给出手工验证点
+    - 任务项先判归属：AI 任务用 `- [ ]`，完成后改 `- [x]`；人工任务用 `- [H] 人工：<动作>`，不改标记、不进 CLI 进度统计、不阻断归档
+    - 人工判定四口径：需浏览器或 UI 肉眼确认、需启动服务或连真实数据库/外部依赖、需外部账号或审批、需人做取舍决策；「比较麻烦」「耗时较长」不构成理由
+    - 收尾包含：改动范围静态检查/受影响测试、`/review`（可选，不是归档前置）、触及红线/谨慎区时更新 `.codebuddy/changelog.md`、新增文件 `git add`
+
+# 操作指引
+operations:
+  apply:
+    guidance:
+      - 实施前先读目标文件与相关 `.codebuddy/rules/`，遵循最小改动原则
+      - 先读当前变更 `.openspec.yaml` 的 schema，再决定验证方式：review-gated 默认改动范围静态检查 + 直接受影响测试；spec-driven 按测试驱动
+      - 验证只在仓库根执行，完整命令形态见 `.codebuddy/skills/project-verification/SKILL.md`；单任务不跑全量 `make test` 或全量前端单测
+      - 静态检查失败先读错误并原样重跑一次，确认不是环境抖动；仍失败则修复自己引入的问题，禁止通过删除/放宽断言过关
+      - 改动触及红线区前必须停下向用户说明影响与回滚方式并获确认；触及谨慎区按修改边界流程检索引用并记录 changelog
+      - 同一文件同一区域的改动一次性完成，不拆成多轮微编辑；相邻任务组落点完全一致时合并验证
+      - 完成后立刻把 `- [ ]` 改为 `- [x]`；`- [H]` 人工项不改标记，不进进度统计
+      - 收尾时从 tasks.md 原文扫出全部 `- [H]` 人工项逐条列出并说明需要用户确认；这些项不阻断归档
+      - 提交前执行改动范围静态检查与直接受影响测试；全量回归仅在用户明确要求或合并/发布前执行
+  archive:
+    guidance:
+      - 评审命令 `/review` 是可选工具，不是归档前置：从未执行过评审且没有阻断记录的变更可直接归档，归档摘要注明「未执行评审」
+      - 若 `.codebuddy/reviews/review-<change>.md` 存在且有未处置阻断：归档前列出阻断编号；用户显式说出「忽略阻断」后才继续，并在归档摘要写明「已忽略阻断：<编号列表>」；用户未表态时不归档
+      - 归档前核对 tasks.md 不应有未完成的 `- [ ]`；存在则列出并等待用户确认，不擅自归档
+      - 归档前对本次变更范围执行改动范围静态检查（见 project-verification）；失败不归档
+      - 归档前逐条列出 tasks.md 中未答复的 `- [H]` 人工项并等待用户答复；该等待不构成阻断
+      - 用户答复人工项已完成后在该行追加「—— 用户已确认（YYYY-MM-DD）」；选择跳过时追加「—— 用户选择跳过（YYYY-MM-DD）」；两种都不改 `- [H]` 标记
+      - 归档后总结归档结果（是否执行过评审、被忽略的阻断编号、被跳过的人工项）后再结束

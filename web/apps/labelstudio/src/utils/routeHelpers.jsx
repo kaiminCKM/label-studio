@@ -32,6 +32,7 @@ export const pageSetToRoutes = (pages, config) => {
     route.modal = !!page.modal;
 
     if (page.title) route.title = page.title;
+    if (page.nav) route.nav = page.nav;
     if (page.render) route.render = page.render;
     if (page.extra) route.extra = page.extra;
 
