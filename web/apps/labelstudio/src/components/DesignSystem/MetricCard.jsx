@@ -39,7 +39,7 @@ export const MetricCard = ({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={clampedProgress}
-            aria-label={progressLabel}
+            aria-label={progressLabel ?? (typeof title === "string" ? title : undefined)}
           >
             <div className="rounded-smallest bg-primary-surface py-tightest" style={{ width: `${clampedProgress}%` }} />
           </div>

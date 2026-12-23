@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { Button } from "@humansignal/ui";
 import { IconChevronDown, IconCollapse, IconExpand } from "@humansignal/icons";
-import { LSLogo } from "../../assets/images";
+import { BrandLogo, BrandMark } from "../../assets/images";
 import { useFixedLocation, useRoutesMap } from "../../providers/RoutesProvider";
 import { buildNavGroups, isNavItemActive } from "./navigation";
 
@@ -70,7 +70,11 @@ export const AppSidebar = () => {
   return (
     <aside className={`lsf-app-shell-sidebar${collapsed ? " lsf-app-shell-sidebar_collapsed" : ""}`}>
       <div className="lsf-app-shell-sidebar__brand">
-        <LSLogo className="lsf-app-shell-sidebar__logo" alt="Label Studio Logo" />
+        {collapsed ? (
+          <BrandMark className="lsf-app-shell-sidebar__mark" role="img" aria-label="迈智数" />
+        ) : (
+          <BrandLogo className="lsf-app-shell-sidebar__logo" role="img" aria-label="迈智数" />
+        )}
       </div>
       <nav className="lsf-app-shell-sidebar__nav" aria-label="主导航">
         {collapsed ? (

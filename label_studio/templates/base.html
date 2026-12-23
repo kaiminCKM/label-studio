@@ -25,16 +25,19 @@
 
   {% block theme_colors %}
   <script nonce="{{ request.csp_nonce }}">
-    function handleThemeColor() {
-      let themeColor = window.localStorage.getItem("preferred-color-scheme");
-      if (themeColor === "Auto") {
-        themeColor = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "Dark" : "Light"
-      } else if (!themeColor) {
-        themeColor = "Light";
+    (function () {
+      var systemTheme = function () {
+        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      };
+      var applied = systemTheme();
+      try {
+        var stored = window.localStorage.getItem("preferred-color-scheme");
+        if (stored === "Dark" || stored === "Light") applied = stored.toLowerCase();
+      } catch (error) {
+        applied = systemTheme();
       }
-      document.documentElement.setAttribute("data-color-scheme", themeColor.toLowerCase());
-    }
-    handleThemeColor();
+      document.documentElement.setAttribute("data-color-scheme", applied);
+    })();
   </script>
   {% endblock %}
 

@@ -9,6 +9,8 @@ export const API_CONFIG = {
     me: "/current-user/whoami",
     hotkeys: "GET:/current-user/hotkeys/",
     updateHotkeys: "PATCH:/current-user/hotkeys/",
+    preferences: "GET:/current-user/preferences",
+    updatePreferences: "PATCH:/current-user/preferences",
 
     // Organization
     memberships: "/organizations/:pk/memberships",

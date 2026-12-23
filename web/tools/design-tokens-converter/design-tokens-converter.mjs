@@ -1159,7 +1159,15 @@ const designTokensConverter = async () => {
 };
 
 // Execute the function when this script is run directly
-if (import.meta.url === `file://${process.argv[1]}`) {
+const isMainModule = (() => {
+  try {
+    return path.resolve(fileURLToPath(import.meta.url)) === path.resolve(process.argv[1]);
+  } catch {
+    return false;
+  }
+})();
+
+if (isMainModule) {
   designTokensConverter().then((result) => {
     if (!result.success) {
       process.exit(1);

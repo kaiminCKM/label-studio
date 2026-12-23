@@ -32,6 +32,10 @@ import { AuthProvider } from "@humansignal/core/providers/AuthProvider";
 // Forms that ask for a leave guard use the app's dialog and router blocker.
 registerLeaveGuard(UnsavedChanges);
 
+if (typeof window !== "undefined" && window.APP_SETTINGS) {
+  window.APP_SETTINGS.page_title = "迈智数";
+}
+
 const baseURL = new URL(APP_SETTINGS.hostname || location.origin);
 
 const browserHistory = createBrowserHistory({

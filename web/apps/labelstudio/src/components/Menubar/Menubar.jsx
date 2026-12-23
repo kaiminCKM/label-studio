@@ -13,8 +13,8 @@ import {
   IconGithub,
   IconSlack,
 } from "@humansignal/icons";
-import { LSLogo } from "../../assets/images";
-import { Button, Avatar, ThemeToggle } from "@humansignal/ui";
+import { BrandLogo } from "../../assets/images";
+import { Button, Avatar } from "@humansignal/ui";
 import { useConfig } from "../../providers/ConfigProvider";
 import { useContextComponent, useFixedLocation } from "../../providers/RoutesProvider";
 import { useAuth } from "@humansignal/core/providers/AuthProvider";
@@ -24,6 +24,7 @@ import { Breadcrumbs } from "../Breadcrumbs/Breadcrumbs";
 import { Dropdown } from "@humansignal/ui";
 import { Hamburger } from "../Hamburger/Hamburger";
 import { Menu } from "../Menu/Menu";
+import { ThemeSubmenu } from "../AccountMenu/ThemeSubmenu";
 import { VersionNotifier, VersionProvider } from "../VersionNotifier/VersionNotifier";
 import "./Menubar.prefix.css";
 import "./MenuContent.prefix.css";
@@ -149,7 +150,7 @@ export const Menubar = ({ enabled, defaultOpened, defaultPinned, children, onSid
         <div className={menubarClass}>
           <Dropdown.Trigger dropdown={menuDropdownRef} closeOnClickOutside={!sidebarPinned}>
             <div className={`${menubarClass.elem("trigger")} main-menu-trigger`}>
-              <LSLogo className={`${menubarClass.elem("logo")}`} alt="Label Studio Logo" />
+              <BrandLogo className={`${menubarClass.elem("logo")}`} role="img" aria-label="迈智数" />
               <Hamburger opened={sidebarOpened} />
             </div>
           </Dropdown.Trigger>
@@ -178,8 +179,6 @@ export const Menubar = ({ enabled, defaultOpened, defaultPinned, children, onSid
             </div>
           </div>
 
-          <ThemeToggle />
-
           <Dropdown.Trigger
             ref={useMenuRef}
             align="right"
@@ -191,6 +190,7 @@ export const Menubar = ({ enabled, defaultOpened, defaultPinned, children, onSid
                   label="Account &amp; Settings"
                   href={pages.AccountSettingsPage.path}
                 />
+                <ThemeSubmenu />
                 {/* <Menu.Item label="Dark Mode"/> */}
                 <Menu.Item
                   icon={<AppDoorIcon />}

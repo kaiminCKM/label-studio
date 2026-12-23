@@ -12,6 +12,7 @@ import { HomePage } from "./Home/HomePage";
 import { OrganizationPage } from "./Organization";
 import { ModelsPage } from "./Organization/Models/ModelsPage";
 import { PlaceholderPage } from "./Placeholder/PlaceholderPage";
+import { DesignSystemShowcasePage } from "./DesignSystemShowcase/DesignSystemShowcasePage";
 import { pages } from "@humansignal/app-common";
 
 const withNav = (page, nav) => {
@@ -38,7 +39,7 @@ const createPlaceholderPage = (path, nav) => ({
   nav,
 });
 
-export const Pages = [
+const appPages = [
   withNav(HomePage, {
     section: "home",
     title: "首页",
@@ -91,3 +92,14 @@ export const Pages = [
     order: 70,
   }),
 ].filter(Boolean);
+
+const devPages = [
+  {
+    path: "/design-system",
+    exact: true,
+    title: "设计系统",
+    component: DesignSystemShowcasePage,
+  },
+];
+
+export const Pages = import.meta.env.DEV ? [...appPages, ...devPages] : appPages;

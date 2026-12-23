@@ -123,6 +123,11 @@ class User(UserMixin, AbstractBaseUser, PermissionsMixin, UserLastActivityMixin)
         null=True,
         help_text=_('Custom keyboard shortcuts configuration for the user interface'),
     )
+    preferences = models.JSONField(
+        _('preferences'),
+        default=dict,
+        blank=True,
+    )
 
     is_staff = models.BooleanField(
         _('staff status'), default=False, help_text=_('Designates whether the user can log into this admin site.')

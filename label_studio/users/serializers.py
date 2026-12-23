@@ -358,3 +358,15 @@ class AnonymizedUserPrimaryKeyRelatedField(serializers.PrimaryKeyRelatedField):
                 return AnnotatorReviewerFirewall.anonymized_user_id(user=value, requester=requester)
             return value.pk
         return super().to_representation(value)
+
+
+class UserPreferencesSerializer(serializers.Serializer):
+    theme = serializers.ChoiceField(choices=('light', 'dark', 'system'), required=False)
+
+    def to_internal_value(self, data):
+        if not isinstance(data, dict):
+            raise serializers.ValidationError('Preferences must be an object.')
+        unknown_fields = sorted(set(data) - set(self.fields))
+        if unknown_fields:
+            raise serializers.ValidationError({field: ['Unknown preference.'] for field in unknown_fields})
+        return super().to_internal_value(data)

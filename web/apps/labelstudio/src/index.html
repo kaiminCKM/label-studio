@@ -2,11 +2,26 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Labelstudio</title>
+  <title>迈智数</title>
   <base href="/" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <script>
+    (function () {
+      var systemTheme = function () {
+        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      };
+      var applied = systemTheme();
+      try {
+        var stored = window.localStorage.getItem("preferred-color-scheme");
+        if (stored === "Dark" || stored === "Light") applied = stored.toLowerCase();
+      } catch (error) {
+        applied = systemTheme();
+      }
+      document.documentElement.setAttribute("data-color-scheme", applied);
+    })();
+  </script>
 </head>
 <body>
 <div id="root"></div>

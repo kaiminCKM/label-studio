@@ -19,7 +19,13 @@ from rest_framework.views import APIView
 from users.functions import check_avatar
 from users.hotkeys import get_hotkey_project
 from users.models import User
-from users.serializers import HotkeysSerializer, UserSerializer, UserSerializerUpdate, WhoAmIUserSerializer
+from users.serializers import (
+    HotkeysSerializer,
+    UserPreferencesSerializer,
+    UserSerializer,
+    UserSerializerUpdate,
+    WhoAmIUserSerializer,
+)
 from users.step_up import require_step_up, verify_password
 
 logger = logging.getLogger(__name__)
@@ -459,3 +465,49 @@ class UserHotkeysAPI(APIView):
         except Exception:
             logger.exception(f'Error updating hotkeys for user {request.user.pk}')
             return Response({'error': 'Failed to update hotkeys configuration'}, status=500)
+
+
+@method_decorator(
+    name='get',
+    decorator=extend_schema(
+        tags=['Users'],
+        summary='Get user preferences',
+        description='Retrieve the current user’s platform preferences.',
+        request=None,
+        responses={
+            200: UserPreferencesSerializer,
+            401: OpenApiResponse(description='Authentication credentials were not provided or are invalid.'),
+        },
+    ),
+)
+@method_decorator(
+    name='patch',
+    decorator=extend_schema(
+        tags=['Users'],
+        summary='Update user preferences',
+        description='Partially update the current user’s platform preferences.',
+        request=UserPreferencesSerializer,
+        responses={
+            200: UserPreferencesSerializer,
+            400: OpenApiResponse(description='The preference payload is invalid.'),
+            401: OpenApiResponse(description='Authentication credentials were not provided or are invalid.'),
+        },
+    ),
+)
+class UserPreferencesAPI(APIView):
+    permission_classes = [IsAuthenticated]
+    parser_classes = (JSONParser, FormParser, MultiPartParser)
+
+    def get(self, request, *args, **kwargs):
+        preferences = request.user.preferences if isinstance(request.user.preferences, dict) else {}
+        return Response(preferences, status=200)
+
+    def patch(self, request, *args, **kwargs):
+        serializer = UserPreferencesSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=400)
+        existing = request.user.preferences if isinstance(request.user.preferences, dict) else {}
+        preferences = {**existing, **serializer.validated_data}
+        request.user.preferences = preferences
+        request.user.save(update_fields=['preferences'])
+        return Response(preferences, status=200)

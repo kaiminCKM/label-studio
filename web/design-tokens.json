@@ -531,261 +531,261 @@
       "$primary": {
         "surface": {
           "$type": "color",
-          "$value": "{@primitives.$color.$grape.700}",
+          "$value": "{@primitives.$color.$brand.600}",
           "$description": "",
           "$variable_metadata": {
             "name": "color/primary/surface",
             "figmaId": "VariableID:1519:3685",
             "modes": {
-              "light": "{@primitives.$color.$grape.700}",
-              "dark": "{@primitives.$color.$grape.600}"
+              "light": "{@primitives.$color.$brand.600}",
+              "dark": "{@primitives.$color.$brand.600}"
             }
           }
         },
         "surface-hover": {
           "$type": "color",
-          "$value": "{@primitives.$color.$grape.600}",
+          "$value": "{@primitives.$color.$brand.700}",
           "$description": "",
           "$variable_metadata": {
             "name": "color/primary/surface-hover",
             "figmaId": "VariableID:1732:4657",
             "modes": {
-              "light": "{@primitives.$color.$grape.600}",
-              "dark": "{@primitives.$color.$grape.500}"
+              "light": "{@primitives.$color.$brand.700}",
+              "dark": "{@primitives.$color.$brand.700}"
             }
           }
         },
         "surface-active": {
           "$type": "color",
-          "$value": "{@primitives.$color.$grape.800}",
+          "$value": "{@primitives.$color.$brand.800}",
           "$description": "",
           "$variable_metadata": {
             "name": "color/primary/surface-active",
             "figmaId": "VariableID:1732:4656",
             "modes": {
-              "light": "{@primitives.$color.$grape.800}",
-              "dark": "{@primitives.$color.$grape.700}"
+              "light": "{@primitives.$color.$brand.800}",
+              "dark": "{@primitives.$color.$brand.800}"
             }
           }
         },
         "surface-content": {
           "$type": "color",
-          "$value": "{@primitives.$color.$grape.000}",
+          "$value": "{@primitives.$color.$brand.000}",
           "$description": "",
           "$variable_metadata": {
             "name": "color/primary/surface-content",
             "figmaId": "VariableID:1519:3688",
             "modes": {
-              "light": "{@primitives.$color.$grape.000}",
-              "dark": "{@primitives.$color.$grape.000}"
+              "light": "{@primitives.$color.$brand.000}",
+              "dark": "{@primitives.$color.$brand.000}"
             }
           }
         },
         "surface-content-subtle": {
           "$type": "color",
-          "$value": "{@primitives.$color.$grape.100}",
+          "$value": "{@primitives.$color.$brand.100}",
           "$description": "",
           "$variable_metadata": {
             "name": "color/primary/surface-content-subtle",
             "figmaId": "VariableID:2525:25950",
             "modes": {
-              "light": "{@primitives.$color.$grape.100}",
-              "dark": "{@primitives.$color.$grape.300}"
+              "light": "{@primitives.$color.$brand.100}",
+              "dark": "{@primitives.$color.$brand.200}"
             }
           }
         },
         "surface-icon": {
           "$type": "color",
-          "$value": "{@primitives.$color.$grape.100}",
+          "$value": "{@primitives.$color.$brand.100}",
           "$description": "",
           "$variable_metadata": {
             "name": "color/primary/surface-icon",
             "figmaId": "VariableID:3368:5641",
             "modes": {
-              "light": "{@primitives.$color.$grape.100}",
-              "dark": "{@primitives.$color.$grape.100}"
+              "light": "{@primitives.$color.$brand.100}",
+              "dark": "{@primitives.$color.$brand.100}"
             }
           }
         },
         "content": {
           "$type": "color",
-          "$value": "{@primitives.$color.$grape.700}",
+          "$value": "{@primitives.$color.$brand.700}",
           "$description": "",
           "$variable_metadata": {
             "name": "color/primary/content",
             "figmaId": "VariableID:1525:3724",
             "modes": {
-              "light": "{@primitives.$color.$grape.700}",
-              "dark": "{@primitives.$color.$grape.400}"
+              "light": "{@primitives.$color.$brand.700}",
+              "dark": "{@primitives.$color.$brand.300}"
             }
           }
         },
         "content-hover": {
           "$type": "color",
-          "$value": "{@primitives.$color.$grape.400}",
+          "$value": "{@primitives.$color.$brand.600}",
           "$description": "",
           "$variable_metadata": {
             "name": "color/primary/content-hover",
             "figmaId": "VariableID:3420:32388",
             "modes": {
-              "light": "{@primitives.$color.$grape.400}",
-              "dark": "{@primitives.$color.$grape.300}"
+              "light": "{@primitives.$color.$brand.600}",
+              "dark": "{@primitives.$color.$brand.200}"
             }
           }
         },
         "content-subtle": {
           "$type": "color",
-          "$value": "{@primitives.$color.$grape.500}",
+          "$value": "{@primitives.$color.$brand.600}",
           "$description": "",
           "$variable_metadata": {
             "name": "color/primary/content-subtle",
             "figmaId": "VariableID:2525:26031",
             "modes": {
-              "light": "{@primitives.$color.$grape.500}",
-              "dark": "{@primitives.$color.$grape.500}"
+              "light": "{@primitives.$color.$brand.600}",
+              "dark": "{@primitives.$color.$brand.300}"
             }
           }
         },
         "icon": {
           "$type": "color",
-          "$value": "{@primitives.$color.$grape.500}",
+          "$value": "{@primitives.$color.$brand.500}",
           "$description": "",
           "$variable_metadata": {
             "name": "color/primary/icon",
             "figmaId": "VariableID:3367:1056",
             "modes": {
-              "light": "{@primitives.$color.$grape.500}",
-              "dark": "{@primitives.$color.$grape.400}"
+              "light": "{@primitives.$color.$brand.500}",
+              "dark": "{@primitives.$color.$brand.400}"
             }
           }
         },
         "background": {
           "$type": "color",
-          "$value": "{@primitives.$color.$grape.000}",
+          "$value": "{@primitives.$color.$brand.000}",
           "$description": "",
           "$variable_metadata": {
             "name": "color/primary/background",
             "figmaId": "VariableID:1525:3723",
             "modes": {
-              "light": "{@primitives.$color.$grape.000}",
-              "dark": "{@primitives.$color.$grape.950}"
+              "light": "{@primitives.$color.$brand.000}",
+              "dark": "{@primitives.$color.$brand.950}"
             }
           }
         },
         "emphasis": {
           "$type": "color",
-          "$value": "{@primitives.$color.$grape.100}",
+          "$value": "{@primitives.$color.$brand.100}",
           "$description": "",
           "$variable_metadata": {
             "name": "color/primary/emphasis",
             "figmaId": "VariableID:1846:12052",
             "modes": {
-              "light": "{@primitives.$color.$grape.100}",
-              "dark": "{@primitives.$color.$grape.800}"
+              "light": "{@primitives.$color.$brand.100}",
+              "dark": "{@primitives.$color.$brand.800}"
             }
           }
         },
         "emphasis-subtle": {
           "$type": "color",
-          "$value": "{@primitives.$color.$grape.000}",
+          "$value": "{@primitives.$color.$brand.000}",
           "$description": "",
           "$variable_metadata": {
             "name": "color/primary/emphasis-subtle",
             "figmaId": "VariableID:1846:12053",
             "modes": {
-              "light": "{@primitives.$color.$grape.000}",
-              "dark": "{@primitives.$color.$grape.900}"
+              "light": "{@primitives.$color.$brand.000}",
+              "dark": "{@primitives.$color.$brand.900}"
             }
           }
         },
         "border": {
           "$type": "color",
-          "$value": "{@primitives.$color.$grape.700}",
+          "$value": "{@primitives.$color.$brand.600}",
           "$description": "",
           "$variable_metadata": {
             "name": "color/primary/border",
             "figmaId": "VariableID:1741:584",
             "modes": {
-              "light": "{@primitives.$color.$grape.700}",
-              "dark": "{@primitives.$color.$grape.600}"
+              "light": "{@primitives.$color.$brand.600}",
+              "dark": "{@primitives.$color.$brand.600}"
             }
           }
         },
         "border-subtle": {
           "$type": "color",
-          "$value": "{@primitives.$color.$grape.500}",
+          "$value": "{@primitives.$color.$brand.500}",
           "$description": "",
           "$variable_metadata": {
             "name": "color/primary/border-subtle",
             "figmaId": "VariableID:2525:26012",
             "modes": {
-              "light": "{@primitives.$color.$grape.500}",
-              "dark": "{@primitives.$color.$grape.700}"
+              "light": "{@primitives.$color.$brand.500}",
+              "dark": "{@primitives.$color.$brand.700}"
             }
           }
         },
         "border-subtler": {
           "$type": "color",
-          "$value": "{@primitives.$color.$grape.300}",
+          "$value": "{@primitives.$color.$brand.300}",
           "$description": "",
           "$variable_metadata": {
             "name": "color/primary/border-subtler",
             "figmaId": "VariableID:1534:4317",
             "modes": {
-              "light": "{@primitives.$color.$grape.300}",
-              "dark": "{@primitives.$color.$grape.800}"
+              "light": "{@primitives.$color.$brand.300}",
+              "dark": "{@primitives.$color.$brand.800}"
             }
           }
         },
         "border-subtlest": {
           "$type": "color",
-          "$value": "{@primitives.$color.$grape.200}",
+          "$value": "{@primitives.$color.$brand.200}",
           "$description": "",
           "$variable_metadata": {
             "name": "color/primary/border-subtlest",
             "figmaId": "VariableID:2525:26108",
             "modes": {
-              "light": "{@primitives.$color.$grape.200}",
-              "dark": "{@primitives.$color.$grape.900}"
+              "light": "{@primitives.$color.$brand.200}",
+              "dark": "{@primitives.$color.$brand.900}"
             }
           }
         },
         "border-bold": {
           "$type": "color",
-          "$value": "{@primitives.$color.$grape.800}",
+          "$value": "{@primitives.$color.$brand.700}",
           "$description": "",
           "$variable_metadata": {
             "name": "color/primary/border-bold",
             "figmaId": "VariableID:2959:5067",
             "modes": {
-              "light": "{@primitives.$color.$grape.800}",
-              "dark": "{@primitives.$color.$grape.400}"
+              "light": "{@primitives.$color.$brand.700}",
+              "dark": "{@primitives.$color.$brand.400}"
             }
           }
         },
         "focus-outline": {
           "$type": "color",
-          "$value": "{@primitives.$color.$grape.100}",
+          "$value": "{@primitives.$color.$brand.100}",
           "$description": "",
           "$variable_metadata": {
             "name": "color/primary/focus-outline",
             "figmaId": "VariableID:1732:4211",
             "modes": {
-              "light": "{@primitives.$color.$grape.100}",
-              "dark": "{@primitives.$color.$grape.700}"
+              "light": "{@primitives.$color.$brand.100}",
+              "dark": "{@primitives.$color.$brand.700}"
             }
           }
         },
         "shadow": {
           "$type": "color",
-          "$value": "{@primitives.$color.$grape.900}",
+          "$value": "{@primitives.$color.$brand.900}",
           "$description": "",
           "$variable_metadata": {
             "name": "color/primary/shadow",
             "figmaId": "VariableID:3366:2236",
             "modes": {
-              "light": "{@primitives.$color.$grape.900}",
-              "dark": "{@primitives.$color.$grape.950}"
+              "light": "{@primitives.$color.$brand.900}",
+              "dark": "{@primitives.$color.$brand.950}"
             }
           }
         }
@@ -2338,6 +2338,162 @@
             }
           }
         }
+      },
+      "$component": {
+        "$page": {
+          "background": {
+            "$type": "color",
+            "$value": "{@primitives.$color.$sand.100}",
+            "$description": "",
+            "$variable_metadata": {
+              "name": "color/component/page/background",
+              "modes": {
+                "light": "{@primitives.$color.$sand.100}",
+                "dark": "{@primitives.$color.$sand.900}"
+              }
+            }
+          }
+        },
+        "$card": {
+          "surface": {
+            "$type": "color",
+            "$value": "{@primitives.$color.$sand.000}",
+            "$description": "",
+            "$variable_metadata": {
+              "name": "color/component/card/surface",
+              "modes": {
+                "light": "{@primitives.$color.$sand.000}",
+                "dark": "{@primitives.$color.$sand.850}"
+              }
+            }
+          },
+          "border": {
+            "$type": "color",
+            "$value": "{@primitives.$color.$sand.200}",
+            "$description": "",
+            "$variable_metadata": {
+              "name": "color/component/card/border",
+              "modes": {
+                "light": "{@primitives.$color.$sand.200}",
+                "dark": "{@primitives.$color.$sand.800}"
+              }
+            }
+          }
+        },
+        "$table": {
+          "header-surface": {
+            "$type": "color",
+            "$value": "{@primitives.$color.$sand.100}",
+            "$description": "",
+            "$variable_metadata": {
+              "name": "color/component/table/header-surface",
+              "modes": {
+                "light": "{@primitives.$color.$sand.100}",
+                "dark": "{@primitives.$color.$sand.800}"
+              }
+            }
+          },
+          "header-content": {
+            "$type": "color",
+            "$value": "{@primitives.$color.$sand.700}",
+            "$description": "",
+            "$variable_metadata": {
+              "name": "color/component/table/header-content",
+              "modes": {
+                "light": "{@primitives.$color.$sand.700}",
+                "dark": "{@primitives.$color.$sand.300}"
+              }
+            }
+          },
+          "row-surface": {
+            "$type": "color",
+            "$value": "{@primitives.$color.$sand.000}",
+            "$description": "",
+            "$variable_metadata": {
+              "name": "color/component/table/row-surface",
+              "modes": {
+                "light": "{@primitives.$color.$sand.000}",
+                "dark": "{@primitives.$color.$sand.850}"
+              }
+            }
+          },
+          "row-hover": {
+            "$type": "color",
+            "$value": "{@primitives.$color.$sand.100}",
+            "$description": "",
+            "$variable_metadata": {
+              "name": "color/component/table/row-hover",
+              "modes": {
+                "light": "{@primitives.$color.$sand.100}",
+                "dark": "{@primitives.$color.$sand.800}"
+              }
+            }
+          },
+          "border": {
+            "$type": "color",
+            "$value": "{@primitives.$color.$sand.200}",
+            "$description": "",
+            "$variable_metadata": {
+              "name": "color/component/table/border",
+              "modes": {
+                "light": "{@primitives.$color.$sand.200}",
+                "dark": "{@primitives.$color.$sand.800}"
+              }
+            }
+          }
+        },
+        "$filter-bar": {
+          "surface": {
+            "$type": "color",
+            "$value": "{@primitives.$color.$sand.000}",
+            "$description": "",
+            "$variable_metadata": {
+              "name": "color/component/filter-bar/surface",
+              "modes": {
+                "light": "{@primitives.$color.$sand.000}",
+                "dark": "{@primitives.$color.$sand.850}"
+              }
+            }
+          },
+          "border": {
+            "$type": "color",
+            "$value": "{@primitives.$color.$sand.200}",
+            "$description": "",
+            "$variable_metadata": {
+              "name": "color/component/filter-bar/border",
+              "modes": {
+                "light": "{@primitives.$color.$sand.200}",
+                "dark": "{@primitives.$color.$sand.800}"
+              }
+            }
+          }
+        },
+        "$modal": {
+          "surface": {
+            "$type": "color",
+            "$value": "{@primitives.$color.$sand.000}",
+            "$description": "",
+            "$variable_metadata": {
+              "name": "color/component/modal/surface",
+              "modes": {
+                "light": "{@primitives.$color.$sand.000}",
+                "dark": "{@primitives.$color.$sand.850}"
+              }
+            }
+          },
+          "border": {
+            "$type": "color",
+            "$value": "{@primitives.$color.$sand.200}",
+            "$description": "",
+            "$variable_metadata": {
+              "name": "color/component/modal/border",
+              "modes": {
+                "light": "{@primitives.$color.$sand.200}",
+                "dark": "{@primitives.$color.$sand.800}"
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -3701,6 +3857,129 @@
             "figmaId": "VariableID:3207:27248",
             "modes": {
               "value": "rgba(248,242,252,1.00)"
+            }
+          }
+        }
+      },
+      "$brand": {
+        "000": {
+          "$type": "color",
+          "$value": "#eff6ff",
+          "$description": "",
+          "$variable_metadata": {
+            "name": "color/brand/000",
+            "modes": {
+              "value": "rgba(239,246,255,1.00)"
+            }
+          }
+        },
+        "100": {
+          "$type": "color",
+          "$value": "#dbeafe",
+          "$description": "",
+          "$variable_metadata": {
+            "name": "color/brand/100",
+            "modes": {
+              "value": "rgba(219,234,254,1.00)"
+            }
+          }
+        },
+        "200": {
+          "$type": "color",
+          "$value": "#bfdbfe",
+          "$description": "",
+          "$variable_metadata": {
+            "name": "color/brand/200",
+            "modes": {
+              "value": "rgba(191,219,254,1.00)"
+            }
+          }
+        },
+        "300": {
+          "$type": "color",
+          "$value": "#93c5fd",
+          "$description": "",
+          "$variable_metadata": {
+            "name": "color/brand/300",
+            "modes": {
+              "value": "rgba(147,197,253,1.00)"
+            }
+          }
+        },
+        "400": {
+          "$type": "color",
+          "$value": "#60a5fa",
+          "$description": "",
+          "$variable_metadata": {
+            "name": "color/brand/400",
+            "modes": {
+              "value": "rgba(96,165,250,1.00)"
+            }
+          }
+        },
+        "500": {
+          "$type": "color",
+          "$value": "#3b82f6",
+          "$description": "",
+          "$variable_metadata": {
+            "name": "color/brand/500",
+            "modes": {
+              "value": "rgba(59,130,246,1.00)"
+            }
+          }
+        },
+        "600": {
+          "$type": "color",
+          "$value": "#2563eb",
+          "$description": "",
+          "$variable_metadata": {
+            "name": "color/brand/600",
+            "modes": {
+              "value": "rgba(37,99,235,1.00)"
+            }
+          }
+        },
+        "700": {
+          "$type": "color",
+          "$value": "#1d4ed8",
+          "$description": "",
+          "$variable_metadata": {
+            "name": "color/brand/700",
+            "modes": {
+              "value": "rgba(29,78,216,1.00)"
+            }
+          }
+        },
+        "800": {
+          "$type": "color",
+          "$value": "#1e40af",
+          "$description": "",
+          "$variable_metadata": {
+            "name": "color/brand/800",
+            "modes": {
+              "value": "rgba(30,64,175,1.00)"
+            }
+          }
+        },
+        "900": {
+          "$type": "color",
+          "$value": "#1e3a8a",
+          "$description": "",
+          "$variable_metadata": {
+            "name": "color/brand/900",
+            "modes": {
+              "value": "rgba(30,58,138,1.00)"
+            }
+          }
+        },
+        "950": {
+          "$type": "color",
+          "$value": "#172554",
+          "$description": "",
+          "$variable_metadata": {
+            "name": "color/brand/950",
+            "modes": {
+              "value": "rgba(23,37,84,1.00)"
             }
           }
         }

@@ -285,6 +285,36 @@ const designTokens = {
         subtlest: "var(--color-accent-sand-subtlest)",
       },
     },
+    component: {
+      page: {
+        background: "var(--color-component-page-background)",
+      },
+      card: {
+        surface: "var(--color-component-card-surface)",
+        border: "var(--color-component-card-border)",
+      },
+      table: {
+        header: {
+          surface: "var(--color-component-table-header-surface)",
+          content: "var(--color-component-table-header-content)",
+        },
+        row: {
+          surface: "var(--color-component-table-row-surface)",
+          hover: "var(--color-component-table-row-hover)",
+        },
+        border: "var(--color-component-table-border)",
+      },
+      filter: {
+        bar: {
+          surface: "var(--color-component-filter-bar-surface)",
+          border: "var(--color-component-filter-bar-border)",
+        },
+      },
+      modal: {
+        surface: "var(--color-component-modal-surface)",
+        border: "var(--color-component-modal-border)",
+      },
+    },
     sand: {
       100: "var(--color-sand-100)",
       200: "var(--color-sand-200)",
@@ -415,6 +445,19 @@ const designTokens = {
       900: "var(--color-fig-900)",
       950: "var(--color-fig-950)",
       "000": "var(--color-fig-000)",
+    },
+    brand: {
+      100: "var(--color-brand-100)",
+      200: "var(--color-brand-200)",
+      300: "var(--color-brand-300)",
+      400: "var(--color-brand-400)",
+      500: "var(--color-brand-500)",
+      600: "var(--color-brand-600)",
+      700: "var(--color-brand-700)",
+      800: "var(--color-brand-800)",
+      900: "var(--color-brand-900)",
+      950: "var(--color-brand-950)",
+      "000": "var(--color-brand-000)",
     },
   },
   spacing: {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AppDoorIcon, AppPersonInCircleIcon, IconBell, IconHotkeys } from "@humansignal/icons";
-import { Avatar, Button, Dropdown, ThemeToggle } from "@humansignal/ui";
+import { Avatar, Button, Dropdown } from "@humansignal/ui";
 import { useAuth } from "@humansignal/core/providers/AuthProvider";
 import { pages } from "@humansignal/app-common";
 import { HotkeyHelpDialog } from "@humansignal/app-common/pages/AccountSettings/sections/Hotkeys/Help";
@@ -10,6 +10,7 @@ import { cn } from "../../utils/bem";
 import { absoluteURL, isDefined } from "../../utils/helpers";
 import { Menu } from "../Menu/Menu";
 import { AppBreadcrumbs } from "./AppBreadcrumbs";
+import { ThemeSubmenu } from "../AccountMenu/ThemeSubmenu";
 
 const HOTKEY_HELP_SECTIONS = HOTKEY_SECTIONS.map((section) => section.id);
 
@@ -41,7 +42,6 @@ export const AppTopbar = () => {
           icon={<IconHotkeys />}
         />
         <HotkeyHelpDialog open={hotkeyHelpOpen} onOpenChange={setHotkeyHelpOpen} sections={HOTKEY_HELP_SECTIONS} />
-        <ThemeToggle />
         <Button
           variant="neutral"
           look="ghost"
@@ -60,6 +60,7 @@ export const AppTopbar = () => {
                 label="Account &amp; Settings"
                 href={pages.AccountSettingsPage.path}
               />
+              <ThemeSubmenu />
               <Menu.Item
                 icon={<AppDoorIcon />}
                 label="Log Out"
