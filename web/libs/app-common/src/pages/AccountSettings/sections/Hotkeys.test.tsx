@@ -1,3 +1,4 @@
+import { setLocale } from "@humansignal/core";
 import { ApiContext, type ApiContextType } from "@humansignal/core";
 import { ToastProvider } from "@humansignal/ui";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -6,6 +7,8 @@ import type { PropsWithChildren } from "react";
 import { Router } from "react-router-dom";
 import { leaveBlockerCallback } from "apps/labelstudio/src/components/LeaveBlocker/LeaveBlocker";
 import { HotkeysManager } from "./Hotkeys";
+
+beforeEach(() => setLocale("en-US"));
 
 interface ApiOptions {
   params?: Record<string, unknown>;

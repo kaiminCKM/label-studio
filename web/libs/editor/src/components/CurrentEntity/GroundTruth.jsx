@@ -1,11 +1,15 @@
 import { observer } from "mobx-react";
 import { StarIcon } from "@humansignal/icons";
 import { Button, Tooltip } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import { cn } from "../../utils/bem";
 import "./GroundTruth.prefix.css";
 
 export const GroundTruth = observer(({ entity, disabled = false, size = "md" }) => {
-  const title = entity.ground_truth ? "Unset this result as a ground truth" : "Set this result as a ground truth";
+  const t = useT();
+  const title = entity.ground_truth
+    ? t("editor.toolbar.unsetGroundTruthResult")
+    : t("editor.toolbar.setGroundTruthResult");
 
   return (
     !entity.skipped &&

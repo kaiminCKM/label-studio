@@ -1,3 +1,5 @@
+import { formatNumber, t } from "@humansignal/core";
+
 export class Loader extends HTMLElement {
   _loaded: number;
   _total: number;
@@ -91,10 +93,10 @@ export class Loader extends HTMLElement {
       <div class="progress">
         <div class="progress-bar-info">
           <div class="progress-bar-text">
-            <h3 id="text" class="progress-text">Loading file...</h3>
+            <h3 id="text" class="progress-text">${t("editor.actions.loadingFile")}</h3>
           </div>
           <div class="progress-bar-totals progress-text">
-            <span id="loaded">0.0 MB</span><span id="percentage">(0)%</span><span>of</span><span id="total">?? MB</span>
+            <span id="loaded">0.0 MB</span><span id="percentage">(0)%</span><span>${t("editor.actions.of")}</span><span id="total">?? MB</span>
           </div>
         </div>
         <div class="progress-bar"></div>
@@ -131,7 +133,7 @@ export class Loader extends HTMLElement {
   }
 
   convertBytesToMegabytes(bytes: number) {
-    return (bytes / 1024 / 1024).toFixed(1);
+    return formatNumber(bytes / 1024 / 1024, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   }
 
   update() {
@@ -158,11 +160,13 @@ export class Loader extends HTMLElement {
       }
       // Update the progress bar for decoding of chunks
       if (this._initializing) {
-        loadedText.innerText = `${this.loaded}`;
-        totalText.innerText = `${this.total} chunks`;
+        loadedText.innerText = formatNumber(this.loaded);
+        totalText.innerText = t("editor.actions.chunkCount", { count: this.total });
         percentageText.innerText = `(${this.value}%)`;
         return;
       }
+
+      text.innerText = t("editor.actions.loadingFile");
 
       // Indeterminate progress bar is given if no calculable total available.
       if (total < 0) {
@@ -184,7 +188,7 @@ export class Loader extends HTMLElement {
           totalText.innerText = `${this.convertBytesToMegabytes(this.total)} MB`;
           percentageText.innerText = `(${value}%)`;
         }
-        text.innerText = "Initializing...";
+        text.innerText = t("editor.actions.initializing");
         bar.classList.add("progress-bar-indeterminate");
         return;
       }

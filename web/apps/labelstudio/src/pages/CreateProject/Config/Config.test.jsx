@@ -1,4 +1,7 @@
+import { setLocale } from "@humansignal/core";
 import { render, screen } from "@testing-library/react";
+
+beforeEach(() => setLocale("en-US"));
 
 // The template is parsed with the browser's XML tools, and AsyncPage reads the bare `location` while it loads.
 globalThis.location ??= window.location;

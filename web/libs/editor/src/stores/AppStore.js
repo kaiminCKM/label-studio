@@ -3,6 +3,7 @@
 import { destroy, detach, flow, getEnv, getParent, getSnapshot, isRoot, types, walk } from "mobx-state-tree";
 
 import { uniqBy } from "@humansignal/core/lib/utils/lodash-replacements";
+import { t } from "@humansignal/core";
 import InfoModal from "../components/Infomodal/Infomodal";
 import { showConfirmModal } from "../components/Infomodal/infomodal-dispatch";
 import { Hotkey } from "../core/Hotkey";
@@ -130,10 +131,7 @@ export default types
     /**
      * Message to show when overlap is reached
      */
-    overlapReachedMessage: types.optional(
-      types.string,
-      "Annotation overlap has been reached for this task. Your draft is preserved but cannot be submitted.",
-    ),
+    overlapReachedMessage: types.optional(types.string, ""),
     /**
      * Finish of labeling
      */
@@ -490,9 +488,9 @@ export default types
       const { selected } = self.annotationStore;
 
       showConfirmModal({
-        title: "Delete all regions",
+        title: t("editor.actions.deleteAllRegionsTitle"),
         content: getEnv(self).messages.CONFIRM_TO_DELETE_ALL_REGIONS,
-        okText: "Delete",
+        okText: t("editor.actions.delete"),
         onOk: () => selected.deleteAllRegions(),
       });
     }

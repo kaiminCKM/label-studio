@@ -1,0 +1,81 @@
+export const errors = {
+  "editor.errors.required": "属性 <b>{{field}}</b> 为 <b>{{modelName}}</b> 的必填项",
+  "editor.errors.unknownTag": "名为 <b>{{value}}</b> 的标签尚未注册。引用位置：<b>{{modelName}}#{{field}}</b>。",
+  "editor.errors.tagNotFound": "名为 <b>{{value}}</b> 的标签不存在于配置中。引用位置：<b>{{modelName}}#{{field}}</b>。",
+  "editor.errors.tagUnsupported":
+    "<b>{{modelName}}</b> 的属性 <b>{{field}}</b> 无效：引用的标签为 <b>{{value}}</b>，但 <b>{{modelName}}</b> 只能控制 <b>{{validType}}</b>",
+  "editor.errors.parentTagUnexpected": "标签 <b>{{value}}</b> 必须是以下标签之一的子标签：<b>{{validType}}</b>。",
+  "editor.errors.badType":
+    "标签 <b>{{modelName}}</b> 的属性 <b>{{field}}</b> 类型无效。有效类型：<b>{{validType}}</b>。",
+  "editor.errors.internal": "内部错误。请查看浏览器控制台了解更多信息，然后重试或联系开发者。<br/>{{value}}",
+  "editor.errors.loadingAudio": "加载音频时出错。请检查任务中的 <code>{{attr}}</code> 字段。",
+  "editor.errors.loadingAudioTechnical": "技术说明：{{error}}",
+  "editor.errors.urlLabel": "URL：{{url}}",
+  "editor.errors.loadingS3":
+    "从 <code>{{attr}}</code> 值加载 URL 时出现问题。请求参数无效。如果你使用 S3，请确认已指定正确的 bucket region 名称。",
+  "editor.errors.loadingCors":
+    '从 <code>{{attr}}</code> 值加载 URL 时出现问题。很可能是因为静态服务器配置了过于宽松的 CORS。<a href="{{docsUrl}}" target="_blank">在此了解更多信息。</a>',
+  "editor.errors.loadingAlsoCheck": "另请检查：",
+  "editor.errors.urlIsValid": "URL 有效",
+  "editor.errors.networkReachable": "网络可访问",
+  "editor.errors.loadingHttp": "从 <code>{{attr}}</code> 值加载 URL 时出现问题",
+  "editor.errors.thingsToLookOutFor": "需要检查的事项：",
+  "editor.errors.urlSchemeMatches": "URL scheme 与服务 scheme 一致，例如 https 和 https",
+  "editor.errors.staticServerCors":
+    '静态服务器配置了过于宽松的 CORS，<a href={{docsUrl}} target="_blank">在此了解更多信息</a>',
+  "editor.errors.technicalDescription": "技术说明：<code>{{error}}</code>",
+  "editor.errors.urlValue": 'URL：<code><a href="{{href}}" target="_blank" rel="noreferrer">{{url}}</a></code>',
+  "editor.errors.minDate": "最小日期为 {{min}}",
+  "editor.errors.maxDate": "最大日期为 {{max}}",
+  "editor.errors.invalidDate": '日期 "{{date}}" 无效：{{errors}}。',
+  "editor.errors.dateTimeRequired": 'DateTime "{{name}}" 为必填项。',
+  "editor.errors.checkboxRequired": 'Checkbox "{{name}}" 为必填项。',
+  "editor.errors.taxonomyMaxSelected":
+    "已选选项数量（{{count}}）超过允许的最大值（{{max}}）。请先取消以下标签的多余选项：\r\n • Taxonomy（{{name}}）",
+  "editor.errors.choicesMaxSelected":
+    "已选选项数量（{{count}}）超过允许的最大值（1）。请先取消以下标签的多余选项：\r\n • Choices（{{name}}）",
+  "editor.errors.maxUsagesExceeded": "{{value}} 的使用次数不能超过 {{max}} 次",
+  "editor.errors.numberMin": "值必须大于或等于 {{min}}",
+  "editor.errors.numberMax": "值必须小于或等于 {{max}}",
+  "editor.errors.numberStep": "最接近的两个有效值为 {{lower}} 和 {{upper}}",
+  "editor.errors.invalidNumber": '数字 "{{value}}" 无效：{{errors}}。',
+  "editor.errors.numberRequired": 'Number "{{name}}" 为必填项。',
+  "editor.errors.ratingRequired": 'Rating "{{name}}" 为必填项。',
+  "editor.errors.taxonomyRequired": 'Taxonomy "{{name}}" 为必填项。',
+  "editor.errors.taxonomyAllowAddLabelsWithApi":
+    "Taxonomy 配置无效：`allowAddLabels` 不能与 `apiUrl` 一起使用。外部 taxonomy 已禁用添加/删除标签。",
+  "editor.errors.textareaRequired": 'textarea "{{name}}" 的输入为必填项。',
+  "editor.errors.textareaDuplicate": "已存在相同文本的条目。请输入不重复的文本。",
+  "editor.errors.pairwiseInvalidToName": "Pairwise 的 toName 参数不正确，必须是用逗号分隔的两个名称：name1,name2",
+  "editor.errors.invalidUrl": "URL（{{url}}）无效。",
+  "editor.errors.paragraphsUrlDataDirect": '如果使用 valuetype="url"，不要将数据直接放入任务。',
+  "editor.errors.paragraphsUrlEmpty": "URL 为空，请检查 data JSON 中的 {{value}}。",
+  "editor.errors.paragraphsSecureMode": '在 SECURE MODE 下，valuetype 默认设置为 "url"。',
+  "editor.errors.richtextDataTypeMismatch": "使用 valueType=url 时，请勿将文本直接放入任务数据。",
+  "editor.errors.richtextSecureMode": '在 SECURE MODE 下，valueType 默认设置为 "url"。',
+  "editor.errors.richtextLoadingError": "加载 URL（{{url}}）失败：{{error}}",
+  "editor.errors.paragraphsNotArray": "提供的数据不是数组",
+  "editor.errors.paragraphsNameKeyNotFound": '"{{key}}" 字段未在任务数据中找到；请检查 <b>nameKey</b> 参数',
+  "editor.errors.paragraphsTextKeyNotFound": '"{{key}}" 字段未在任务数据中找到；请检查 <b>textKey</b> 参数',
+  "editor.errors.paragraphsWrongFormat":
+    '任务数据（提供为 <b>{{value}}</b>）格式错误。<br/>它应为对象数组，字段由 <b>nameKey</b>（默认 "author"）和 <b>textKey</b>（默认 "text"）定义',
+  "editor.errors.timeseriesTimeColumnNonNumbers": "看起来你的 <b>timeColumn</b>（{{column}}）包含非数字值。",
+  "editor.errors.timeseriesTimeFormatRequired": "如果值是日期时间，必须使用 <b>timeFormat</b> 参数。",
+  "editor.errors.timeseriesFirstWrongValues": "首批错误值：{{values}}",
+  "editor.errors.timeseriesReadDocsLink": '<a href="{{docsUrl}}" target="_blank">阅读文档</a>了解详情。',
+  "editor.errors.timeseriesTimeColumnNonSequential": "<b>timeColumn</b>（{{column}}）必须单调递增且按顺序排列。",
+  "editor.errors.timeseriesTimeColumnUnparsable": "<b>timeColumn</b>（{{column}}）无法解析。",
+  "editor.errors.timeseriesTimeFormatMismatch": "你的 <b>timeFormat</b>：{{format}}。它应与此类值兼容。",
+  "editor.errors.timeseriesMicrosecondsNotSupported":
+    "<b>注意：</b>D3 不支持 %f（微秒）。请改用 %L（毫秒），并将数据转换为 3 位毫秒。",
+  "editor.errors.timeseriesValueRequired":
+    '当 <b>valuetype="url"</b> 时，必须为 <b>{{name}}</b> 提供 <b>value</b> 属性',
+  "editor.errors.timeseriesUrlNotFound": "在任务的 <b>{{field}}</b> 字段中找不到 url",
+  "editor.errors.timeseriesCsvParseError": "CSV 解析出错：{{error}}<br>URL：{{url}}",
+  "editor.errors.timeseriesKeyColumnNotFound":
+    '数据中找不到 <b>{{column}}</b>。使用 <b>valueType="url"</b> 加载数据，或对无表头 CSV 使用列索引',
+  "editor.errors.videoVectorFrameBlockedTooltip": "请关闭已打开的 VideoVector 或将其删除，以切换帧",
+  "editor.errors.attributeNameNotAllowed": "属性 <b>name</b> 不允许用于标签 <b>{{tagName}}</b>。",
+  "editor.errors.perItemIncompatible":
+    "属性 <b>perItem</b> 与属性 <b>perRegion</b> 不兼容。它们定义两种不同的模式。不过即使 Object 标签使用 multi-item 模式，<b>perRegion</b> 也能正常工作。",
+} satisfies Record<string, string>;

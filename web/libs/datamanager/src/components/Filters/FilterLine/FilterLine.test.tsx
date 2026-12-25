@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { destroy, types, unprotect } from "mobx-state-tree";
-import { afterEach, describe, expect, it, mock } from "bun:test";
+import { beforeEach, afterEach, describe, expect, it, mock } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { observer } from "mobx-react";
 import { TabStore } from "../../../stores/Tabs/store";
 import { FilterLines } from "../Filters";
@@ -296,6 +297,8 @@ const createNumberFilter = () => {
   root.viewsStore.selected = 1;
   return { root, view: root.viewsStore.views[0], filter: root.viewsStore.views[0].filters[0] };
 };
+
+beforeEach(() => setLocale("en-US"));
 
 describe("Dimension result filter cardinality (FIT-2241)", () => {
   let root: ReturnType<typeof RootStore.create> | null = null;

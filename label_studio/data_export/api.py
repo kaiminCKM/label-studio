@@ -682,8 +682,9 @@ def async_convert(converted_format_id, export_type, project, hostname, download_
     file_path = f'{project.id}/{file_name}'  # finally file will be in settings.DELAYED_EXPORT_DIR/project.id/file_name
     file_ = File(converted_file, name=file_path)
     converted_format.file.save(file_path, file_)
+    converted_format.file_size = converted_format.file.size
     converted_format.status = ConvertedFormat.Status.COMPLETED
-    converted_format.save(update_fields=['file', 'status'])
+    converted_format.save(update_fields=['file', 'file_size', 'status'])
 
 
 def set_convert_background_failure(job, connection, type, value, traceback_obj):

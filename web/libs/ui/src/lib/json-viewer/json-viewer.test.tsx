@@ -1,3 +1,4 @@
+import { setLocale } from "@humansignal/core";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { JsonViewer } from "./json-viewer";
 import * as jsonEditReactModule from "json-edit-react";
@@ -12,6 +13,8 @@ declare global {
 }
 
 const mockMatchNode = mock(() => false);
+
+beforeEach(() => setLocale("en-US"));
 
 describe("JsonViewer filtered search", () => {
   beforeEach(() => {

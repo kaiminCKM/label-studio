@@ -1,4 +1,5 @@
 import type { StepUpChallenge } from "@humansignal/core";
+import { setLocale } from "@humansignal/core";
 import * as sameOriginFetchModule from "@humansignal/core/lib/api-proxy/same-origin-fetch";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
@@ -52,6 +53,8 @@ const Screen = ({
     </div>
   );
 };
+
+beforeEach(() => setLocale("en-US"));
 
 describe("StepUpProvider", () => {
   let verify: ReturnType<typeof spyOn>;

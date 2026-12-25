@@ -1,7 +1,8 @@
 import type { FC } from "react";
+import { useT } from "@humansignal/core";
 import { Radio } from "@humansignal/ui";
 import { FormRadioGroup, FormSection, useFormValue, formStack } from "../../../forms";
-import type { ProviderConfig } from "../types/common";
+import { resolveText, type ProviderConfig } from "../types/common";
 import type { StorageForm } from "../values";
 
 interface ProviderSelectionStepProps {
@@ -20,18 +21,25 @@ const UnavailableNotice = ({ provider }: { provider: ProviderConfig }) => {
 };
 
 export const ProviderSelectionStep = ({ form, providers, onPick }: ProviderSelectionStepProps) => {
+  const t = useT();
   const selected = providers[useFormValue(form, "provider")];
 
   return (
     <div className={formStack}>
-      <FormRadioGroup form={form} name="provider" variant="card" label="Storage Provider" required>
+      <FormRadioGroup
+        form={form}
+        name="provider"
+        variant="card"
+        label={t("settings.storageForm.storageProvider")}
+        required
+      >
         {Object.values(providers).map((provider) => {
           const Icon = provider.icon;
           return (
             <Radio
               key={provider.name}
               value={provider.name}
-              label={provider.title}
+              label={resolveText(provider.title)}
               // The badge sits under the name with a little more room than a line of text would.
               description={
                 provider.badge ? <span className="mt-tighter inline-flex">{provider.badge}</span> : undefined

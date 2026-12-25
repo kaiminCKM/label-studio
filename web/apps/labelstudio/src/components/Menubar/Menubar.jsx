@@ -18,6 +18,7 @@ import { Button, Avatar } from "@humansignal/ui";
 import { useConfig } from "../../providers/ConfigProvider";
 import { useContextComponent, useFixedLocation } from "../../providers/RoutesProvider";
 import { useAuth } from "@humansignal/core/providers/AuthProvider";
+import { useT } from "@humansignal/core";
 import { cn } from "../../utils/bem";
 import { absoluteURL, isDefined } from "../../utils/helpers";
 import { Breadcrumbs } from "../Breadcrumbs/Breadcrumbs";
@@ -25,6 +26,7 @@ import { Dropdown } from "@humansignal/ui";
 import { Hamburger } from "../Hamburger/Hamburger";
 import { Menu } from "../Menu/Menu";
 import { ThemeSubmenu } from "../AccountMenu/ThemeSubmenu";
+import { LanguageSubmenu } from "../AccountMenu/LanguageSubmenu";
 import { VersionNotifier, VersionProvider } from "../VersionNotifier/VersionNotifier";
 import "./Menubar.prefix.css";
 import "./MenuContent.prefix.css";
@@ -64,6 +66,7 @@ const RightContextMenu = ({ className, ...props }) => {
 };
 
 export const Menubar = ({ enabled, defaultOpened, defaultPinned, children, onSidebarToggle, onSidebarPin }) => {
+  const t = useT();
   const menuDropdownRef = useRef();
   const useMenuRef = useRef();
   const { user, isLoading } = useAuth();
@@ -165,7 +168,7 @@ export const Menubar = ({ enabled, defaultOpened, defaultPinned, children, onSid
               <Button
                 variant="neutral"
                 look="outlined"
-                tooltip="Keyboard Shortcuts"
+                tooltip={t("shell.keyboardShortcuts")}
                 data-testid="hotkeys-button"
                 size="small"
                 onClick={() => setHotkeyHelpOpen(true)}
@@ -187,14 +190,14 @@ export const Menubar = ({ enabled, defaultOpened, defaultPinned, children, onSid
               <Menu>
                 <Menu.Item
                   icon={<AppPersonInCircleIcon />}
-                  label="Account &amp; Settings"
+                  label={t("account.settings")}
                   href={pages.AccountSettingsPage.path}
                 />
                 <ThemeSubmenu />
-                {/* <Menu.Item label="Dark Mode"/> */}
+                <LanguageSubmenu />
                 <Menu.Item
                   icon={<AppDoorIcon />}
-                  label="Log Out"
+                  label={t("account.logout")}
                   href={absoluteURL("/logout")}
                   data-external
                   onClick={(e) => {
@@ -213,7 +216,7 @@ export const Menubar = ({ enabled, defaultOpened, defaultPinned, children, onSid
                       className={cn("newsletter-menu-item").toClassName()}
                       href={pages.AccountSettingsPage.path}
                     >
-                      <span>Please check new notification settings in the Account & Settings page</span>
+                      <span>{t("account.newsletter")}</span>
                       <span className={cn("newsletter-menu-badge").toClassName()} />
                     </Menu.Item>
                   </>
@@ -226,7 +229,7 @@ export const Menubar = ({ enabled, defaultOpened, defaultPinned, children, onSid
                 type="button"
                 variant="neutral"
                 look="ghost"
-                aria-label={`${accountMenuOpened ? "Close" : "Open"} account menu`}
+                aria-label={t(accountMenuOpened ? "shell.closeAccountMenu" : "shell.openAccountMenu")}
                 aria-haspopup="menu"
                 aria-expanded={accountMenuOpened}
               >
@@ -234,7 +237,7 @@ export const Menubar = ({ enabled, defaultOpened, defaultPinned, children, onSid
                   size="large"
                   user={user}
                   isInProgress={isLoading}
-                  indicator={showNewsletterDot && { variant: "primary", label: "Newsletter sign-up" }}
+                  indicator={showNewsletterDot && { variant: "primary", label: t("shell.newsletterAria") }}
                 />
               </Button>
             </div>
@@ -254,9 +257,15 @@ export const Menubar = ({ enabled, defaultOpened, defaultPinned, children, onSid
               style={{ width: 240 }}
             >
               <Menu>
-                <Menu.Item label="Home" to="/" icon={<AppHomeIcon />} data-external exact />
-                <Menu.Item label="Projects" to="/projects" icon={<AppFolderIcon />} data-external exact />
-                <Menu.Item label="Organization" to="/organization" icon={<AppPeopleIcon />} data-external exact />
+                <Menu.Item label={t("nav.item.home")} to="/" icon={<AppHomeIcon />} data-external exact />
+                <Menu.Item label={t("projects.title")} to="/projects" icon={<AppFolderIcon />} data-external exact />
+                <Menu.Item
+                  label={t("organization.title")}
+                  to="/organization"
+                  icon={<AppPeopleIcon />}
+                  data-external
+                  exact
+                />
 
                 <Menu.Spacer />
 
@@ -268,7 +277,12 @@ export const Menubar = ({ enabled, defaultOpened, defaultPinned, children, onSid
                   icon={<AppTerminalIcon />}
                   target="_blank"
                 />
-                <Menu.Item label="Docs" href="https://labelstud.io/guide" icon={<IconBook />} target="_blank" />
+                <Menu.Item
+                  label={t("ui.menu.docs")}
+                  href="https://labelstud.io/guide"
+                  icon={<IconBook />}
+                  target="_blank"
+                />
                 <Menu.Item
                   label="GitHub"
                   href="https://github.com/HumanSignal/label-studio"
@@ -294,7 +308,7 @@ export const Menubar = ({ enabled, defaultOpened, defaultPinned, children, onSid
                   onClick={sidebarPin}
                   active={sidebarPinned}
                 >
-                  {sidebarPinned ? "Unpin menu" : "Pin menu"}
+                  {sidebarPinned ? t("ui.menu.unpin") : t("ui.menu.pin")}
                 </Menu.Item>
               </Menu>
             </Dropdown>

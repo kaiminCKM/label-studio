@@ -25,7 +25,7 @@ import ResizeObserver from "../../../utils/resize-observer";
 import { clamp, isDefined } from "../../../utils/utilities";
 import "./Video.prefix.css";
 import { VideoRegions } from "./VideoRegions";
-import { ff } from "@humansignal/core";
+import { ff, useT } from "@humansignal/core";
 import { InteractiveOverlayHost } from "../../../ml-interactive/InteractiveOverlayHost";
 import { InteractiveActionsBar } from "../../../ml-interactive/InteractiveActionsBar";
 
@@ -131,7 +131,7 @@ const VideoConfig = observer(({ item }) => {
   );
 });
 
-export const VIDEO_VECTOR_FRAME_BLOCKED_TOOLTIP = "Close the open VideoVector or delete it to change frames";
+export const VIDEO_VECTOR_FRAME_BLOCKED_TOOLTIP = "editor.errors.videoVectorFrameBlockedTooltip";
 
 const hasFrameBlockingClosableVideoVector = (item) => {
   return item.regs?.some((reg) => {
@@ -144,6 +144,7 @@ const hasFrameBlockingClosableVideoVector = (item) => {
 };
 
 const HtxVideoView = ({ item, store }) => {
+  const translate = useT();
   if (!item._value) return null;
 
   const limitCanvasDrawingBoundaries = !store.settings.videoDrawOutside;
@@ -575,7 +576,7 @@ const HtxVideoView = ({ item, store }) => {
 
   const regions = item.regs.map((reg) => {
     const color = reg.style?.fillcolor ?? reg.tag?.fillcolor ?? defaultStyle.fillcolor;
-    const label = reg.labels.join(", ") || "Empty";
+    const label = reg.labels.join(", ") || translate("editor.actions.empty");
     const timeline = reg.type.includes("timeline");
     const sequence = reg.sequence;
 
@@ -690,7 +691,7 @@ const HtxVideoView = ({ item, store }) => {
             controls={{ FramesControl: true }}
             readonly={item.annotation?.isReadOnly()}
             navigationBlocked={hasFrameBlockingClosableVideoVector(item)}
-            navigationBlockedTooltip={VIDEO_VECTOR_FRAME_BLOCKED_TOOLTIP}
+            navigationBlockedTooltip={translate(VIDEO_VECTOR_FRAME_BLOCKED_TOOLTIP)}
             customControls={[
               {
                 position: "left",
@@ -703,10 +704,10 @@ const HtxVideoView = ({ item, store }) => {
                         inline={isFullScreen}
                         content={
                           <Menu size="auto" closeDropdownOnItemClick={false}>
-                            <Menu.Item onClick={zoomIn}>Zoom In</Menu.Item>
-                            <Menu.Item onClick={zoomOut}>Zoom Out</Menu.Item>
-                            <Menu.Item onClick={zoomToFit}>Zoom To Fit</Menu.Item>
-                            <Menu.Item onClick={zoomReset}>Zoom 100%</Menu.Item>
+                            <Menu.Item onClick={zoomIn}>{translate("editor.actions.videoZoomIn")}</Menu.Item>
+                            <Menu.Item onClick={zoomOut}>{translate("editor.actions.videoZoomOut")}</Menu.Item>
+                            <Menu.Item onClick={zoomToFit}>{translate("editor.actions.videoZoomToFit")}</Menu.Item>
+                            <Menu.Item onClick={zoomReset}>{translate("editor.actions.videoZoomReset")}</Menu.Item>
                           </Menu>
                         }
                       >

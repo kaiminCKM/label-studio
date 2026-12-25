@@ -8,6 +8,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { ToastType, useToast } from "@humansignal/ui";
+import { t } from "@humansignal/core";
 import { sameOriginFetch } from "@humansignal/core/lib/api-proxy/same-origin-fetch";
 import type { InteractiveController } from "../controller";
 import type { PromptBox, PromptPoint } from "./types";
@@ -132,27 +133,27 @@ export function useBackendInference(item: InteractiveController | null): {
       const store = item.annotation?.store;
       const projectId = store?.project?.id ?? window.DM?.project?.id;
       if (!projectId) {
-        reportError("Cannot determine project ID");
+        reportError(t("editor.panels.errorCannotDetermineProjectId"));
         return;
       }
 
       try {
         const res = await fetch(`${API_BASE}/api/ml/?project=${projectId}&is_interactive=true`);
         if (!res.ok) {
-          reportError(`Failed to fetch ML backends: HTTP ${res.status}`);
+          reportError(t("editor.panels.errorFetchMlBackends", { status: res.status }));
           return;
         }
         const data = await res.json();
         const backends = data.results ?? data;
         if (!backends?.length) {
-          reportError("No interactive ML backend connected. Go to Settings → Model to connect one.");
+          reportError(t("editor.panels.errorNoInteractiveBackend"));
           return;
         }
         if (cancelled) return;
         backendIdRef.current = backends[0].id;
         item.setState("stopped");
       } catch (err: any) {
-        if (!cancelled) reportError(err?.message ?? "Failed to resolve ML backend");
+        if (!cancelled) reportError(err?.message ?? t("editor.panels.errorResolveMlBackend"));
       }
     })();
 
@@ -222,7 +223,7 @@ export function useBackendInference(item: InteractiveController | null): {
       const store = item.annotation?.store;
       const taskId = store?.task?.id;
       if (!taskId) {
-        reportError("Cannot determine task ID");
+        reportError(t("editor.panels.errorCannotDetermineTaskId"));
         return;
       }
 
@@ -252,7 +253,7 @@ export function useBackendInference(item: InteractiveController | null): {
         if (controller.signal.aborted) return;
         if (!res.ok) {
           const text = await res.text().catch(() => `HTTP ${res.status}`);
-          reportError(`ML backend error: ${text}`);
+          reportError(t("editor.panels.errorMlBackend", { details: text }));
           return;
         }
 
@@ -279,7 +280,7 @@ export function useBackendInference(item: InteractiveController | null): {
         if (!controller.signal.aborted) item.setState("prompting");
       } catch (err: any) {
         if (err?.name === "AbortError") return;
-        reportError(err?.message ?? "ML backend request failed");
+        reportError(err?.message ?? t("editor.panels.errorMlBackendRequestFailed"));
       }
     },
     [item, reportError],
@@ -397,7 +398,7 @@ export function useBackendInference(item: InteractiveController | null): {
 
         sessionId = startResp.result[0].value?.session_id ?? null;
         if (!sessionId) {
-          reportError("Backend did not return a tracking session id");
+          reportError(t("editor.panels.errorTrackingSessionId"));
           return;
         }
 

@@ -1,5 +1,6 @@
 import type React from "react";
 import { useCallback, useState } from "react";
+import { useT } from "@humansignal/core";
 import clsx from "clsx";
 import styles from "./EditorResizer.module.css";
 
@@ -39,6 +40,7 @@ export const EditorResizer: React.FC<EditorResizerProps> = ({
   constraints,
   disabled = false,
 }) => {
+  const t = useT();
   const [isResizing, setIsResizing] = useState(false);
 
   const handleDoubleClick = useCallback(() => {
@@ -107,7 +109,7 @@ export const EditorResizer: React.FC<EditorResizerProps> = ({
       onPointerDown={handlePointerDown}
       onDoubleClick={handleDoubleClick}
       aria-disabled={disabled}
-      title={disabled ? undefined : "Drag to resize. Double-click to collapse or expand."}
+      title={disabled ? undefined : t("settings.config.editorResizerTooltip")}
     />
   );
 };

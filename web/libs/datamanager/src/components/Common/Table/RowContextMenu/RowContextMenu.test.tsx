@@ -1,6 +1,9 @@
+import { setLocale } from "@humansignal/core";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { destroy, types } from "mobx-state-tree";
 import { RowContextMenu } from "./RowContextMenu";
+
+beforeEach(() => setLocale("en-US"));
 
 describe("RowContextMenu", () => {
   const originalClipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard");

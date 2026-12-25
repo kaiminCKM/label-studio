@@ -11,6 +11,7 @@
  */
 
 import { sameOriginFetch } from "@humansignal/core/lib/api-proxy/same-origin-fetch";
+import { formatNumber, t, useT } from "@humansignal/core";
 import { Avatar, cnm, type ConfirmDialogContent } from "@humansignal/ui";
 import { IconWarning } from "@humansignal/icons";
 import { computeReviewDecisions } from "./annotation-review-logic";
@@ -45,65 +46,80 @@ const DialogBody = ({
   rejectCount,
   alreadyReviewedCount,
   totalDecisionCount,
-}: DialogBodyProps) => (
-  <div className="space-y-base">
-    <p className="text-label-small text-neutral-content-subtle">
-      Accept matching annotations and reject non-matching ones.
-    </p>
+}: DialogBodyProps) => {
+  const translate = useT();
 
-    {alreadyReviewedCount > 0 && (
-      <div className="flex items-start gap-tight rounded-small border border-warning-border bg-warning-background p-tight">
-        <IconWarning width={16} height={16} className="text-warning-content flex-shrink-0 mt-px" />
-        <p className="text-label-small text-neutral-content">
-          <strong>Warning:</strong> {alreadyReviewedCount} / {totalDecisionCount} annotations have already been
-          reviewed. This action will overwrite existing reviews.
-        </p>
-      </div>
-    )}
+  return (
+    <div className="space-y-base">
+      <p className="text-label-small text-neutral-content-subtle">{translate("editor.panels.autoReviewDescription")}</p>
 
-    <p className="text-label-small font-semibold text-neutral-content">Reviews to be applied:</p>
+      {alreadyReviewedCount > 0 && (
+        <div className="flex items-start gap-tight rounded-small border border-warning-border bg-warning-background p-tight">
+          <IconWarning width={16} height={16} className="text-warning-content flex-shrink-0 mt-px" />
+          <p className="text-label-small text-neutral-content">
+            <strong>{translate("common.warning")}:</strong>{" "}
+            {translate("editor.panels.autoReviewOverwriteWarning", {
+              reviewed: formatNumber(alreadyReviewedCount),
+              total: formatNumber(totalDecisionCount),
+            })}
+          </p>
+        </div>
+      )}
 
-    <div className="rounded-small border border-neutral-border overflow-hidden">
-      {annotatorDecisions.map((d, i) => (
-        <div
-          key={i}
-          className={cnm(
-            "flex items-center gap-tight px-base py-tight",
-            i < annotatorDecisions.length - 1 && "border-b border-neutral-border-subtle",
-          )}
-        >
-          <Avatar user={d.user} size="large" />
-          <span className="text-label-small font-medium flex-1 truncate">{d.displayName}</span>
-          <span
+      <p className="text-label-small font-semibold text-neutral-content">
+        {translate("editor.panels.reviewsToBeApplied")}
+      </p>
+
+      <div className="rounded-small border border-neutral-border overflow-hidden">
+        {annotatorDecisions.map((d, i) => (
+          <div
+            key={i}
             className={cnm(
-              "text-label-small font-semibold",
-              d.accepted ? "text-positive-content" : "text-negative-content",
+              "flex items-center gap-tight px-base py-tight",
+              i < annotatorDecisions.length - 1 && "border-b border-neutral-border-subtle",
             )}
           >
-            {d.accepted ? "Accept" : "Reject"}
-          </span>
-        </div>
-      ))}
-    </div>
+            <Avatar user={d.user} size="large" />
+            <span className="text-label-small font-medium flex-1 truncate">{d.displayName}</span>
+            <span
+              className={cnm(
+                "text-label-small font-semibold",
+                d.accepted ? "text-positive-content" : "text-negative-content",
+              )}
+            >
+              {d.accepted ? translate("editor.actions.accept") : translate("editor.actions.reject")}
+            </span>
+          </div>
+        ))}
+      </div>
 
-    <div className="flex gap-base">
-      <div
-        data-testid="kpi-accepted"
-        className="flex-1 rounded-small border border-positive-border bg-positive-background p-base text-center pb-tight"
-      >
-        <div className="text-display-medium font-bold text-positive-content py-tight">{acceptCount}</div>
-        <div className="text-label-small text-positive-content font-medium mt-tighter">Accepted</div>
-      </div>
-      <div
-        data-testid="kpi-rejected"
-        className="flex-1 rounded-small border border-negative-border bg-negative-background p-base text-center pb-tight"
-      >
-        <div className="text-display-medium font-bold text-negative-content py-tight">{rejectCount}</div>
-        <div className="text-label-small text-negative-content font-medium mt-tighter">Rejected</div>
+      <div className="flex gap-base">
+        <div
+          data-testid="kpi-accepted"
+          className="flex-1 rounded-small border border-positive-border bg-positive-background p-base text-center pb-tight"
+        >
+          <div className="text-display-medium font-bold text-positive-content py-tight">
+            {formatNumber(acceptCount)}
+          </div>
+          <div className="text-label-small text-positive-content font-medium mt-tighter">
+            {translate("editor.panels.accepted")}
+          </div>
+        </div>
+        <div
+          data-testid="kpi-rejected"
+          className="flex-1 rounded-small border border-negative-border bg-negative-background p-base text-center pb-tight"
+        >
+          <div className="text-display-medium font-bold text-negative-content py-tight">
+            {formatNumber(rejectCount)}
+          </div>
+          <div className="text-label-small text-negative-content font-medium mt-tighter">
+            {translate("editor.panels.rejected")}
+          </div>
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 // ---------------------------------------------------------------------------
 // The auto-review confirmation, rendered by the caller with ConfirmDialog
@@ -156,7 +172,7 @@ export function autoReviewConfirmation({
     if (existingReviews?.has(pk)) alreadyReviewedCount++;
     const annotator = pkToAnnotator.get(pk);
     annotatorDecisions.push({
-      displayName: annotator?.displayName ?? `Annotation #${pk}`,
+      displayName: annotator?.displayName ?? t("editor.panels.annotationHash", { id: pk }),
       user: annotator?.user ?? null,
       accepted,
     });
@@ -165,7 +181,7 @@ export function autoReviewConfirmation({
   const totalDecisionCount = annotatorDecisions.length;
 
   return {
-    title: `Review ${totalDecisionCount} Annotations against Ground Truth`,
+    title: t("editor.panels.reviewAnnotationsTitle", { count: formatNumber(totalDecisionCount) }),
     children: (
       <DialogBody
         annotatorDecisions={annotatorDecisions}
@@ -175,8 +191,8 @@ export function autoReviewConfirmation({
         totalDecisionCount={totalDecisionCount}
       />
     ),
-    okText: "Apply Reviews",
-    cancelText: "Cancel",
+    okText: t("editor.panels.applyReviews"),
+    cancelText: t("common.cancel"),
     onOk: () => {
       commitAutoReview({ decisions })
         .then(() => onCommit())

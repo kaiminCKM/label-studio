@@ -1,5 +1,6 @@
 import { type FC, type MouseEvent, useCallback, useContext, useMemo } from "react";
 import { IconInterpolationAdd, IconInterpolationRemove, IconKeypointAdd, IconKeypointDelete } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { TimelineContext } from "../../Context";
 import { ControlButton } from "../../Controls";
 import type { TimelineExtraControls } from "../../Types";
@@ -10,6 +11,7 @@ type DataType = {
 };
 
 export const Controls: FC<TimelineExtraControls<Actions, DataType>> = ({ onAction }) => {
+  const t = useT();
   const { position, regions, readonly } = useContext(TimelineContext);
   const hasSelectedRegion = regions.some(({ selected, timeline }) => selected && !timeline);
   const closestKeypoint = useMemo(() => {
@@ -69,11 +71,19 @@ export const Controls: FC<TimelineExtraControls<Actions, DataType>> = ({ onActio
 
   return (
     <>
-      <ControlButton onClick={onKeypointToggle} disabled={!hasSelectedRegion || readonly} tooltip="Toggle Keypoint">
+      <ControlButton
+        onClick={onKeypointToggle}
+        disabled={!hasSelectedRegion || readonly}
+        tooltip={t("editor.panels.toggleKeypoint")}
+      >
         {keypointIcon}
       </ControlButton>
 
-      <ControlButton onClick={onLifespanToggle} disabled={!closestKeypoint || readonly} tooltip="Toggle Interpolation">
+      <ControlButton
+        onClick={onLifespanToggle}
+        disabled={!closestKeypoint || readonly}
+        tooltip={t("editor.panels.toggleInterpolation")}
+      >
         {interpolationIcon}
       </ControlButton>
     </>

@@ -10,6 +10,7 @@ import styles from "./Paragraphs.module.css";
 import { AuthorFilter } from "./AuthorFilter";
 import { Phrases } from "./Phrases";
 import { IconHelp } from "@humansignal/icons";
+import { subscribeLocale, t } from "@humansignal/core";
 import { Toggle, Tooltip } from "@humansignal/ui";
 import { cn } from "../../../utils/bem";
 import { cnm } from "@humansignal/ui";
@@ -768,11 +769,15 @@ class HtxParagraphsView extends Component {
     if (isFF(FF_NER_SELECT_ALL)) {
       item.setViewRef(this);
     }
+
+    this.unsubscribeLocale = subscribeLocale(() => this.forceUpdate());
   }
 
   componentWillUnmount() {
     const target = document.querySelector(this.mainContentSelector);
 
+    this.unsubscribeLocale?.();
+    this.unsubscribeLocale = null;
     if (target) this._resizeObserver?.unobserve(target);
     this._resizeObserver?.disconnect();
     if (isFF(FF_NER_SELECT_ALL)) {
@@ -957,9 +962,9 @@ class HtxParagraphsView extends Component {
                   canScroll: !this.state.canScroll,
                 });
               }}
-              label={"Auto-scroll"}
+              label={t("editor.actions.autoScroll")}
             />
-            <Tooltip alignment="top-left" title="Automatically sync transcript scrolling with audio playback">
+            <Tooltip alignment="top-left" title={t("editor.actions.autoScrollTooltip")}>
               <IconHelp />
             </Tooltip>
           </div>

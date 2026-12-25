@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import { useT } from "@humansignal/core";
 import { forwardRef, type HTMLAttributes, type ReactNode, useState } from "react";
 import { CaretLeftIcon, CaretRightIcon } from "@humansignal/icons";
 import { Button } from "../button/button";
@@ -148,7 +149,7 @@ export const FloatingShelf = forwardRef<HTMLDivElement, FloatingShelfProps>(
       defaultOpen = true,
       onOpenChange,
       collapsible = false,
-      label = "Tool shelf",
+      label,
       header,
       children,
       className,
@@ -156,6 +157,8 @@ export const FloatingShelf = forwardRef<HTMLDivElement, FloatingShelfProps>(
     },
     ref,
   ) => {
+    const t = useT();
+    const resolvedLabel = label ?? t("ui.toolShelf");
     const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
     const isOpen = controlledOpen ?? uncontrolledOpen;
 
@@ -182,7 +185,7 @@ export const FloatingShelf = forwardRef<HTMLDivElement, FloatingShelfProps>(
       <div
         ref={ref}
         role="region"
-        aria-label={label}
+        aria-label={resolvedLabel}
         data-edge={edge}
         data-open={isOpen ? "true" : "false"}
         className={clsx(styles.shelf, className)}
@@ -197,7 +200,11 @@ export const FloatingShelf = forwardRef<HTMLDivElement, FloatingShelfProps>(
                 variant="neutral"
                 look="ghost"
                 size="smaller"
-                aria-label={isOpen ? `Collapse ${label}` : `Expand ${label}`}
+                aria-label={
+                  isOpen
+                    ? t("ui.collapseNamed", { label: resolvedLabel })
+                    : t("ui.expandNamed", { label: resolvedLabel })
+                }
                 aria-expanded={isOpen}
                 onClick={toggle}
               >

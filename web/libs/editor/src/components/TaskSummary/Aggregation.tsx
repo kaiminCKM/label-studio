@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { formatNumber, useT } from "@humansignal/core";
 import { cnm, Skeleton } from "@humansignal/ui";
 import { IconChevronDown } from "@humansignal/icons";
 import type { Header } from "@tanstack/react-table";
@@ -59,6 +60,7 @@ export const AggregationCell = ({
   annotations: AnnotationSummary[];
   isExpanded: boolean;
 }) => {
+  const t = useT();
   const allResults = annotations.flatMap((ann) => ann.results.filter((r) => r.from_name === control.name));
   // Exclude predictions for percentage denominator to match backend TaskAgreementAPI
   const totalAnnotations = annotations.filter((a) => a.type === "annotation").length;
@@ -136,7 +138,11 @@ export const AggregationCell = ({
         {sortedChoices.map(([choice, count]) => (
           <Chip
             key={choice}
-            prefix={`${((count / totalAnnotations) * 100).toFixed(1)}%`}
+            prefix={formatNumber(count / totalAnnotations, {
+              style: "percent",
+              minimumFractionDigits: 1,
+              maximumFractionDigits: 1,
+            })}
             colors={{ background: control.label_attrs[choice]?.background }}
             className="mr-tighter mb-tighter"
           >
@@ -164,7 +170,11 @@ export const AggregationCell = ({
         {sortedPaths.map(([path, count]) => (
           <Chip
             key={path}
-            prefix={`${((count / totalAnnotations) * 100).toFixed(1)}%`}
+            prefix={formatNumber(count / totalAnnotations, {
+              style: "percent",
+              minimumFractionDigits: 1,
+              maximumFractionDigits: 1,
+            })}
             className="mr-tighter mb-tighter"
           >
             {path}
@@ -177,12 +187,18 @@ export const AggregationCell = ({
   // Handle rating - average over annotations that have a value (matches backend TaskAgreementAPI)
   if (control.type === "rating") {
     const ratings = allResults.map((r) => resultValue(r)).filter(Boolean);
-    if (!ratings.length) return <span className="text-neutral-content-subtler text-xs italic">No ratings</span>;
+    if (!ratings.length) {
+      return <span className="text-neutral-content-subtler text-xs italic">{t("editor.panels.noRatings")}</span>;
+    }
 
     const avgRating = ratings.reduce((sum, val) => sum + val, 0) / ratings.length;
     return (
       <span className="text-sm font-medium text-neutral-content-subtle">
-        Avg: <span className="font-bold">{avgRating.toFixed(1)}</span> <span className="text-yellow-500">★</span>
+        {t("editor.panels.avgLabel")}
+        <span className="font-bold">
+          {formatNumber(avgRating, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
+        </span>{" "}
+        <span className="text-yellow-500">★</span>
       </span>
     );
   }
@@ -190,12 +206,15 @@ export const AggregationCell = ({
   // Handle number - average over annotations that have a value (matches backend TaskAgreementAPI)
   if (control.type === "number") {
     const numbers = allResults.map((r) => resultValue(r)).filter((v) => v !== null && v !== undefined);
-    if (!numbers.length) return <span className="text-neutral-content-subtler text-xs italic">No data</span>;
+    if (!numbers.length) {
+      return <span className="text-neutral-content-subtler text-xs italic">{t("editor.panels.noData")}</span>;
+    }
 
     const avg = numbers.reduce((sum, val) => sum + Number(val), 0) / numbers.length;
     return (
       <span className="text-sm font-medium text-neutral-content-subtle">
-        Avg: <span className="font-bold">{avg.toFixed(1)}</span>
+        {t("editor.panels.avgLabel")}
+        <span className="font-bold">{formatNumber(avg, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>
       </span>
     );
   }
@@ -222,12 +241,17 @@ const ApiAggregationCell = ({
   totalAnnotations: number;
   isExpanded: boolean;
 }) => {
+  const t = useT();
+
   if (!distribution || Object.keys(distribution.labels).length === 0) {
     // Check if it's a numeric type with average
     if (distribution?.average !== undefined) {
       return (
         <span className="text-sm font-medium text-neutral-content-subtle">
-          Avg: <span className="font-bold">{distribution.average.toFixed(1)}</span>
+          {t("editor.panels.avgLabel")}
+          <span className="font-bold">
+            {formatNumber(distribution.average, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
+          </span>
           {distribution.type === "rating" && <span className="text-yellow-500"> ★</span>}
         </span>
       );
@@ -245,7 +269,11 @@ const ApiAggregationCell = ({
         {sortedLabels.map(([label, count]) => (
           <Chip
             key={label}
-            prefix={`${((count / totalAnnotations) * 100).toFixed(1)}%`}
+            prefix={formatNumber(count / totalAnnotations, {
+              style: "percent",
+              minimumFractionDigits: 1,
+              maximumFractionDigits: 1,
+            })}
             colors={{ background: control.label_attrs[label]?.background }}
             className="mr-tighter mb-tighter"
           >
@@ -300,6 +328,7 @@ export const AggregationTableRow = ({
   aggregationContentKey: string;
   taskId?: number | string;
 }) => {
+  const t = useT();
   const [isExpanded, setIsExpanded] = useState(false);
   const [hasOverflow, setHasOverflow] = useState(false);
   const rowRef = useRef<HTMLTableRowElement>(null);
@@ -354,17 +383,19 @@ export const AggregationTableRow = ({
                   className="flex items-center gap-tight font-semibold text-neutral-content hover:text-neutral-content transition-colors cursor-pointer"
                 >
                   <IconChevronDown size={16} className={cnm("transition-transform", isExpanded && "rotate-180")} />
-                  Distribution
+                  {t("editor.panels.distribution")}
                 </button>
               ) : (
-                <span className="font-semibold text-neutral-content">Distribution</span>
+                <span className="font-semibold text-neutral-content">{t("editor.panels.distribution")}</span>
               )}
               {/* Show total count from API */}
               {useApiData && isFetching ? (
                 <Skeleton className="h-3.5 w-36 rounded-small mt-tightest" />
               ) : useApiData && distributionData ? (
                 <span className="text-xs text-neutral-content-subtle">
-                  {distributionData.total_annotations} annotations
+                  {t("editor.panels.annotationsCount", {
+                    count: formatNumber(distributionData.total_annotations),
+                  })}
                 </span>
               ) : null}
             </div>
@@ -378,7 +409,7 @@ export const AggregationTableRow = ({
             {useApiData && isFetching ? (
               <DistributionSkeleton />
             ) : useApiData && error ? (
-              <span className="text-neutral-content-subtler text-xs italic">Failed to load</span>
+              <span className="text-neutral-content-subtler text-xs italic">{t("editor.panels.failedToLoad")}</span>
             ) : useApiData && distributionData ? (
               <ApiAggregationCell
                 control={controls[index - 1]}

@@ -10,6 +10,7 @@ import React, {
 import { Command, CommandEmpty, CommandGroup, CommandItem, CommandList } from "@humansignal/shad/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@humansignal/shad/components/ui/popover";
 import { Badge, Spinner, Typography } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import { IconPlus } from "@humansignal/icons";
 import { cnm } from "../../utils/utils";
 import { useTagAutocomplete } from "./use-tag-autocomplete";
@@ -18,6 +19,7 @@ import styles from "./tag-autocomplete.module.css";
 
 export const TagAutocomplete = forwardRef(
   <T = string>(props: TagAutocompleteProps<T>, ref: ForwardedRef<HTMLSelectElement>) => {
+    const t = useT();
     const {
       disabled = false,
       isLoading = false,
@@ -299,7 +301,7 @@ export const TagAutocomplete = forwardRef(
                 focusInput();
               }}
             >
-              <div ref={tagsContainerRef} className={styles.tagsContainer} aria-label="Selected tags">
+              <div ref={tagsContainerRef} className={styles.tagsContainer} aria-label={t("ui.selectedTags")}>
                 {selectedOptions.map((option, index) => renderTagItem(option, index))}
 
                 <input
@@ -318,7 +320,7 @@ export const TagAutocomplete = forwardRef(
                   }}
                   disabled={disabled}
                   placeholder={placeholder}
-                  aria-label={placeholder || "Search tags"}
+                  aria-label={placeholder || t("ui.searchTags")}
                   aria-autocomplete="list"
                   aria-expanded={isOpen}
                   aria-controls="tag-autocomplete-listbox"
@@ -354,7 +356,7 @@ export const TagAutocomplete = forwardRef(
               id="tag-autocomplete-listbox"
               // biome-ignore lint/a11y/useSemanticElements: This is a combobox pattern, not a traditional select
               role="listbox"
-              aria-label="Available options"
+              aria-label={t("ui.availableOptions")}
               className="bg-neutral-background rounded-md"
             >
               {isLoading ? (
@@ -363,7 +365,9 @@ export const TagAutocomplete = forwardRef(
                 </div>
               ) : (
                 <>
-                  {filteredOptions.length === 0 && !showCreateOption && <CommandEmpty>No options found.</CommandEmpty>}
+                  {filteredOptions.length === 0 && !showCreateOption && (
+                    <CommandEmpty>{t("ui.noOptionsFound")}</CommandEmpty>
+                  )}
 
                   <CommandGroup>{filteredOptions.map((option, index) => renderOptionItem(option, index))}</CommandGroup>
 
@@ -386,9 +390,9 @@ export const TagAutocomplete = forwardRef(
                       <div className="flex items-center gap-2 w-full px-4 py-1 hover:bg-primary-emphasis-subtle hover:cursor-pointer group-focus-within:bg-primary-emphasis-subtle group-aria-selected:bg-primary-emphasis-subtle rounded-4 duration-150 ease-out">
                         <IconPlus className={styles.createIcon} />
                         <span>
-                          Add "
-                          <strong className="inline-block max-w-[200px] truncate align-bottom">{query.trim()}</strong>"
-                          tag
+                          {t("ui.addTagPrefix")}
+                          <strong className="inline-block max-w-[200px] truncate align-bottom">{query.trim()}</strong>
+                          {t("ui.addTagSuffix")}
                         </span>
                       </div>
                     </CommandItem>

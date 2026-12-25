@@ -2,7 +2,7 @@ import { atomWithMutation, atomWithQuery, queryClientAtom } from "jotai-tanstack
 import { useAtomValue } from "jotai";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";
-import { getApiInstance, useCopyText } from "@humansignal/core";
+import { getApiInstance, t, useCopyText, useT } from "@humansignal/core";
 import { useStepUp, type WithStepUp } from "../../../components/step-up/step-up-provider";
 import {
   Button,
@@ -45,7 +45,7 @@ const refreshTokenAtom = atomWithMutation((get) => {
     mutationKey: ["refresh-token"],
     async mutationFn(withStepUp: WithStepUp) {
       const api = getApiInstance();
-      const token = await withStepUp("Create an access token", () => api.invoke("accessTokenGetRefreshToken"));
+      const token = await withStepUp(t("account.token.createStepUp"), () => api.invoke("accessTokenGetRefreshToken"));
       if (!token.$meta.ok) {
         console.error(token.error);
         return "";
@@ -97,6 +97,7 @@ const revokeTokenAtom = atomWithMutation((get) => {
 });
 
 export function PersonalJWTToken() {
+  const t = useT();
   const [pendingConfirm, setPendingConfirm] = useState<ConfirmDialogContent | null>(null);
   const [dialogOpened, setDialogOpened] = useState(false);
   const tokens = useAtomValue(tokensListAtom);
@@ -107,18 +108,18 @@ export function PersonalJWTToken() {
   const revoke = useCallback(
     async (token: string) => {
       setPendingConfirm({
-        title: "Revoke Token",
-        children: `Are you sure you want to delete this access token? Any application using this token will need a new token to be able to access ${
-          window?.APP_SETTINGS?.app_name || "Label Studio"
-        }`,
-        okText: "Revoke",
+        title: t("account.token.revokeToken"),
+        children: t("account.token.revokeConfirm", {
+          app: window?.APP_SETTINGS?.app_name || "Label Studio",
+        }),
+        okText: t("account.token.revoke"),
         buttonLook: "negative",
         onOk: async () => {
           await revokeToken.mutateAsync({ token });
         },
       });
     },
-    [revokeToken],
+    [revokeToken, t],
   );
 
   const disallowAddingTokens = useMemo(() => {
@@ -142,7 +143,7 @@ export function PersonalJWTToken() {
       ) : tokens.isSuccess && tokens.data && tokens.data.length ? (
         <div className="flex flex-col gap-tight">
           <Typography variant="label" size="medium">
-            Access Token
+            {t("account.token.accessToken")}
           </Typography>
           {tokens.data.map((token, index) => (
             <div
@@ -151,25 +152,25 @@ export function PersonalJWTToken() {
             >
               <Typography variant="body" size="medium">
                 {token.expires_at
-                  ? `Expires on ${format(new Date(token.expires_at), "MMM dd, yyyy HH:mm")}`
-                  : "Personal access token"}
+                  ? t("account.token.expiresOn", { date: format(new Date(token.expires_at), "MMM dd, yyyy HH:mm") })
+                  : t("account.token.personalAccessToken")}
               </Typography>
               <Typography variant="body" size="medium" className="truncate text-neutral-content-subtlest">
                 {token.token}
               </Typography>
               <Button variant="negative" look="outlined" onClick={() => revoke(token.token)}>
-                Revoke
+                {t("account.token.revoke")}
               </Button>
             </div>
           ))}
         </div>
       ) : tokens.isError ? (
-        <Message variant="negative">Unable to load tokens list</Message>
+        <Message variant="negative">{t("account.token.unableLoad")}</Message>
       ) : null}
-      <Tooltip title="You can only have one active token" disabled={!disallowAddingTokens}>
+      <Tooltip title={t("account.token.onlyOneActive")} disabled={!disallowAddingTokens}>
         <div className="w-max">
           <Button disabled={disallowAddingTokens || dialogOpened} onClick={openDialog}>
-            Create New Token
+            {t("account.token.createNew")}
           </Button>
         </div>
       </Tooltip>
@@ -183,7 +184,7 @@ export function PersonalJWTToken() {
       <ModalWindow
         open={dialogOpened}
         onOpenChange={(open) => !open && closeDialog()}
-        title="New Auth Token"
+        title={t("account.token.newAuthToken")}
         size="medium"
         closeOnScrimClick={false}
         dataTestId="new-auth-token-modal"
@@ -195,6 +196,7 @@ export function PersonalJWTToken() {
 }
 
 function CreateTokenForm() {
+  const t = useT();
   const { data, mutate: createToken } = useAtomValue(refreshTokenAtom);
   const withStepUp = useStepUp();
   const [copy, copied] = useCopyText({ defaultText: data ?? "" });
@@ -206,22 +208,22 @@ function CreateTokenForm() {
   return (
     <div className="flex flex-col gap-base">
       <Typography variant="body" size="medium">
-        Copy your new access token from below and keep it secure.
+        {t("account.token.copyNew")}
       </Typography>
 
       <div className="flex w-full items-end gap-tight">
         <div className="min-w-0 flex-1">
-          <Input label="Access Token" readOnly value={data ?? ""} />
+          <Input label={t("account.token.accessToken")} readOnly value={data ?? ""} />
         </div>
         <Button onClick={() => copy()} disabled={copied} variant="neutral" look="outlined">
-          {copied ? "Copied!" : "Copy"}
+          {copied ? t("common.copied") : t("common.copy")}
         </Button>
       </div>
 
       {data?.expires_at && (
         <div className="flex flex-col gap-tightest">
           <Typography variant="label" size="medium">
-            Token Expiry Date
+            {t("account.token.expiryDate")}
           </Typography>
           <Typography variant="body" size="medium">
             {format(new Date(data?.expires_at), "MMM dd, yyyy HH:mm z")}
@@ -229,9 +231,8 @@ function CreateTokenForm() {
         </div>
       )}
 
-      <Message variant="warning" title="Manage your access tokens securely">
-        Do not share this key with anyone. If you suspect any keys have been compromised, you should revoke them and
-        create new ones.
+      <Message variant="warning" title={t("account.token.manageSecurely")}>
+        {t("account.token.manageSecurelyDesc")}
       </Message>
     </div>
   );

@@ -1,7 +1,10 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
+import { setLocale } from "@humansignal/core";
 import { createContext, useContext, useState } from "react";
 import { ConfirmDialog, type ConfirmDialogProps, InfoDialog } from "./confirm-dialog";
+
+beforeEach(() => setLocale("en-US"));
 
 const gone = () => waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 

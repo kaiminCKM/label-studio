@@ -7,6 +7,7 @@ import {
   IconWarning,
 } from "@humansignal/icons";
 import { Tooltip } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import chroma from "chroma-js";
 import { inject, observer } from "mobx-react";
 import Tree from "rc-tree";
@@ -374,6 +375,7 @@ const RootTitle: FC<any> = observer(
     isClassification,
     ...props
   }) => {
+    const t = useT();
     const [collapsed, setCollapsed] = useState(false);
 
     const controls = useMemo(() => {
@@ -408,7 +410,11 @@ const RootTitle: FC<any> = observer(
             )}
             {incomplete && (
               <span className={cn("outliner-item").elem("incomplete").toClassName()}>
-                <Tooltip title={`Incomplete ${item.type?.replace("region", "") ?? "region"}`}>
+                <Tooltip
+                  title={t("editor.toolbar.incompleteType", {
+                    type: item.type?.replace("region", "") ?? t("editor.toolbar.defaultRegionType"),
+                  })}
+                >
                   <IconWarning />
                 </Tooltip>
               </span>
@@ -482,6 +488,7 @@ const injector = inject(({ store }) => {
 
 const RegionControls: FC<RegionControlsProps> = injector(
   observer(({ hovered, item, entity, collapsed, regions, hasControls, type, toggleCollapsed, store }) => {
+    const t = useT();
     const { regions: regionStore } = useContext(OutlinerContext);
 
     const hidden = useMemo(() => {
@@ -541,7 +548,7 @@ const RegionControls: FC<RegionControlsProps> = injector(
       <div
         className={cn("outliner-item").elem("controls").mod({ withControls: hasControls, newUI: true }).toClassName()}
       >
-        <Tooltip title={"Confidence Score"}>
+        <Tooltip title={t("editor.toolbar.confidenceScore")}>
           <div className={cn("outliner-item").elem("control-wrapper").toClassName()}>
             <div className={cn("outliner-item").elem("control").mod({ type: "predict" }).toClassName()}>
               {item?.origin === "prediction" && <AnnotationPredictionIcon size={18} className="text-accent-fig-base" />}
@@ -567,7 +574,7 @@ const RegionControls: FC<RegionControlsProps> = injector(
                 onClick={onToggleLocked}
                 variant="neutral"
                 look="ghost"
-                tooltip={item?.locked ? "Unlock Region" : "Lock Region"}
+                tooltip={item?.locked ? t("editor.panels.unlockRegion") : t("editor.toolbar.lockRegion")}
               />
             </div>
           )}
@@ -577,8 +584,8 @@ const RegionControls: FC<RegionControlsProps> = injector(
                 variant="neutral"
                 look="ghost"
                 onClick={onToggleHidden}
-                aria-label={hidden ? "Show" : "Hide"}
-                title={hidden ? "Show" : "Hide"}
+                aria-label={hidden ? t("editor.toolbar.show") : t("editor.toolbar.hide")}
+                title={hidden ? t("editor.toolbar.show") : t("editor.toolbar.hide")}
               >
                 {hidden ? (
                   <IconEyeClosed style={{ width: 20, height: 20 }} />

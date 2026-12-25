@@ -1,0 +1,33 @@
+import type { MessageKey } from "../zh-CN";
+
+export const organization = {
+  "organization.title": "Organization",
+  "organization.people.title": "People",
+  "organization.people.email": "Email",
+  "organization.people.name": "Name",
+  "organization.people.lastActivity": "Last Activity",
+  "organization.people.apiTokensSettings": "API Tokens Settings",
+  "organization.people.showApiTokensAria": "Show API token settings",
+  "organization.people.inviteNewMemberAria": "Invite new member",
+  "organization.people.addMembers": "Add Members",
+  "organization.people.inviteMembers": "Invite members",
+  "organization.people.inviteLinkAria": "Invite link",
+  "organization.people.refreshInviteLinkAria": "Refresh invite link",
+  "organization.people.copyInviteLinkAria": "Copy invite link",
+  "organization.people.copied": "Copied!",
+  "organization.people.copyLink": "Copy link",
+  "organization.people.createdProjects": "Created Projects",
+  "organization.people.contributedTo": "Contributed to",
+  "organization.people.closeUserDetailsAria": "Close user details",
+  "organization.people.apiTokenSettingsSaved": "API Token settings saved",
+  "organization.models.title": "Models",
+  "organization.models.emptyTitle": "Create a Model",
+  "organization.models.emptyCaption": "Build a high quality model to auto-label your data using LLMs",
+  "organization.models.createAria": "Create new model",
+  "organization.people.inviteDescription":
+    "Invite members to join your Label Studio instance. People that you invite have full access to all of your projects.",
+  "organization.people.learnMore": "Learn more",
+  "organization.people.resetLink": "Reset Link",
+  "organization.people.lastActivityOn": "Last activity on: {{date}}",
+  "organization.models.create": "Create Model",
+} satisfies Record<Extract<MessageKey, `organization.${string}`>, string>;

@@ -1,7 +1,7 @@
 import { useCallback, useContext, useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { Button, Typography, Spinner, EmptyState, Card, ModalWindow } from "@humansignal/ui";
-import { useUpdatePageTitle, createTitleFromSegments } from "@humansignal/core";
+import { t, useT, useUpdatePageTitle, createTitleFromSegments } from "@humansignal/core";
 import { ArrowSquareOutIcon, GraphIcon } from "@humansignal/icons";
 import { useAPI } from "../../../providers/ApiProvider";
 import { ProjectContext } from "../../../providers/ProjectProvider";
@@ -13,13 +13,14 @@ import { StartModelTraining } from "./StartModelTraining";
 import "./MachineLearningSettings.prefix.css";
 
 export const MachineLearningSettings = () => {
+  const t = useT();
   const api = useAPI();
   const { project, fetchProject } = useContext(ProjectContext);
   const [backends, setBackends] = useState([]);
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
-  useUpdatePageTitle(createTitleFromSegments([project?.title, "Model Settings"]));
+  useUpdatePageTitle(createTitleFromSegments([project?.title, t("settings.model.pageTitle")]));
 
   const fetchBackends = useCallback(async () => {
     setLoading(true);
@@ -52,7 +53,7 @@ export const MachineLearningSettings = () => {
     <section>
       <div className="w-[42rem]">
         <Typography variant="headline" size="medium" className="mb-base">
-          Model
+          {t("settings.menu.model")}
         </Typography>
         {loading && <Spinner />}
         {loaded && backends.length === 0 && (
@@ -61,16 +62,16 @@ export const MachineLearningSettings = () => {
               size="medium"
               variant="primary"
               icon={<GraphIcon weight="bold" />}
-              title="Let's connect your first model"
-              description="Connect a machine learning model to generate live predictions for your project. Compare predictions, accelerate labeling with automatic prelabeling, and direct your team to the most impactful tasks through active learning."
+              title={t("settings.model.emptyTitle")}
+              description={t("settings.model.emptyDesc")}
               actions={
                 <Button
                   variant="primary"
                   look="filled"
                   onClick={() => showMLFormModal()}
-                  aria-label="Add machine learning model"
+                  aria-label={t("settings.model.addModelAria")}
                 >
-                  Connect Model
+                  {t("settings.model.connectModel")}
                 </Button>
               }
               footer={
@@ -81,10 +82,10 @@ export const MachineLearningSettings = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       data-testid="ml-help-link"
-                      aria-label="Learn more about machine learning models (opens in new window)"
+                      aria-label={t("settings.model.learnMoreAria")}
                       className="inline-flex items-center gap-tighter hover:underline"
                     >
-                      Learn more
+                      {t("settings.model.learnMore")}
                       <ArrowSquareOutIcon size={16} weight="bold" />
                     </a>
                   </Typography>
@@ -104,24 +105,29 @@ export const MachineLearningSettings = () => {
         {backends.length > 0 && (
           <div className="my-wide">
             <Typography size="small" className="text-neutral-content-subtler">
-              A connected model has been detected! If you wish to fetch predictions from this model, please follow these
-              steps:
+              {t("settings.model.detectedIntro")}
             </Typography>
             <Typography size="small" className="text-neutral-content-subtler mt-base">
-              1. Navigate to the <i>Data Manager</i>.
+              {t("settings.model.step1Prefix")}
+              <i>{t("settings.model.step1Italic")}</i>
+              {t("settings.model.step1Suffix")}
             </Typography>
             <Typography size="small" className="text-neutral-content-subtler mt-tighter">
-              2. Select the desired tasks.
+              {t("settings.model.step2")}
             </Typography>
             <Typography size="small" className="text-neutral-content-subtler mt-tighter">
-              3. Click on <i>Batch predictions</i> from the <i>Actions</i> menu.
+              {t("settings.model.step3Prefix")}
+              <i>{t("settings.model.step3Italic")}</i>
+              {t("settings.model.step3Middle")}
+              <i>{t("settings.model.step3Action")}</i>
+              {t("settings.model.step3Suffix")}
             </Typography>
             <Typography size="small" className="text-neutral-content-subtler mt-base">
-              If you want to use the model predictions for prelabeling, please configure this in the{" "}
+              {t("settings.model.prelabelHintPrefix")}
               <NavLink to="annotation" className="hover:underline">
-                Annotation settings
+                {t("settings.model.prelabelHintLink")}
               </NavLink>
-              .
+              {t("settings.model.prelabelHintSuffix")}
             </Typography>
           </div>
         )}
@@ -131,7 +137,7 @@ export const MachineLearningSettings = () => {
       <ModalWindow
         open={mlDialog?.kind === "train" || mlDialog?.kind === "test"}
         onOpenChange={(open) => !open && closeMlDialog()}
-        title={mlDialog?.kind === "train" ? "Start Model Training" : "Test Request"}
+        title={t(mlDialog?.kind === "train" ? "settings.model.startTrainingTitle" : "settings.model.testRequestTitle")}
         size="medium"
         dataTestId="ml-settings-modal"
       >
@@ -155,5 +161,5 @@ export const MachineLearningSettings = () => {
   );
 };
 
-MachineLearningSettings.title = "Model";
+MachineLearningSettings.title = () => t("settings.menu.model");
 MachineLearningSettings.path = "/ml";

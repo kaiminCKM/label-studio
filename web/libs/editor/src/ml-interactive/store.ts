@@ -12,6 +12,7 @@
  */
 
 import { action, decorate, observable, runInAction } from "mobx";
+import { t } from "@humansignal/core";
 
 import { fetchCapabilities, fetchInteractiveBackends } from "./api";
 import type { Capabilities, InteractiveBackend, InteractiveBinding } from "./types";
@@ -115,7 +116,7 @@ class InteractiveCapabilityStore {
       } catch (err: any) {
         runInAction(() => {
           slot.status = "error";
-          slot.error = err?.message ?? "Failed to load ML capabilities";
+          slot.error = err?.message ?? t("editor.panels.errorLoadCapabilities");
         });
       } finally {
         slot.loadPromise = null;

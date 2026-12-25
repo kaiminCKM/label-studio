@@ -1,5 +1,6 @@
 import { IconEyeClosed, IconEyeOpened, IconPlus, IconRelationLink, IconTrash, IconWarning } from "@humansignal/icons";
 import { Button, type ButtonProps } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import chroma from "chroma-js";
 import { observer } from "mobx-react";
 import { type FC, forwardRef, useMemo, useState } from "react";
@@ -38,6 +39,7 @@ export const RegionItem: FC<RegionItemProps> = observer(
     mainDetails: MainDetails,
     metaDetails: MetaDetails,
   }) => {
+    const t = useT();
     const { annotation } = region;
     const { selectedRegions: nodes } = annotation;
     const [editMode, setEditMode] = useState(false);
@@ -75,7 +77,9 @@ export const RegionItem: FC<RegionItemProps> = observer(
           <div className={cn("detailed-region").elem("warning").toClassName()}>
             <IconWarning />
             <div className={cn("detailed-region").elem("warning-text").toClassName()}>
-              Incomplete {region.type?.replace("region", "") ?? "region"}
+              {t("editor.toolbar.incompleteType", {
+                type: region.type?.replace("region", "") ?? t("editor.toolbar.defaultRegionType"),
+              })}
             </div>
           </div>
         )}
@@ -104,6 +108,7 @@ export const RegionItem: FC<RegionItemProps> = observer(
 );
 
 const RegionAction: FC<any> = observer(({ region, annotation, editMode, onEditModeChange }) => {
+  const t = useT();
   const entityButtons: JSX.Element[] = [];
 
   entityButtons.push(
@@ -121,7 +126,7 @@ const RegionAction: FC<any> = observer(({ region, annotation, editMode, onEditMo
             annotation.startLinkingMode(CREATE_RELATION_MODE, region);
           }
         }}
-        aria-label="Create Relation"
+        aria-label={t("editor.panels.createRelation")}
       >
         <IconRelationLink />
       </RegionActionButton>
@@ -135,7 +140,7 @@ const RegionAction: FC<any> = observer(({ region, annotation, editMode, onEditMo
         look={editMode ? "filled" : "ghost"}
         variant={editMode ? "primary" : "neutral"}
         onClick={() => onEditModeChange(!editMode)}
-        aria-label="Edit region's meta"
+        aria-label={t("editor.panels.editRegionMeta")}
       >
         <IconPlus />
       </RegionActionButton>
@@ -165,13 +170,13 @@ const RegionAction: FC<any> = observer(({ region, annotation, editMode, onEditMo
             displayedHotkey="region:lock"
             variant="neutral"
             look="ghost"
-            aria-label="Unlock Region"
-            tooltip="Unlock Region"
+            aria-label={t("editor.panels.unlockRegion")}
+            tooltip={t("editor.panels.unlockRegion")}
           />
         )}
         {!region.incomplete && region.hideable && (
           <RegionActionButton
-            aria-label={`${region.hidden ? "Show" : "Hide"} selected region`}
+            aria-label={region.hidden ? t("editor.toolbar.showSelectedRegion") : t("editor.toolbar.hideSelectedRegion")}
             variant="neutral"
             look="ghost"
             onClick={() => {
@@ -183,7 +188,7 @@ const RegionAction: FC<any> = observer(({ region, annotation, editMode, onEditMo
               });
               region.toggleHidden();
             }}
-            tooltip={`${region.hidden ? "Show" : "Hide"} selected region`}
+            tooltip={region.hidden ? t("editor.toolbar.showSelectedRegion") : t("editor.toolbar.hideSelectedRegion")}
           >
             {region.hidden ? <IconEyeClosed /> : <IconEyeOpened />}
           </RegionActionButton>
@@ -191,9 +196,9 @@ const RegionAction: FC<any> = observer(({ region, annotation, editMode, onEditMo
         <RegionActionButton
           variant="negative"
           look="ghost"
-          aria-label="Delete selected region"
+          aria-label={t("editor.panels.deleteSelectedRegion")}
           disabled={region.isReadOnly()}
-          tooltip="Delete selected region"
+          tooltip={t("editor.panels.deleteSelectedRegion")}
           onClick={() => {
             emitRegionDeleted(annotation.store, annotation, {
               region_id: region.id,

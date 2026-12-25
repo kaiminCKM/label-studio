@@ -1,5 +1,8 @@
+import { setLocale } from "@humansignal/core";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { AiChatPromptBar } from "./ai-chat-prompt-bar";
+
+beforeEach(() => setLocale("en-US"));
 
 describe("AiChatPromptBar", () => {
   it("renders placeholder and submit control when idle", () => {

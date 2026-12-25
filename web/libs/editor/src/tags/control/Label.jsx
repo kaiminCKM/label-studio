@@ -3,6 +3,7 @@ import { getType, types } from "mobx-state-tree";
 import ColorScheme from "pleasejs";
 
 import { Tooltip } from "@humansignal/ui";
+import { t } from "@humansignal/core";
 import InfoModal from "../../components/Infomodal/Infomodal";
 import { Label } from "../../components/Label/Label";
 import Constants from "../../core/Constants";
@@ -158,7 +159,7 @@ const Model = types
         !self.selected &&
         !self.canBeUsed(affectedRegions.filter((region) => region.results).length)
       ) {
-        InfoModal.warning(`You can't use ${self.value} more than ${self.maxUsages} time(s)`);
+        InfoModal.warning(t("editor.errors.maxUsagesExceeded", { value: self.value, max: self.maxUsages }));
         return;
       }
 

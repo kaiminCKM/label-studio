@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { LSFWrapper } from "../lsf-sdk";
 
 /**
  * The success toasts of work the user submits are flagged `isWork`, so the host can add to them (UTC-1719:
  * a note that the work was made while acting as another role). Draft autosave and failures are not work.
  */
+beforeEach(() => setLocale("en-US"));
+
 describe("LSFWrapper operation toasts", () => {
   let wrapper;
   let invoke;

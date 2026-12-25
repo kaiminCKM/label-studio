@@ -20,6 +20,7 @@
 import { observer } from "mobx-react";
 import { useCallback, useMemo } from "react";
 import { Button, SegmentedControl, Typography } from "@humansignal/ui";
+import { formatNumber, useT } from "@humansignal/core";
 
 import { useInteractiveCapabilities } from "./hooks";
 import { resolveActiveBinding } from "./resolve";
@@ -36,32 +37,35 @@ type PromptMode = "points" | "box";
  * modes get different verbs ("Click" / "Drag") and different hints,
  * because the gesture the user actually performs differs.
  */
-function statusFor(args: { state: string; promptMode: PromptMode; hasMask: boolean }): string {
-  const { state, promptMode, hasMask } = args;
+function statusFor(args: {
+  state: string;
+  promptMode: PromptMode;
+  hasMask: boolean;
+  t: ReturnType<typeof useT>;
+}): string {
+  const { state, promptMode, hasMask, t } = args;
 
   if (hasMask) {
-    return promptMode === "box"
-      ? "Mask ready — drag to redraw or Accept"
-      : "Mask ready — click to refine, alt-click to exclude, or Accept";
+    return promptMode === "box" ? t("editor.panels.statusMaskReadyBox") : t("editor.panels.statusMaskReadyPoints");
   }
 
   switch (state) {
     case "idle":
-      return "Connecting…";
+      return t("editor.panels.statusConnecting");
     case "resolving":
-      return "Resolving model…";
+      return t("editor.panels.statusResolving");
     case "stopped":
-      return "Ready";
+      return t("editor.panels.statusReady");
     case "encoding":
-      return "Processing…";
+      return t("editor.panels.statusProcessing");
     case "error":
-      return "Error";
+      return t("common.error");
     case "started":
     case "prompting":
       // Points mode lets users add negative prompts via Alt-click —
       // surface that here so the affordance is discoverable without
       // hovering over a tooltip.
-      return promptMode === "box" ? "Drag a box around the object" : "Click on the object, alt-click to exclude";
+      return promptMode === "box" ? t("editor.panels.statusDragBox") : t("editor.panels.statusClickObject");
     default:
       return state;
   }
@@ -72,6 +76,7 @@ interface InteractiveActionsBarProps {
 }
 
 export const InteractiveActionsBar = observer(({ objectTag }: InteractiveActionsBarProps) => {
+  const t = useT();
   const annotation = objectTag?.annotation;
   const store = annotation?.store;
   const projectId: number | null = store?.project?.id ?? window.DM?.project?.id ?? null;
@@ -154,7 +159,7 @@ export const InteractiveActionsBar = observer(({ objectTag }: InteractiveActions
           size="small"
           className="text-neutral-content-subtler whitespace-nowrap overflow-hidden text-ellipsis"
         >
-          Select a label to start
+          {t("editor.panels.selectLabelToStart")}
         </Typography>
       </div>
     );
@@ -177,9 +182,12 @@ export const InteractiveActionsBar = observer(({ objectTag }: InteractiveActions
   // text because the mixin has already reset to a usable state.
   const statusText = tracking
     ? controller.trackingTotal > 0
-      ? `Tracking ${controller.trackingProgress}/${controller.trackingTotal}`
-      : "Processing video…"
-    : statusFor({ state, promptMode, hasMask });
+      ? t("editor.panels.statusTracking", {
+          progress: formatNumber(controller.trackingProgress),
+          total: formatNumber(controller.trackingTotal),
+        })
+      : t("editor.panels.statusProcessingVideo")
+    : statusFor({ state, promptMode, hasMask, t });
 
   return (
     <div className={wrapperClass}>
@@ -194,8 +202,8 @@ export const InteractiveActionsBar = observer(({ objectTag }: InteractiveActions
             size="small"
             selectedOption={promptMode}
             options={[
-              { value: "points", label: "Points" },
-              { value: "box", label: "Box" },
+              { value: "points", label: t("editor.panels.points") },
+              { value: "box", label: t("editor.panels.box") },
             ]}
             onChange={handlePromptModeChange}
           />
@@ -213,17 +221,29 @@ export const InteractiveActionsBar = observer(({ objectTag }: InteractiveActions
       <div className="flex items-center gap-tight">
         {tracking && (
           <Button variant="negative" look="ghost" size="small" onClick={() => controller.cancelTracking()}>
-            Stop
+            {t("editor.panels.stop")}
           </Button>
         )}
 
         {!tracking && hasMask && (
           <>
-            <Button variant="negative" look="ghost" size="small" onClick={handleReject} tooltip="Reject (Esc)">
-              Reject
+            <Button
+              variant="negative"
+              look="ghost"
+              size="small"
+              onClick={handleReject}
+              tooltip={t("editor.panels.rejectTooltip")}
+            >
+              {t("editor.actions.reject")}
             </Button>
-            <Button variant="positive" look="filled" size="small" onClick={handleAccept} tooltip="Accept (Enter)">
-              Accept
+            <Button
+              variant="positive"
+              look="filled"
+              size="small"
+              onClick={handleAccept}
+              tooltip={t("editor.panels.acceptTooltip")}
+            >
+              {t("editor.actions.accept")}
             </Button>
             {trackable && (
               <>
@@ -232,28 +252,28 @@ export const InteractiveActionsBar = observer(({ objectTag }: InteractiveActions
                   look="outlined"
                   size="small"
                   onClick={handleTrackBackward}
-                  tooltip="Propagate mask to earlier frames"
+                  tooltip={t("editor.panels.trackBackwardTooltip")}
                   disabled={(controller.currentVideoFrame ?? 1) <= 1}
                 >
-                  Track Backward
+                  {t("editor.panels.trackBackward")}
                 </Button>
                 <Button
                   variant="primary"
                   look="outlined"
                   size="small"
                   onClick={handleTrackBoth}
-                  tooltip="Propagate mask in both directions"
+                  tooltip={t("editor.panels.trackBothTooltip")}
                 >
-                  Track Both
+                  {t("editor.panels.trackBoth")}
                 </Button>
                 <Button
                   variant="primary"
                   look="outlined"
                   size="small"
                   onClick={handleTrackForward}
-                  tooltip="Propagate mask to later frames"
+                  tooltip={t("editor.panels.trackForwardTooltip")}
                 >
-                  Track Forward
+                  {t("editor.panels.trackForward")}
                 </Button>
               </>
             )}

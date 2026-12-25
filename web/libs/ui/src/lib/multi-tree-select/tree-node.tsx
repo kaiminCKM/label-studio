@@ -1,4 +1,5 @@
 import { CaretRightIcon } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { cnb as cn } from "@humansignal/core/lib/utils/bem";
 import { memo, useEffect, useState } from "react";
 import { Button } from "../button/button";
@@ -13,6 +14,7 @@ import {
 } from "./tree-context";
 
 export const TreeNode = memo(({ id, label, children, disabled }: TreeNodeProps) => {
+  const t = useT();
   const update = useState(0)[1];
   const {
     allNodeIds,
@@ -253,7 +255,7 @@ export const TreeNode = memo(({ id, label, children, disabled }: TreeNodeProps) 
               size="small"
               look="ghost"
               variant="neutral"
-              aria-label={`${isExpanded ? "Collapse" : "Expand"} ${label}`}
+              aria-label={isExpanded ? t("ui.collapseNamed", { label }) : t("ui.expandNamed", { label })}
               aria-expanded={isExpanded}
               onClick={() => setExpanded(!isExpanded)}
             >

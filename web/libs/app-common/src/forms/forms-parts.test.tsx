@@ -1,7 +1,10 @@
-import { afterEach, describe, expect, it, mock } from "bun:test";
+import { afterEach, describe, expect, it, mock, beforeEach } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { z } from "zod";
+
+beforeEach(() => setLocale("en-US"));
 
 globalThis.location ??= window.location;
 

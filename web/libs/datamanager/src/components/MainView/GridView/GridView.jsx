@@ -5,6 +5,7 @@ import { FixedSizeGrid } from "react-window";
 import InfiniteLoader from "react-window-infinite-loader";
 import { cn } from "../../../utils/bem";
 import { Checkbox, cnm } from "@humansignal/ui";
+import { useLocale, useT } from "@humansignal/core";
 import { Space } from "../../Common/Space/Space";
 import { getProperty, prepareColumns } from "../../Common/Table/utils";
 import * as DataGroups from "../../DataGroups";
@@ -17,13 +18,14 @@ const NO_IMAGE_CELL_HEIGHT = 250;
 const CELL_HEADER_HEIGHT = 32;
 
 export const GridHeader = observer(({ row, selected, onSelect }) => {
+  const tr = useT();
   const isSelected = selected.isSelected(row.id);
   return (
     <div className={cn("grid-view").elem("cell-header").toClassName()}>
       <Space>
         <Checkbox
           checked={isSelected}
-          ariaLabel={`${isSelected ? "Unselect" : "Select"} Task ${row.id}`}
+          ariaLabel={tr(isSelected ? "datamanager.table.unselectTask" : "datamanager.table.selectTask", { id: row.id })}
           onChange={() => onSelect?.(row.id)}
         />
         <span>{row.id}</span>
@@ -33,6 +35,7 @@ export const GridHeader = observer(({ row, selected, onSelect }) => {
 });
 
 export const GridBody = observer(({ row, fields, columnCount }) => {
+  useLocale();
   const { hasImage } = useContext(GridViewContext);
   const dataFields = fields.filter((f) => f.parent?.alias === "data");
   const group = groupBy(dataFields, (f) => f.currentType);
@@ -128,6 +131,7 @@ export const GridCell = observer(({ view, selected, row, fields, onClick, column
 });
 
 export const GridView = observer(({ data, view, loadMore, fields, onChange, hiddenFields }) => {
+  useLocale();
   const columnCount = view.gridWidth ?? 4;
   const prevColumnCountRef = useRef(columnCount);
 

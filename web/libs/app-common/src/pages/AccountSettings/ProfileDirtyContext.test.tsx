@@ -1,3 +1,4 @@
+import { setLocale } from "@humansignal/core";
 import { fireEvent, render, screen } from "@testing-library/react";
 
 import {
@@ -6,6 +7,8 @@ import {
   useProfileFormsDirty,
   useReportProfileDirty,
 } from "./ProfileDirtyContext";
+
+beforeEach(() => setLocale("en-US"));
 
 const DirtyReadout = () => {
   const anyDirty = useProfileFormsDirty();

@@ -6,6 +6,7 @@
  * Presentation-only: callers own LLM/session state via props.
  */
 import { CaretDownIcon, IconSparkle } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { type HTMLAttributes, type ReactNode, useState } from "react";
 import { cn } from "../../../utils/utils";
 import { Typography } from "../../typography/typography";
@@ -38,8 +39,8 @@ export interface AiChatThinkingProps extends Omit<HTMLAttributes<HTMLDivElement>
 }
 
 export function AiChatThinking({
-  label = "Thinking",
-  completedLabel = "Thought complete",
+  label,
+  completedLabel,
   status = "idle",
   steps = [],
   defaultExpanded = false,
@@ -49,11 +50,14 @@ export function AiChatThinking({
   className,
   ...rest
 }: AiChatThinkingProps) {
+  const t = useT();
+  const resolvedLabel = label ?? t("ui.aiChat.thinking");
+  const resolvedCompletedLabel = completedLabel ?? t("ui.aiChat.thoughtComplete");
   const [internalExpanded, setInternalExpanded] = useState(defaultExpanded);
   const isControlled = controlledExpanded !== undefined;
   const isExpanded = isControlled ? controlledExpanded : internalExpanded;
   const isLoading = status === "loading";
-  const headerLabel = status === "complete" ? completedLabel : label;
+  const headerLabel = status === "complete" ? resolvedCompletedLabel : resolvedLabel;
 
   const setExpanded = (next: boolean) => {
     if (!isControlled) {

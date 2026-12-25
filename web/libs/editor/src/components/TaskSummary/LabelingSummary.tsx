@@ -5,7 +5,7 @@ import { flexRender, getCoreRowModel, useReactTable, createColumnHelper } from "
 import type { ColumnDef, Row } from "@tanstack/react-table";
 import { observer } from "mobx-react";
 
-import { userDisplayName } from "@humansignal/core";
+import { userDisplayName, useT } from "@humansignal/core";
 import { cnm, Skeleton, Avatar } from "@humansignal/ui";
 import { AnnotationPredictionIcon } from "@humansignal/icons";
 import type { MSTAnnotation, MSTResult, RawResult } from "../../stores/types";
@@ -53,6 +53,8 @@ type Props = {
 // FIT-720: Observable cell component that reads directly from MST annotation
 const ObservableCell = observer(
   ({ annotation, control, render }: { annotation: AnnotationSummary; control: ControlTag; render: RendererType }) => {
+    const t = useT();
+
     if (annotation._isStub) {
       return <SkeletonCell controlType={control.type} />;
     }
@@ -90,7 +92,7 @@ const ObservableCell = observer(
     ) : (
       (render?.(results, control) ?? (
         <span className="inline-flex items-center px-tight py-tightest rounded-4 bg-neutral-surface-active text-xs font-medium">
-          {results.length} result{results.length > 1 ? "s" : ""}
+          {t("editor.panels.resultCount", { count: results.length })}
         </span>
       ))
     );
@@ -151,6 +153,7 @@ const AnnotatorSkeletonCell = () => (
 const columnHelper = createColumnHelper<AnnotationSummary>();
 
 export const LabelingSummary = observer(({ hideInfo, annotations: all, controls, onSelect, taskId }: Props) => {
+  const t = useT();
   const VIRTUAL_DEFAULT_ROW_HEIGHT = 52;
   const VIRTUAL_OVERSCAN = 12;
   const currentUser = (window as any).APP_SETTINGS?.user;
@@ -333,14 +336,18 @@ export const LabelingSummary = observer(({ hideInfo, annotations: all, controls,
   const annotations: AnnotationSummary[] = all.map((annotation) => ({
     id: annotation.pk,
     type: annotation.type,
-    user: hideInfo ? { email: currentUser?.id === annotation.user?.id ? "Me" : "User" } : annotation.user,
+    user: hideInfo
+      ? {
+          email: currentUser?.id === annotation.user?.id ? t("editor.toolbar.me") : t("editor.toolbar.user"),
+        }
+      : annotation.user,
     createdBy:
       annotation.type === "prediction"
         ? annotation.createdBy
         : hideInfo
           ? currentUser?.id === annotation.user?.id
-            ? "Me"
-            : "User"
+            ? t("editor.toolbar.me")
+            : t("editor.toolbar.user")
           : userDisplayName(annotation.user as Record<string, string>),
     results:
       annotation.type === "prediction"
@@ -385,7 +392,7 @@ export const LabelingSummary = observer(({ hideInfo, annotations: all, controls,
         header: () => (
           <div>
             <span className="font-semibold text-sm pb-small">{getControlDisplayName(control)}</span>
-            <Chip prefix={control.per_region ? "per-region " : ""} className="px-small ml-tight">
+            <Chip prefix={control.per_region ? t("editor.panels.perRegionPrefix") : ""} className="px-small ml-tight">
               {control.type}
             </Chip>
           </div>
@@ -397,7 +404,7 @@ export const LabelingSummary = observer(({ hideInfo, annotations: all, controls,
       }),
     );
     columns.unshift({
-      header: "Annotator",
+      header: t("editor.panels.annotator"),
       accessorKey: "id",
       size: columnWidths.id || 180,
       minSize: 150,
@@ -438,7 +445,7 @@ export const LabelingSummary = observer(({ hideInfo, annotations: all, controls,
       },
     });
     return columns;
-  }, [controls, onSelect, hideInfo, columnWidths, createCellFn, hydrateAnnotation]);
+  }, [controls, onSelect, hideInfo, columnWidths, createCellFn, hydrateAnnotation, t]);
 
   const table = useReactTable<AnnotationSummary>({
     data: annotations,

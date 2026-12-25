@@ -1,4 +1,5 @@
 import type { FC, MutableRefObject, ReactNode } from "react";
+import { t } from "@humansignal/core";
 import { clamp } from "../../../utils/utilities";
 import {
   DEFAULT_PANEL_HEIGHT,
@@ -168,6 +169,24 @@ const checkForCustomTab = (state: Record<string, PanelBBox>, showCustomTab: Show
  */
 export const HOST_VIEW_NAME = "host";
 
+const BUILT_IN_VIEW_TITLE_KEYS: Record<string, string> = {
+  regions: "editor.toolbar.panelRegions",
+  history: "editor.toolbar.panelHistory",
+  relations: "editor.toolbar.panelRelations",
+  info: "editor.toolbar.panelInfo",
+  comments: "editor.panels.comments",
+};
+
+const CUSTOM_VIEW_TITLE_KEY = "editor.toolbar.panelCustom";
+
+/** Resolve a panel view's visible title in the current language while keeping stored titles as stable ids. */
+export const getPanelViewTitle = (view: { name: string; title: string }): string => {
+  const titleKey = BUILT_IN_VIEW_TITLE_KEYS[view.name];
+  if (titleKey) return t(titleKey);
+  if (view.name === "custom" && view.title === CUSTOM_VIEW_TITLE_KEY) return t(CUSTOM_VIEW_TITLE_KEY);
+  return view.title;
+};
+
 export const panelComponents: { [key: string]: FC<PanelProps> } = {
   regions: OutlinerComponent as FC<PanelProps>,
   history: History as FC<PanelProps>,
@@ -181,38 +200,38 @@ export const panelComponents: { [key: string]: FC<PanelProps> } = {
 const panelViews = [
   {
     name: "regions",
-    title: "Regions",
+    title: BUILT_IN_VIEW_TITLE_KEYS.regions,
     component: panelComponents.regions as FC<PanelProps>,
     active: true,
   },
   {
     name: "history",
-    title: "History",
+    title: BUILT_IN_VIEW_TITLE_KEYS.history,
     component: panelComponents.history as FC<PanelProps>,
     active: false,
   },
 
   {
     name: "relations",
-    title: "Relations",
+    title: BUILT_IN_VIEW_TITLE_KEYS.relations,
     component: panelComponents.relations as FC<PanelProps>,
     active: false,
   },
   {
     name: "info",
-    title: "Info",
+    title: BUILT_IN_VIEW_TITLE_KEYS.info,
     component: panelComponents.info as FC<PanelProps>,
     active: true,
   },
   {
     name: "comments",
-    title: "Comments",
+    title: BUILT_IN_VIEW_TITLE_KEYS.comments,
     component: panelComponents.comments as FC<PanelProps>,
     active: false,
   },
   {
     name: "custom",
-    title: "Custom",
+    title: CUSTOM_VIEW_TITLE_KEY,
     component: panelComponents.custom as FC<PanelProps>,
     active: false,
   },

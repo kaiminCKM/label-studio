@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, mock, spyOn } from "bun:test";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { setLocale } from "@humansignal/core";
 import { MemoryRouter } from "react-router-dom";
+
+setLocale("en-US");
 
 globalThis.location ??= window.location;
 

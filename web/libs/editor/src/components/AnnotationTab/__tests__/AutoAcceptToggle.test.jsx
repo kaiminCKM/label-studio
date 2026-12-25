@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "mobx-react";
+import { setLocale } from "@humansignal/core";
 import { AutoAcceptToggle } from "../AutoAcceptToggle";
 
 function createStore(overrides = {}) {
@@ -22,6 +23,8 @@ function createStore(overrides = {}) {
 }
 
 describe("AutoAcceptToggle", () => {
+  beforeEach(() => setLocale("en-US"));
+
   it("returns null when store.autoAnnotation is false", () => {
     const store = createStore({ autoAnnotation: false });
     store.annotationStore = undefined;

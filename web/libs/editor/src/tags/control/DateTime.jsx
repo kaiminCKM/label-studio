@@ -15,6 +15,7 @@ import { ReadOnlyControlMixin } from "../../mixins/ReadOnlyMixin";
 import ClassificationBase from "./ClassificationBase";
 import PerItemMixin from "../../mixins/PerItem";
 import { Select } from "@humansignal/ui";
+import { getLocale, t, useT } from "@humansignal/core";
 
 const FORMAT_FULL = "%Y-%m-%dT%H:%M";
 const FORMAT_DATE = "%Y-%m-%d";
@@ -287,7 +288,7 @@ const Model = types
     },
 
     requiredModal() {
-      InfoModal.warning(self.requiredmessage || `DateTime "${self.name}" is required.`);
+      InfoModal.warning(self.requiredmessage || t("editor.errors.dateTimeRequired", { name: self.name }));
     },
   }))
   .actions((self) => {
@@ -307,11 +308,11 @@ const Model = types
 
         const { min, max } = self;
 
-        if (min && date < min) errors.push(`min date is ${min}`);
-        if (max && date > max) errors.push(`max date is ${max}`);
+        if (min && date < min) errors.push(t("editor.errors.minDate", { min }));
+        if (max && date > max) errors.push(t("editor.errors.maxDate", { max }));
 
         if (errors.length) {
-          InfoModal.warning(`Date "${date}" is not valid: ${errors.join(", ")}.`);
+          InfoModal.warning(t("editor.errors.invalidDate", { date, errors: errors.join(", ") }));
           return false;
         }
         return true;
@@ -334,6 +335,7 @@ const DateTimeModel = types.compose(
 
 const HtxDateTime = inject("store")(
   observer(({ item }) => {
+    const translate = useT();
     const disabled = item.isReadOnly();
     const visibleStyle = item.perRegionVisible() ? { margin: "0 0 1em" } : { display: "none" };
     const visual = {
@@ -341,6 +343,7 @@ const HtxDateTime = inject("store")(
     };
     const [minTime, maxTime] = [item.min, item.max].map((s) => s?.match(/\d?\d:\d\d/)?.[0]);
     const [dateInputValue, setDateInputValue] = useState("");
+    const monthFormatter = new Intl.DateTimeFormat(getLocale(), { month: "long" });
 
     const handleDateInputValueChange = (event) => {
       const value = event.target.value;
@@ -371,9 +374,12 @@ const HtxDateTime = inject("store")(
             name={`${item.name}-date`}
             disabled={disabled}
             value={item.month}
-            placeholder="Month..."
+            placeholder={translate("editor.actions.monthPlaceholder")}
             onChange={(val) => (disabled ? undefined : item.onMonthChange(val))}
-            options={item.months.map((month, index) => ({ value: index + 1, label: month }))}
+            options={item.months.map((_month, index) => ({
+              value: index + 1,
+              label: monthFormatter.format(new Date(2020, index, 1)),
+            }))}
             isInline={true}
           />
         )}
@@ -383,7 +389,7 @@ const HtxDateTime = inject("store")(
             name={`${item.name}-year`}
             disabled={disabled}
             value={item.year || ""}
-            placeholder="Year..."
+            placeholder={translate("editor.actions.yearPlaceholder")}
             onChange={(val) => (disabled ? undefined : item.onYearChange(val))}
             options={item.years}
             isInline={true}

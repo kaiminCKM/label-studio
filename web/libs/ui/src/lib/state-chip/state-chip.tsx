@@ -7,6 +7,7 @@
  */
 
 import { useState, type ReactNode } from "react";
+import { useT } from "@humansignal/core";
 import { Badge, Tooltip, Popover } from "@humansignal/ui";
 import type { BadgeVariant } from "../badge/badge";
 
@@ -57,6 +58,7 @@ export function StateChip({
   open: controlledOpen,
   onOpenChange,
 }: StateChipProps) {
+  const t = useT();
   const [internalOpen, setInternalOpen] = useState(false);
 
   // Use controlled state if provided, otherwise use internal state
@@ -85,7 +87,7 @@ export function StateChip({
         setOpen(!isOpen);
       }}
       type="button"
-      title="Click to view history"
+      title={t("ui.clickToViewHistory")}
     >
       <Badge variant={variant} shape="rounded">
         {label}

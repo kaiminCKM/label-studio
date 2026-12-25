@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useT } from "@humansignal/core";
 import { Button } from "../button/button";
 import { compareRangeEquivalencyByNumber, type DateOrDateTimeRange, type Selected } from "./date-utils";
 import { rangeSetters, type TimeRangeButton } from "./range-setters";
@@ -13,6 +14,7 @@ type SidebarProps = {
 };
 
 export const Sidebar = ({ creationDate, setDates, selectedDates, floatingRangeKey, nullMode }: SidebarProps) => {
+  const t = useT();
   const [selectedButton, setSelectedButton] = useState<string | undefined>(floatingRangeKey);
   const [pushedDates, setPushedDates] = useState<DateOrDateTimeRange>();
 
@@ -42,7 +44,7 @@ export const Sidebar = ({ creationDate, setDates, selectedDates, floatingRangeKe
           onClick={(event: any) => handleButtonClick(event, buttons[button], button)}
           data-testid={`datetime-sidebar-button-${buttons[button].id}`}
         >
-          {buttons[button].name}
+          {buttons[button].labelKey ? t(buttons[button].labelKey) : buttons[button].name}
         </Button>
       ))}
       {nullMode && (

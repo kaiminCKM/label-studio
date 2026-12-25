@@ -1,4 +1,5 @@
 import { ModalWindow } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import { type ComponentProps, useRef } from "react";
 import { ErrorWrapper } from "./Error";
 
@@ -14,6 +15,7 @@ type ErrorDialogProps = {
 
 /** An error shown over the page, rendered by the component that caught it. */
 export const ErrorDialog = ({ error, onClose, dataTestId = "error-dialog" }: ErrorDialogProps) => {
+  const t = useT();
   // The last error stays on screen while the dialog fades out.
   const shown = useRef(error);
   if (error) shown.current = error;
@@ -25,7 +27,7 @@ export const ErrorDialog = ({ error, onClose, dataTestId = "error-dialog" }: Err
       onOpenChange={(open) => {
         if (!open) onClose?.();
       }}
-      title={content?.title ?? "Error"}
+      title={content?.title ?? t("common.error")}
       // The error body carries the title, so the header only holds the close button
       hideHeader={!onClose}
       header={onClose ? <span /> : undefined}

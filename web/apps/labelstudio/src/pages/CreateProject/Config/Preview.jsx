@@ -5,6 +5,7 @@ import "./Config.prefix.css";
 import { EMPTY_CONFIG } from "./Template";
 import { API_CONFIG } from "../../../config/ApiConfig";
 import { useAPI } from "../../../providers/ApiProvider";
+import { useT } from "@humansignal/core";
 
 const configClass = cn("configure");
 
@@ -29,6 +30,7 @@ const withFocusGuard = (fn) => {
 };
 
 export const Preview = ({ config, data, error, loading, project }) => {
+  const t = useT();
   // @see comment about dependencies above
   loadDependencies();
 
@@ -161,7 +163,7 @@ export const Preview = ({ config, data, error, loading, project }) => {
 
   return (
     <div className={configClass.elem("preview").toClassName()}>
-      <h3 className={configClass.elem("preview-header").toClassName()}>Preview</h3>
+      <h3 className={configClass.elem("preview-header").toClassName()}>{t("settings.config.preview")}</h3>
       {error && (
         <div className={configClass.elem("preview-error").toClassName()}>
           <h2 className={configClass.elem("preview-error-header").toClassName()}>

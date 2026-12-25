@@ -5,7 +5,7 @@ import type { MSTAnnotation, MSTStore } from "../../stores/types";
 import TaskSummary from "../TaskSummary/TaskSummary";
 import TaskSummaryV2 from "../TaskSummary/TaskSummaryV2";
 import Grid from "./Grid";
-import { ff } from "@humansignal/core";
+import { ff, useT } from "@humansignal/core";
 
 type Props = {
   store: MSTStore["annotationStore"];
@@ -14,6 +14,7 @@ type Props = {
 };
 
 export const ViewAll = ({ store: annotationStore, annotations, root }: Props) => {
+  const t = useT();
   const [tab, setTab] = usePersistentState<"summary" | "compare">("view-all-tab", "summary");
   const [includePredictions, setIncludePredictions] = usePersistentJSONState<boolean>(
     "compare-all-include-predictions",
@@ -41,12 +42,16 @@ export const ViewAll = ({ store: annotationStore, annotations, root }: Props) =>
         >
           <SegmentedControl
             size="small"
-            aria-label="Annotations view"
+            aria-label={t("editor.actions.annotationsView")}
             selectedOption={tab}
             onChange={handleCompareViewChange}
             options={[
-              { value: "summary", label: "Summary", "data-testid": "compare-all-summary-tab" },
-              { value: "compare", label: "Side-by-side", "data-testid": "compare-all-side-by-side-tab" },
+              { value: "summary", label: t("editor.actions.summary"), "data-testid": "compare-all-summary-tab" },
+              {
+                value: "compare",
+                label: t("editor.actions.sideBySide"),
+                "data-testid": "compare-all-side-by-side-tab",
+              },
             ]}
           />
 
@@ -54,7 +59,7 @@ export const ViewAll = ({ store: annotationStore, annotations, root }: Props) =>
             <Toggle
               checked={includePredictions}
               onChange={(e) => setIncludePredictions(Boolean(e.target.checked))}
-              label="Include Predictions"
+              label={t("editor.actions.includePredictions")}
               data-testid="compare-all-include-predictions-toggle"
             />
           )}

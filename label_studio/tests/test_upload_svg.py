@@ -30,8 +30,10 @@ def test_svg_upload_sanitize(setup_project_dialog):
     <polygon id="triangle" points="0,0 0,50 50,0" fill="#009900" stroke="#004400"></polygon>\n
     </svg>\n"""
 
-    actual = FileUpload.objects.filter(id=r.data['file_upload_ids'][0]).last().file.read()
+    upload = FileUpload.objects.filter(id=r.data['file_upload_ids'][0]).last()
+    actual = upload.file.read()
 
+    assert upload.file_size == len(actual)
     assert len(''.join(actual.decode('UTF-8').split())) > 100  # confirm not empty
 
     assert ''.join(expected.split()) == ''.join(actual.decode('UTF-8').split())

@@ -1,6 +1,7 @@
 import { types } from "mobx-state-tree";
 import { observer } from "mobx-react";
 import { Input } from "antd";
+import { t } from "@humansignal/core";
 
 import ProcessAttrsMixin from "../../mixins/ProcessAttrs";
 import Registry from "../../core/Registry";
@@ -35,7 +36,7 @@ const TagAttrs = types.model({
 
   cleanup: types.optional(types.boolean, true),
 
-  placeholder: types.optional(types.string, "Quick Filter"),
+  placeholder: types.optional(types.string, () => t("editor.actions.quickFilter")),
   minlength: types.optional(types.string, "3"),
   hotkey: types.maybeNull(types.string),
 });

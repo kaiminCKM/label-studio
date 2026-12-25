@@ -1,4 +1,4 @@
-import { useCopyText } from "@humansignal/core";
+import { t, useCopyText, useT } from "@humansignal/core";
 import { sameOriginFetch } from "@humansignal/core/lib/api-proxy/same-origin-fetch";
 import { ArrowSquareOutIcon, CopyIcon } from "@humansignal/icons";
 import { Button, Field, Input, TextArea, Typography } from "@humansignal/ui";
@@ -10,7 +10,7 @@ import { useStepUp, type WithStepUp } from "../../../components/step-up/step-up-
 const revealTokenAtom = atomWithMutation(() => ({
   mutationKey: ["access-token"],
   mutationFn: async (withStepUp: WithStepUp) => {
-    const result = await withStepUp("Show your access token", () => sameOriginFetch("/api/current-user/token"));
+    const result = await withStepUp(t("account.token.showStepUp"), () => sameOriginFetch("/api/current-user/token"));
     return result.ok ? result.json() : {};
   },
 }));
@@ -18,7 +18,7 @@ const revealTokenAtom = atomWithMutation(() => ({
 const resetTokenAtom = atomWithMutation(() => ({
   mutationKey: ["reset-token"],
   mutationFn: async (withStepUp: WithStepUp) => {
-    const result = await withStepUp("Reset your access token", () =>
+    const result = await withStepUp(t("account.token.resetStepUp"), () =>
       sameOriginFetch("/api/current-user/reset-token/", {
         method: "post",
       }),
@@ -41,6 +41,7 @@ const curlStringAtom = atom((get) => {
 });
 
 export const PersonalAccessToken = () => {
+  const t = useT();
   const token = useAtomValue(currentTokenAtom);
   const withStepUp = useStepUp();
   const reveal = useAtomValue(revealTokenAtom);
@@ -54,7 +55,7 @@ export const PersonalAccessToken = () => {
       <div className="flex flex-col gap-wide">
         <div className="flex w-full items-end justify-between gap-tight">
           <div className="min-w-0 flex-1">
-            <Input name="token" label="Access Token" readOnly value={token ?? "••••••••••••••••"} />
+            <Input name="token" label={t("account.token.accessToken")} readOnly value={token ?? "••••••••••••••••"} />
           </div>
           {!token && (
             <Button
@@ -64,7 +65,7 @@ export const PersonalAccessToken = () => {
               waiting={reveal.isPending}
               data-testid="access-token-show"
             >
-              Show
+              {t("account.token.show")}
             </Button>
           )}
           <Button
@@ -75,13 +76,13 @@ export const PersonalAccessToken = () => {
             look="outlined"
             className="w-[116px]"
           >
-            {tokenCopied ? "Copied!" : "Copy"}
+            {tokenCopied ? t("common.copied") : t("common.copy")}
           </Button>
           <Button variant="negative" look="outlined" onClick={() => reset.mutate(withStepUp)}>
-            Reset
+            {t("account.token.reset")}
           </Button>
         </div>
-        <Field id="example-curl" label="Example CURL Request" wired>
+        <Field id="example-curl" label={t("account.token.exampleCurl")} wired>
           <div className="flex w-full items-start justify-between gap-tight">
             <div className="min-w-0 flex-1">
               <TextArea
@@ -103,7 +104,7 @@ export const PersonalAccessToken = () => {
               className="w-[116px]"
               data-testid="example-curl-copy"
             >
-              {curlCopied ? "Copied!" : "Copy"}
+              {curlCopied ? t("common.copied") : t("common.copy")}
             </Button>
           </div>
         </Field>
@@ -113,20 +114,22 @@ export const PersonalAccessToken = () => {
 };
 
 export function PersonalAccessTokenDescription() {
+  const t = useT();
+
   return (
     <Typography>
-      Authenticate with our API using your personal access token.
+      {t("account.token.description")}
       {!window.APP_SETTINGS?.whitelabel_is_active && (
         <>
           {" "}
-          See{" "}
+          {t("account.token.docsPrefix")}{" "}
           <a
             href="https://labelstud.io/guide/api.html"
             target="_blank"
             rel="noreferrer"
             className="inline-flex gap-tighter"
           >
-            Docs <ArrowSquareOutIcon size={20} />
+            {t("account.token.docsLink")} <ArrowSquareOutIcon size={20} />
           </a>
         </>
       )}

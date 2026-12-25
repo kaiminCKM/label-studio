@@ -20,6 +20,7 @@
  */
 
 import { render, screen } from "@testing-library/react";
+import { setLocale } from "@humansignal/core";
 import { TaskSummaryControlPanel } from "../agreement-dashboard/task-summary-control-panel";
 import { autoReviewConfirmation } from "../agreement-dashboard/auto-review-dialog";
 import type { AnnotatorInfo, DimensionInfo, ExistingGroundTruth, GroundTruthCell } from "../agreement-dashboard/types";
@@ -102,6 +103,7 @@ const annotations: MSTAnnotation[] = [buildAnnotation(101, 1), buildAnnotation(1
 let lastConfirmCall: { title?: React.ReactNode; children?: React.ReactNode; okText?: string } | null = null;
 
 beforeEach(() => {
+  setLocale("en-US");
   lastConfirmCall = null;
 });
 

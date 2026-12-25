@@ -8,6 +8,7 @@ import {
   IconTrash,
 } from "@humansignal/icons";
 import { Button, Select } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import { observer } from "mobx-react";
 import { type FC, useCallback, useMemo, useState } from "react";
 import { cn } from "../../../utils/bem";
@@ -41,6 +42,7 @@ const RelationsList: FC<RelationsListProps> = observer(({ relations }) => {
 });
 
 const RelationItem: FC<{ relation: any }> = observer(({ relation }) => {
+  const t = useT();
   const [hovered, setHovered] = useState(false);
 
   const onMouseEnter = useCallback(() => {
@@ -107,7 +109,9 @@ const RelationItem: FC<{ relation: any }> = observer(({ relation }) => {
             {(hovered || relation.showMeta) && relation.hasRelations && (
               <Button
                 primary={relation.showMeta}
-                aria-label={`${relation.showMeta ? "Hide" : "Show"} Relation Labels`}
+                aria-label={
+                  relation.showMeta ? t("editor.toolbar.hideRelationLabels") : t("editor.toolbar.showRelationLabels")
+                }
                 type={relation.showMeta ? undefined : "text"}
                 onClick={relation.toggleMeta}
                 style={{ padding: 0 }}
@@ -122,7 +126,7 @@ const RelationItem: FC<{ relation: any }> = observer(({ relation }) => {
                 variant="neutral"
                 look="ghost"
                 size="small"
-                tooltip="Toggle Visibility"
+                tooltip={t("editor.panels.toggleVisibility")}
                 onClick={() => {
                   const nextVisible = !relation.visible;
                   const annotation = relation.node1?.annotation;
@@ -133,7 +137,7 @@ const RelationItem: FC<{ relation: any }> = observer(({ relation }) => {
                   });
                   relation.toggleVisibility();
                 }}
-                aria-label={`${relation.visible ? "Hide" : "Show"} Relation`}
+                aria-label={relation.visible ? t("editor.toolbar.hideRelation") : t("editor.toolbar.showRelation")}
               >
                 {relation.visible ? (
                   <IconEyeOpened style={{ width: 20, height: 20 }} />
@@ -149,8 +153,8 @@ const RelationItem: FC<{ relation: any }> = observer(({ relation }) => {
                 variant="negative"
                 look="ghost"
                 size="small"
-                aria-label="Delete Relation"
-                tooltip="Delete Relation"
+                aria-label={t("editor.panels.deleteRelation")}
+                tooltip={t("editor.panels.deleteRelation")}
                 onClick={() => {
                   relation.node1.setHighlight(false);
                   relation.node2.setHighlight(false);
@@ -169,6 +173,7 @@ const RelationItem: FC<{ relation: any }> = observer(({ relation }) => {
 });
 
 const RelationMeta: FC<any> = observer(({ relation }) => {
+  const t = useT();
   const { selectedValues, control } = relation;
   const { children, choice } = control;
 
@@ -198,7 +203,7 @@ const RelationMeta: FC<any> = observer(({ relation }) => {
       <Select
         multiple={selectionMode}
         style={{ width: "100%" }}
-        placeholder="Select labels"
+        placeholder={t("editor.panels.selectLabels")}
         value={selectedValues}
         onChange={onChange}
         options={options}

@@ -1,4 +1,6 @@
+import { getLocale, useT } from "@humansignal/core";
 import { formatDistanceToNow } from "date-fns";
+import { enUS as dateEnUS, zhCN as dateZhCN } from "date-fns/locale";
 import { FileIcon, MagnifyingGlassIcon } from "@humansignal/icons";
 import { Button, EmptyState, Select, Tooltip, Typography } from "@humansignal/ui";
 import { FormControl, FormInput, FormSection, FormToggle, useFormValue, formStack } from "../../../forms";
@@ -13,20 +15,15 @@ interface PreviewStepProps {
 }
 
 const regexFilters = [
-  { title: "Images", regex: ".*.(jpe?g|png|gif)$", blob: true },
-  { title: "Videos", regex: ".*\\.(mp4|avi|mov|wmv|webm)$", blob: true },
-  { title: "Audio", regex: ".*\\.(mp3|wav|ogg|flac)$", blob: true },
-  { title: "Tabular", regex: ".*\\.(csv|tsv)$", blob: true },
-  { title: "JSON", regex: ".*\\.json$", blob: false },
-  { title: "JSONL", regex: ".*\\.jsonl$", blob: false },
-  { title: "Parquet", regex: ".*\\.parquet$", blob: false },
-  { title: "All Tasks Files", regex: ".*\\.(json|jsonl|parquet)$", blob: false },
+  { titleKey: "settings.storageForm.filter.images", regex: ".*.(jpe?g|png|gif)$", blob: true },
+  { titleKey: "settings.storageForm.filter.videos", regex: ".*\\.(mp4|avi|mov|wmv|webm)$", blob: true },
+  { titleKey: "settings.storageForm.filter.audio", regex: ".*\\.(mp3|wav|ogg|flac)$", blob: true },
+  { titleKey: "settings.storageForm.filter.tabular", regex: ".*\\.(csv|tsv)$", blob: true },
+  { titleKey: "settings.storageForm.filter.json", regex: ".*\\.json$", blob: false },
+  { titleKey: "settings.storageForm.filter.jsonl", regex: ".*\\.jsonl$", blob: false },
+  { titleKey: "settings.storageForm.filter.parquet", regex: ".*\\.parquet$", blob: false },
+  { titleKey: "settings.storageForm.filter.allTasksFiles", regex: ".*\\.(json|jsonl|parquet)$", blob: false },
 ] as const;
-
-const importMethods = [
-  { value: "Files", label: "Files - Automatically creates a task for each storage object (e.g. JPG, MP3, TXT)" },
-  { value: "Tasks", label: "Tasks - Treat each JSON, JSONL, or Parquet as one or more task definitions per file" },
-];
 
 const shortKey = (key: string) => (key.length > 28 ? `${key.slice(0, 12)}...${key.slice(-13)}` : key);
 
@@ -34,6 +31,7 @@ const FilesPreview = ({
   files,
   formatSize,
 }: Pick<PreviewStepProps, "formatSize"> & { files: StorageFile[] | null }) => {
+  const t = useT();
   if (files === null) {
     return (
       <EmptyState
@@ -41,8 +39,8 @@ const FilesPreview = ({
         size="small"
         variant="neutral"
         icon={<FileIcon />}
-        title="No Preview Available"
-        description='Configure your import settings and click "Load Preview" to see a sample of files that will be imported.'
+        title={t("settings.storageForm.noPreviewTitle")}
+        description={t("settings.storageForm.noPreviewDescription")}
       />
     );
   }
@@ -53,8 +51,8 @@ const FilesPreview = ({
         size="small"
         variant="neutral"
         icon={<MagnifyingGlassIcon />}
-        title="No Files Found"
-        description="No files matching your current criteria were found. Try adjusting your filter settings and reload the preview."
+        title={t("settings.storageForm.noFilesTitle")}
+        description={t("settings.storageForm.noFilesDescription")}
       />
     );
   }
@@ -67,7 +65,7 @@ const FilesPreview = ({
         >
           {file.key === null ? (
             <Typography variant="body" size="smaller" fontStyle="italic">
-              ... preview limit reached ...
+              {t("settings.storageForm.previewLimit")}
             </Typography>
           ) : (
             <Tooltip title={file.key}>
@@ -78,7 +76,11 @@ const FilesPreview = ({
           )}
           <Typography variant="body" size="smaller" className="shrink-0 whitespace-nowrap text-neutral-content-subtler">
             {[
-              file.last_modified && formatDistanceToNow(new Date(file.last_modified), { addSuffix: true }),
+              file.last_modified &&
+                formatDistanceToNow(new Date(file.last_modified), {
+                  addSuffix: true,
+                  locale: getLocale() === "zh-CN" ? dateZhCN : dateEnUS,
+                }),
               file.size && formatSize(file.size),
             ]
               .filter(Boolean)
@@ -91,33 +93,32 @@ const FilesPreview = ({
 };
 
 export const PreviewStep = ({ form, type, filesPreview, formatSize }: PreviewStepProps) => {
+  const t = useT();
   const importsFiles = Boolean(useFormValue(form, "use_blob_urls"));
   const isRedis = type === "redis";
 
   return (
     <div className={formStack}>
       <div className="grid grid-cols-1 gap-wide md:grid-cols-2">
-        <FormSection title="Import Configuration">
+        <FormSection title={t("settings.storageForm.importConfiguration")}>
           {/* Local files has its own path field in the connection step. */}
           {type !== "localfiles" && (
             <FormInput
               form={form}
               name={isRedis ? "path" : "prefix"}
-              label={isRedis ? "Path to Files" : "Bucket Prefix"}
-              description={
-                isRedis
-                  ? "Specify the folder path within your storage where your files are located"
-                  : "Specify the folder path within your bucket where your files are located"
-              }
-              placeholder="path/to/files/ or leave empty for root"
+              label={t(isRedis ? "settings.storageForm.pathToFiles" : "settings.storageForm.bucketPrefix")}
+              description={t(
+                isRedis ? "settings.storageForm.pathDescriptionRedis" : "settings.storageForm.pathDescriptionBucket",
+              )}
+              placeholder={t("settings.storageForm.pathPlaceholder")}
             />
           )}
 
           <FormControl
             form={form}
             name="use_blob_urls"
-            label="Import Method"
-            description="Choose how to interpret your data from storage"
+            label={t("settings.storageForm.importMethod")}
+            description={t("settings.storageForm.importMethodDescription")}
           >
             {(field) => (
               <Select
@@ -130,8 +131,11 @@ export const PreviewStep = ({ form, type, filesPreview, formatSize }: PreviewSte
                   form.setValue("regex_filter", "");
                 }}
                 onBlur={field.onBlur}
-                options={importMethods}
-                placeholder="Select import method"
+                options={[
+                  { value: "Files", label: t("settings.storageForm.importMethodFiles") },
+                  { value: "Tasks", label: t("settings.storageForm.importMethodTasks") },
+                ]}
+                placeholder={t("settings.storageForm.selectImportMethod")}
                 disabled={field.disabled}
                 invalid={field.invalid}
               />
@@ -141,17 +145,17 @@ export const PreviewStep = ({ form, type, filesPreview, formatSize }: PreviewSte
           <FormInput
             form={form}
             name="regex_filter"
-            label="File Name Filter"
-            description="Use regex patterns to filter which files are imported"
-            placeholder={
+            label={t("settings.storageForm.fileNameFilter")}
+            description={t("settings.storageForm.fileNameFilterDescription")}
+            placeholder={t(
               importsFiles
-                ? ".*\\.(jpg|png)$ - imports only JPG, PNG files"
-                : ".*\\.(json|jsonl|parquet)$ - imports task definitions"
-            }
+                ? "settings.storageForm.filterPlaceholderFiles"
+                : "settings.storageForm.filterPlaceholderTasks",
+            )}
           />
           <div className="flex flex-wrap items-center gap-tighter">
             <Typography variant="body" size="smaller" className="text-neutral-content-subtler">
-              Common filters:
+              {t("settings.storageForm.commonFilters")}
             </Typography>
             {regexFilters
               .filter((filter) => filter.blob === importsFiles)
@@ -163,7 +167,7 @@ export const PreviewStep = ({ form, type, filesPreview, formatSize }: PreviewSte
                   size="smaller"
                   onClick={() => form.setValue("regex_filter", filter.regex)}
                 >
-                  {filter.title}
+                  {t(filter.titleKey)}
                 </Button>
               ))}
           </div>
@@ -171,12 +175,12 @@ export const PreviewStep = ({ form, type, filesPreview, formatSize }: PreviewSte
           <FormToggle
             form={form}
             name="recursive_scan"
-            label="Scan all sub-folders"
-            description="Include files from all nested folders"
+            label={t("settings.storageForm.scanSubfolders")}
+            description={t("settings.storageForm.scanSubfoldersDescription")}
           />
         </FormSection>
 
-        <FormSection title="Files Preview">
+        <FormSection title={t("settings.storageForm.filesPreview")}>
           <div className="h-[340px] overflow-hidden rounded-small border border-neutral-border">
             <FilesPreview files={filesPreview} formatSize={formatSize} />
           </div>

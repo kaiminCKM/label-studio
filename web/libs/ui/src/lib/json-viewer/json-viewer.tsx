@@ -1,7 +1,7 @@
 import { clsx } from "clsx";
 import { type FC, useCallback, useEffect, useMemo, useState } from "react";
 import { matchNode } from "json-edit-react";
-import { ff } from "@humansignal/core";
+import { ff, useT } from "@humansignal/core";
 import { IconSearch, IconReset, IconClose, IconCopyOutline } from "@humansignal/icons";
 import { Button } from "../button/button";
 import { Tooltip } from "../Tooltip/Tooltip";
@@ -71,6 +71,7 @@ export const JsonViewer: FC<JsonViewerProps> = ({
   // Callbacks
   onCopy,
 }) => {
+  const t = useT();
   // Initialize state from localStorage if storageKey is provided
   const [searchText, setSearchText] = useState(() =>
     storageKey ? localStorage.getItem(`${storageKey}:search`) || "" : "",
@@ -90,12 +91,12 @@ export const JsonViewer: FC<JsonViewerProps> = ({
     () => [
       {
         id: "all",
-        label: "All",
+        label: t("ui.all"),
         filterFn: () => true,
       },
       ...customFilters,
     ],
-    [customFilters],
+    [customFilters, t],
   );
 
   // Format JSON for copying
@@ -237,14 +238,14 @@ export const JsonViewer: FC<JsonViewerProps> = ({
                 <IconSearch className={styles.searchIcon} />
                 <input
                   type="text"
-                  placeholder="Search keys or values"
+                  placeholder={t("ui.searchKeysValues")}
                   value={searchText}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchText(e.target.value)}
                   className={styles.searchInput}
-                  aria-label="Search JSON"
+                  aria-label={t("ui.searchJsonAria")}
                 />
                 {searchText && (
-                  <Tooltip title="Clear Search">
+                  <Tooltip title={t("ui.clearSearch")}>
                     <Button
                       look="ghost"
                       variant="primary"
@@ -252,7 +253,7 @@ export const JsonViewer: FC<JsonViewerProps> = ({
                       onClick={() => setSearchText("")}
                       className={styles.searchClear}
                       leading={<IconClose width={20} height={20} />}
-                      aria-label="Clear Search"
+                      aria-label={t("ui.clearSearch")}
                     />
                   </Tooltip>
                 )}
@@ -272,7 +273,7 @@ export const JsonViewer: FC<JsonViewerProps> = ({
                   </Button>
                 ))}
                 {activeFilter && (
-                  <Tooltip title="Reset filters">
+                  <Tooltip title={t("ui.resetFilters")}>
                     <Button
                       look="outlined"
                       variant="neutral"
@@ -296,7 +297,7 @@ export const JsonViewer: FC<JsonViewerProps> = ({
         )}
       >
         {showCopyButton && (
-          <Tooltip title={copied ? "Copied!" : "Copy JSON"}>
+          <Tooltip title={copied ? t("ui.copiedExclaim") : t("ui.copyJson")}>
             <Button
               look="outlined"
               variant="neutral"

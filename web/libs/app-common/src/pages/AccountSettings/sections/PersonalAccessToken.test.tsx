@@ -1,8 +1,11 @@
+import { setLocale } from "@humansignal/core";
 import * as sameOriginFetchModule from "@humansignal/core/lib/api-proxy/same-origin-fetch";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createStore, Provider } from "jotai";
 import { StepUpProvider } from "../../../components/step-up/step-up-provider";
 import { PersonalAccessToken } from "./PersonalAccessToken";
+
+beforeEach(() => setLocale("en-US"));
 
 const challenge = () =>
   new Response(

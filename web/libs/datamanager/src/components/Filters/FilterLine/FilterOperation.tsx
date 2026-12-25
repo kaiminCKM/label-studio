@@ -10,6 +10,7 @@ import { Common } from "../types/Common";
 import { FF_BROS_1203, isFF } from "../../../utils/feature-flags";
 import { LIST_MEMBERSHIP_OPS, supportsListMembership } from "./list-membership";
 import { changeOperator, type FiltersForm, plain } from "../filters-form";
+import { useT } from "@humansignal/core";
 
 type FilterWidget = { key: string; label: string; input?: (props: any) => JSX.Element | null };
 
@@ -28,6 +29,13 @@ type FilterOperationProps = {
 /** The condition and the value of one filter row. */
 export const FilterOperation = observer(
   ({ form, path, commit, filter, field, disabled, inputType }: FilterOperationProps) => {
+    const tr = useT();
+    const translateLabel = (label: string) => {
+      if (!/^[A-Za-z][A-Za-z ]*$/.test(label)) return label;
+      const key = `datamanager.operator.${label.toLowerCase().replace(/\s+/g, "_")}`;
+      const value = tr(key);
+      return value === key ? label : value;
+    };
     const cellView = filter.cellView;
     // Child review indicators reuse Number columns for top-level counts; override the
     // value widgets to Boolean yes/no without changing the shared column type.
@@ -78,17 +86,17 @@ export const FilterOperation = observer(
     const operators = operatorList.map(({ key, label }) => {
       if (filter.filter.field.isAnnotationResultsFilterColumn) {
         if (multiple) {
-          if (key === "contains") label = "includes all";
-          if (key === "not_contains") label = "does not include all";
+          if (key === "contains") label = translateLabel("includes all");
+          if (key === "not_contains") label = translateLabel("does not include all");
         } else {
-          if (key === "contains") label = "is";
-          if (key === "not_contains") label = "is not";
+          if (key === "contains") label = translateLabel("is");
+          if (key === "not_contains") label = translateLabel("is not");
         }
       } else if (multiple && filter.cellView?.customOperators) {
-        if (key === "contains") label = "is any of";
-        if (key === "not_contains") label = "is none of";
+        if (key === "contains") label = translateLabel("is any of");
+        if (key === "not_contains") label = translateLabel("is none of");
       }
-      return { value: key, label };
+      return { value: key, label: translateLabel(label) };
     });
     const columnClass = cn("filterLine").elem("column");
 
@@ -100,7 +108,7 @@ export const FilterOperation = observer(
           <FormControl form={form} name={`${path}.operator`}>
             {({ value }) => (
               <FilterDropdown
-                placeholder="Condition"
+                placeholder={tr("datamanager.filter.condition")}
                 value={value}
                 disabled={types.length === 1 || disabled}
                 items={availableOperators ? operators.filter((op) => availableOperators.includes(op.value)) : operators}

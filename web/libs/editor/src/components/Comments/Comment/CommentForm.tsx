@@ -4,6 +4,7 @@ import { observer } from "mobx-react";
 import { LINK_COMMENT_MODE } from "../../../stores/Annotation/LinkingModes";
 import { CommentBase } from "../../../stores/Comment/Comment";
 import { TextArea } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import { cn } from "../../../utils/bem";
 
 import { LinkState } from "./LinkState";
@@ -27,6 +28,7 @@ const ROWS = 1;
 const MAX_HEIGHT = 120;
 
 export const CommentForm: FC<CommentFormProps> = observer(({ commentStore, annotationStore, inline = true }) => {
+  const t = useT();
   const formRef = useRef<HTMLFormElement>(null);
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
   const clearTooltipMessage = () => commentStore.setTooltipMessage("");
@@ -154,8 +156,8 @@ export const CommentForm: FC<CommentFormProps> = observer(({ commentStore, annot
         <TextArea
           ref={textAreaRef}
           name="comment"
-          placeholder="Add a comment"
-          aria-label="TextArea Input"
+          placeholder={t("editor.panels.addComment")}
+          aria-label={t("editor.panels.textAreaInput")}
           data-testid="textarea-input"
           value={text}
           rows={ROWS}

@@ -2,6 +2,7 @@ import { Button, cnm } from "@humansignal/ui";
 import { CheckIcon, CopyIcon } from "@humansignal/icons";
 import styles from "./code-block.module.css";
 import { useCopyText } from "@humansignal/core/lib/hooks/useCopyText";
+import { useT } from "@humansignal/core";
 
 export function CodeBlock({
   code,
@@ -16,6 +17,7 @@ export function CodeBlock({
   variant?: "neutral" | "warning" | "negative";
   allowCopy?: boolean;
 }) {
+  const t = useT();
   const variantStyles = {
     neutral: "bg-neutral-surface border-neutral-border",
     warning: "bg-warning-background border-warning-border-subtle",
@@ -43,7 +45,7 @@ export function CodeBlock({
           variant="neutral"
           className="absolute top-1 right-2"
           onClick={() => copyCode(code)}
-          aria-label="Copy"
+          aria-label={t("ui.copy")}
         >
           {isCopied ? <CheckIcon /> : <CopyIcon />}
         </Button>

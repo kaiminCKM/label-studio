@@ -1,5 +1,6 @@
-import { describe, expect, it, mock } from "bun:test";
+import { beforeEach, describe, expect, it, mock } from "bun:test";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { setLocale } from "@humansignal/core";
 import { useState } from "react";
 import { ColumnPicker } from "../agreement-dashboard/column-picker";
 import type { DimensionInfo } from "../agreement-dashboard/types";
@@ -38,6 +39,10 @@ const ALL_DIMS = [
   buildDim(3, "regions", false),
   buildDim(4, "boxes", false),
 ];
+
+beforeEach(() => {
+  setLocale("en-US");
+});
 
 async function openColumnsDropdown() {
   fireEvent.click(screen.getByText(/Columns \(/));

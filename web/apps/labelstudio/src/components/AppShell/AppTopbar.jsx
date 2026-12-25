@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AppDoorIcon, AppPersonInCircleIcon, IconBell, IconHotkeys } from "@humansignal/icons";
 import { Avatar, Button, Dropdown } from "@humansignal/ui";
 import { useAuth } from "@humansignal/core/providers/AuthProvider";
+import { useT } from "@humansignal/core";
 import { pages } from "@humansignal/app-common";
 import { HotkeyHelpDialog } from "@humansignal/app-common/pages/AccountSettings/sections/Hotkeys/Help";
 import { HOTKEY_SECTIONS } from "@humansignal/app-common/pages/AccountSettings/sections/Hotkeys/defaults";
@@ -11,10 +12,12 @@ import { absoluteURL, isDefined } from "../../utils/helpers";
 import { Menu } from "../Menu/Menu";
 import { AppBreadcrumbs } from "./AppBreadcrumbs";
 import { ThemeSubmenu } from "../AccountMenu/ThemeSubmenu";
+import { LanguageSubmenu } from "../AccountMenu/LanguageSubmenu";
 
 const HOTKEY_HELP_SECTIONS = HOTKEY_SECTIONS.map((section) => section.id);
 
 export const AppTopbar = () => {
+  const t = useT();
   const { user, isLoading } = useAuth();
   const { ContextComponent, contextProps } = useContextComponent();
   const [hotkeyHelpOpen, setHotkeyHelpOpen] = useState(false);
@@ -35,7 +38,7 @@ export const AppTopbar = () => {
         <Button
           variant="neutral"
           look="outlined"
-          tooltip="Keyboard Shortcuts"
+          tooltip={t("shell.keyboardShortcuts")}
           data-testid="hotkeys-button"
           size="small"
           onClick={() => setHotkeyHelpOpen(true)}
@@ -46,8 +49,8 @@ export const AppTopbar = () => {
           variant="neutral"
           look="ghost"
           size="small"
-          tooltip="任务中心建设中"
-          aria-label="任务中心（建设中）"
+          tooltip={t("shell.tasksComingSoon")}
+          aria-label={t("shell.tasksAria")}
           icon={<IconBell />}
         />
         <Dropdown.Trigger
@@ -57,13 +60,14 @@ export const AppTopbar = () => {
             <Menu>
               <Menu.Item
                 icon={<AppPersonInCircleIcon />}
-                label="Account &amp; Settings"
+                label={t("account.settings")}
                 href={pages.AccountSettingsPage.path}
               />
               <ThemeSubmenu />
+              <LanguageSubmenu />
               <Menu.Item
                 icon={<AppDoorIcon />}
-                label="Log Out"
+                label={t("account.logout")}
                 href={absoluteURL("/logout")}
                 data-external
                 onClick={(e) => {
@@ -78,7 +82,7 @@ export const AppTopbar = () => {
                 <>
                   <Menu.Divider />
                   <Menu.Item className={cn("newsletter-menu-item").toClassName()} href={pages.AccountSettingsPage.path}>
-                    <span>Please check new notification settings in the Account & Settings page</span>
+                    <span>{t("account.newsletter")}</span>
                     <span className={cn("newsletter-menu-badge").toClassName()} />
                   </Menu.Item>
                 </>
@@ -91,7 +95,7 @@ export const AppTopbar = () => {
               type="button"
               variant="neutral"
               look="ghost"
-              aria-label={`${accountMenuOpened ? "Close" : "Open"} account menu`}
+              aria-label={t(accountMenuOpened ? "shell.closeAccountMenu" : "shell.openAccountMenu")}
               aria-haspopup="menu"
               aria-expanded={accountMenuOpened}
             >
@@ -99,7 +103,7 @@ export const AppTopbar = () => {
                 size="large"
                 user={user}
                 isInProgress={isLoading}
-                indicator={showNewsletterDot && { variant: "primary", label: "Newsletter sign-up" }}
+                indicator={showNewsletterDot && { variant: "primary", label: t("shell.newsletterAria") }}
               />
             </Button>
           </div>

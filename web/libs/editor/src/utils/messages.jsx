@@ -1,45 +1,77 @@
-import { htmlEscape } from "./html";
+import { t } from "@humansignal/core";
+import { htmlEscape, sanitizeHtml } from "./html";
 
 const URL_CORS_DOCS = "https://labelstud.io/guide/storage.html#Troubleshoot-CORS-and-access-problems";
 const URL_TAGS_DOCS = "https://labelstud.io/tags";
 
 export default {
-  DONE: "Done!",
-  NO_COMP_LEFT: "No more annotations",
-  NO_NEXT_TASK: "You're all caught up!",
-  NO_ACCESS: "You don't have access to this task",
+  get DONE() {
+    return t("editor.actions.done");
+  },
+  get NO_COMP_LEFT() {
+    return t("editor.actions.noCompLeft");
+  },
+  get NO_NEXT_TASK() {
+    return t("editor.actions.noNextTask");
+  },
+  get NO_ACCESS() {
+    return t("editor.actions.noAccess");
+  },
 
-  CONFIRM_TO_DELETE_ALL_REGIONS: "Please confirm you want to delete all labeled regions",
+  get CONFIRM_TO_DELETE_ALL_REGIONS() {
+    return t("editor.actions.confirmDeleteAllRegions");
+  },
 
   // Tree validation messages
   ERR_REQUIRED: ({ modelName, field }) => {
-    return `Attribute <b>${field}</b> is required for <b>${modelName}</b>`;
+    return t("editor.errors.required", {
+      field: htmlEscape(field),
+      modelName: htmlEscape(modelName),
+    });
   },
 
   ERR_UNKNOWN_TAG: ({ modelName, field, value }) => {
-    return `Tag with name <b>${value}</b> is not registered. Referenced by <b>${modelName}#${field}</b>.`;
+    return t("editor.errors.unknownTag", {
+      modelName: htmlEscape(modelName),
+      field: htmlEscape(field),
+      value: htmlEscape(value),
+    });
   },
 
   ERR_TAG_NOT_FOUND: ({ modelName, field, value }) => {
-    return `Tag with name <b>${value}</b> does not exist in the config. Referenced by <b>${modelName}#${field}</b>.`;
+    return t("editor.errors.tagNotFound", {
+      modelName: htmlEscape(modelName),
+      field: htmlEscape(field),
+      value: htmlEscape(value),
+    });
   },
 
   ERR_TAG_UNSUPPORTED: ({ modelName, field, value, validType }) => {
-    return `Invalid attribute <b>${field}</b> for <b>${modelName}</b>: referenced tag is <b>${value}</b>, but <b>${modelName}</b> can only control <b>${[]
-      .concat(validType)
-      .join(", ")}</b>`;
+    return t("editor.errors.tagUnsupported", {
+      modelName: htmlEscape(modelName),
+      field: htmlEscape(field),
+      value: htmlEscape(value),
+      validType: htmlEscape([].concat(validType).join(", ")),
+    });
   },
 
   ERR_PARENT_TAG_UNEXPECTED: ({ validType, value }) => {
-    return `Tag <b>${value}</b> must be a child of one of the tags <b>${[].concat(validType).join(", ")}</b>.`;
+    return t("editor.errors.parentTagUnexpected", {
+      value: htmlEscape(value),
+      validType: htmlEscape([].concat(validType).join(", ")),
+    });
   },
 
   ERR_BAD_TYPE: ({ modelName, field, validType }) => {
-    return `Attribute <b>${field}</b> of tag <b>${modelName}</b> has invalid type. Valid types are: <b>${validType}</b>.`;
+    return t("editor.errors.badType", {
+      modelName: htmlEscape(modelName),
+      field: htmlEscape(field),
+      validType: htmlEscape(validType),
+    });
   },
 
   ERR_INTERNAL: ({ value }) => {
-    return `Internal error. See browser console for more info. Try again or contact developers.<br/>${value}`;
+    return t("editor.errors.internal", { value: htmlEscape(value) });
   },
 
   ERR_GENERAL: ({ value }) => {
@@ -53,11 +85,13 @@ export default {
   ERR_LOADING_AUDIO({ attr, url, error }) {
     return (
       <div data-testid="error:audio">
-        <p>
-          Error while loading audio. Check <code>{attr}</code> field in task.
-        </p>
-        <p>Technical description: {error}</p>
-        <p>URL: {htmlEscape(url)}</p>
+        <p
+          dangerouslySetInnerHTML={{
+            __html: sanitizeHtml(t("editor.errors.loadingAudio", { attr: htmlEscape(attr) })),
+          }}
+        />
+        <p>{t("editor.errors.loadingAudioTechnical", { error })}</p>
+        <p>{t("editor.errors.urlLabel", { url: htmlEscape(url) })}</p>
       </div>
     );
   },
@@ -65,12 +99,8 @@ export default {
   ERR_LOADING_S3({ attr, url }) {
     return `
     <div>
-      <p>
-        There was an issue loading URL from <code>${attr}</code> value.
-        The request parameters are invalid.
-        If you are using S3, make sure you’ve specified the right bucket region name.
-      </p>
-      <p>URL: <code><a href="${encodeURI(url)}" target="_blank" rel="noreferrer">${htmlEscape(url)}</a></code></p>
+      <p>${t("editor.errors.loadingS3", { attr: htmlEscape(attr) })}</p>
+      <p>${t("editor.errors.urlValue", { href: encodeURI(url), url: htmlEscape(url) })}</p>
     </div>`;
   },
 
@@ -78,42 +108,35 @@ export default {
     return `
     <div>
       <p>
-        There was an issue loading URL from <code>${attr}</code> value.
-        Most likely that's because static server has wide-open CORS.
-        <a href="${URL_CORS_DOCS}" target="_blank">Read more on that here.</a>
+        ${t("editor.errors.loadingCors", { attr: htmlEscape(attr), docsUrl: URL_CORS_DOCS })}
       </p>
       <p>
-        Also check that:
+        ${t("editor.errors.loadingAlsoCheck")}
         <ul>
-          <li>URL is valid</li>
-          <li>Network is reachable</li>
+          <li>${t("editor.errors.urlIsValid")}</li>
+          <li>${t("editor.errors.networkReachable")}</li>
         </ul>
       </p>
-      <p>URL: <code><a href="${encodeURI(url)}" target="_blank" rel="noreferrer">${htmlEscape(url)}</a></code></p>
+      <p>${t("editor.errors.urlValue", { href: encodeURI(url), url: htmlEscape(url) })}</p>
     </div>`;
   },
 
   ERR_LOADING_HTTP({ attr, url, error }) {
     return `
     <div data-testid="error:http">
+      <p>${t("editor.errors.loadingHttp", { attr: htmlEscape(attr) })}</p>
       <p>
-        There was an issue loading URL from <code>${attr}</code> value
-      </p>
-      <p>
-        Things to look out for:
+        ${t("editor.errors.thingsToLookOutFor")}
         <ul>
-          <li>URL is valid</li>
-          <li>URL scheme matches the service scheme, i.e. https and https</li>
-          <li>
-            The static server has wide-open CORS,
-            <a href=${URL_CORS_DOCS} target="_blank">more on that here</a>
-          </li>
+          <li>${t("editor.errors.urlIsValid")}</li>
+          <li>${t("editor.errors.urlSchemeMatches")}</li>
+          <li>${t("editor.errors.staticServerCors", { docsUrl: URL_CORS_DOCS })}</li>
         </ul>
       </p>
       <p>
-        Technical description: <code>${error}</code>
+        ${t("editor.errors.technicalDescription", { error: htmlEscape(error) })}
         <br />
-        URL: <code><a href="${encodeURI(url)}" target="_blank" rel="noreferrer">${htmlEscape(url)}</a></code>
+        ${t("editor.errors.urlValue", { href: encodeURI(url), url: htmlEscape(url) })}
       </p>
     </div>`;
   },

@@ -1,6 +1,7 @@
 import { observer } from "mobx-react";
 import { useState, useCallback, useMemo } from "react";
 import { debounce } from "@humansignal/core/lib/utils/debounce";
+import { t, useT } from "@humansignal/core";
 import { useDataManagerUsers } from "../../hooks/useUsers";
 import { Select, Tooltip, Typography, Avatar } from "@humansignal/ui";
 import { cn } from "../../utils/bem";
@@ -34,7 +35,8 @@ export const summarizeSelectedUsers = (
     return { primaryLabel: placeholder ?? "", overflowCount: 0 };
   }
   const first = selectedOptions[0];
-  const primaryLabel = first.raw?.displayName?.trim() || first.raw?.email?.trim() || placeholder || "Selected";
+  const primaryLabel =
+    first.raw?.displayName?.trim() || first.raw?.email?.trim() || placeholder || t("datamanager.userSelect.selected");
   return { primaryLabel, overflowCount: Math.max(0, selectedOptions.length - 1) };
 };
 
@@ -48,6 +50,7 @@ const UserLabel = ({ user, title, children }) => (
 );
 
 export const UserSelect = observer(({ filter, onChange, multiple, value, placeholder, disabled, readOnly }) => {
+  const tr = useT();
   const [search, setSearch] = useState(null);
   const selectedValue = useMemo(() => normalizeSelectedValue(value, multiple), [multiple, value]);
 
@@ -145,14 +148,17 @@ export const UserSelect = observer(({ filter, onChange, multiple, value, placeho
           {firstUser ? <Avatar user={firstUser} size="smaller" /> : null}
           <span className="min-w-0 truncate">{primaryLabel}</span>
           {overflowCount > 0 ? (
-            <span className="shrink-0 text-neutral-content-subtler" aria-label={`${overflowCount} more selected`}>
+            <span
+              className="shrink-0 text-neutral-content-subtler"
+              aria-label={tr("datamanager.userSelect.moreSelected", { count: overflowCount })}
+            >
               +{overflowCount}
             </span>
           ) : null}
         </span>
       );
     },
-    [multiple, placeholder],
+    [multiple, placeholder, tr],
   );
 
   // Convert users data to options format for Select component

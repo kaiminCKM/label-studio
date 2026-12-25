@@ -1,4 +1,5 @@
-import { describe, expect, it, mock } from "bun:test";
+import { describe, expect, it, mock, beforeEach } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Radio, RadioGroup } from "./radio-group";
@@ -10,6 +11,8 @@ const sampling = (props: Partial<React.ComponentProps<typeof RadioGroup>> = {}) 
     <Radio value="uncertainty" label="Uncertainty" disabled />
   </RadioGroup>
 );
+
+beforeEach(() => setLocale("en-US"));
 
 describe("RadioGroup", () => {
   it("renders native radios in a group named by its label", () => {

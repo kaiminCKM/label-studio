@@ -3,6 +3,7 @@ import { destroy } from "mobx-state-tree";
 import { render, unmountComponentAtNode } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { camelCase } from "@humansignal/core/lib/utils/string";
+import { initializeLocale, startLocaleBridge } from "@humansignal/core";
 import { LabelStudio as LabelStudioReact } from "./Component";
 import App from "./components/App/App";
 import { configureStore } from "./configureStore";
@@ -41,6 +42,7 @@ type LSFOptions = Record<string, any> & {
   settings?: {
     forceBottomPanel?: boolean;
   };
+  locale?: string;
   instanceOptions?: {
     reactVersion?: "v18" | "v17";
   };
@@ -62,6 +64,7 @@ export class LabelStudio {
   reactRoot: any;
 
   destroy: (() => void) | null = () => {};
+  localeBridgeCleanup: (() => void) | null = null;
   events = new EventInvoker();
 
   getRootElement(root: Element | string) {
@@ -82,6 +85,9 @@ export class LabelStudio {
 
   constructor(root: Element | string, userOptions: Partial<LSFOptions> = {}) {
     const options = { ...defaultOptions, ...userOptions };
+
+    initializeLocale(options.locale);
+    this.localeBridgeCleanup = startLocaleBridge(window);
 
     if (options.keymap) {
       Hotkey.setKeymap(options.keymap);
@@ -144,6 +150,8 @@ export class LabelStudio {
       window.Htx = null;
       destroy(this.store);
       Hotkey.unbindAll();
+      this.localeBridgeCleanup?.();
+      this.localeBridgeCleanup = null;
       this.store = null;
       this.destroy = null;
       LabelStudio.instances.delete(this);
@@ -193,6 +201,9 @@ export class LabelStudio {
 
       // Unbind all hotkeys
       Hotkey.unbindAll();
+
+      this.localeBridgeCleanup?.();
+      this.localeBridgeCleanup = null;
 
       // Clear references
       this.store = null;

@@ -1,3 +1,4 @@
+import { useT } from "@humansignal/core";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Button, type ButtonProps } from "../button/button";
 import { ModalWindow, type ModalWindowSize } from "./modal-window";
@@ -81,6 +82,7 @@ function useWaiting(open: boolean) {
 
 /** A confirmation with Cancel and a confirm action, rendered by the component that owns it. */
 export function ConfirmDialog({ open, onOpenChange, ...current }: ConfirmDialogProps) {
+  const t = useT();
   const {
     title,
     children,
@@ -90,12 +92,14 @@ export function ConfirmDialog({ open, onOpenChange, ...current }: ConfirmDialogP
     closeOnClickOutside = true,
     bodyClassName,
     dataTestId,
-    okText = "OK",
-    cancelText = "Cancel",
+    okText,
+    cancelText,
     onOk,
     onCancel,
     buttonLook,
   } = useShown(open, current);
+  const resolvedOkText = okText ?? t("common.ok");
+  const resolvedCancelText = cancelText ?? t("common.cancel");
   const { waiting, run } = useWaiting(open);
   const close = () => onOpenChange?.(false);
   const cancel = () => {
@@ -126,23 +130,23 @@ export function ConfirmDialog({ open, onOpenChange, ...current }: ConfirmDialogP
             look="outlined"
             variant="neutral"
             autoFocus
-            aria-label={cancelText}
+            aria-label={resolvedCancelText}
             data-testid="dialog-cancel-button"
             disabled={waiting}
             onClick={cancel}
           >
-            {cancelText}
+            {resolvedCancelText}
           </Button>
           <Button
             variant={buttonLook === "destructive" ? "negative" : (buttonLook ?? "primary")}
-            aria-label={okText}
+            aria-label={resolvedOkText}
             data-testid="dialog-ok-button"
             waiting={waiting}
             onClick={() => {
               if (!waiting) run(onOk, close);
             }}
           >
-            {okText}
+            {resolvedOkText}
           </Button>
         </div>
       }
@@ -154,6 +158,7 @@ export function ConfirmDialog({ open, onOpenChange, ...current }: ConfirmDialogP
 
 /** A notice with a single OK button, rendered by the component that owns it. */
 export function InfoDialog({ open, onOpenChange, ...current }: InfoDialogProps) {
+  const t = useT();
   const {
     title,
     children,
@@ -163,9 +168,10 @@ export function InfoDialog({ open, onOpenChange, ...current }: InfoDialogProps) 
     closeOnClickOutside = true,
     bodyClassName,
     dataTestId,
-    okText = "OK",
+    okText,
     onOk,
   } = useShown(open, current);
+  const resolvedOkText = okText ?? t("common.ok");
   const close = () => onOpenChange?.(false);
 
   return (
@@ -188,14 +194,14 @@ export function InfoDialog({ open, onOpenChange, ...current }: InfoDialogProps) 
         <div className="flex justify-end gap-tight">
           <Button
             variant="primary"
-            aria-label={okText}
+            aria-label={resolvedOkText}
             data-testid="dialog-ok-button"
             onClick={() => {
               onOk?.();
               close();
             }}
           >
-            {okText}
+            {resolvedOkText}
           </Button>
         </div>
       }

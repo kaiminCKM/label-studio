@@ -1,11 +1,13 @@
 import React from "react";
 import { PropTypes } from "prop-types";
 import { Tag } from "antd";
+import { useT } from "@humansignal/core";
 
 import styles from "./Dialog.module.css";
 
-export default class DialogView extends React.Component {
+class DialogView extends React.Component {
   render() {
+    const t = this.props.translate;
     let selectedStyle = `${styles.block}`;
     let hint;
     let bgColor;
@@ -23,7 +25,7 @@ export default class DialogView extends React.Component {
       selectedStyle = `${selectedStyle} ${styles.block_selected}`;
       hint = (
         <div>
-          <Tag color="magenta">Selected Message</Tag>
+          <Tag color="magenta">{t("editor.panels.selectedMessage")}</Tag>
         </div>
       );
 
@@ -57,4 +59,13 @@ DialogView.propTypes = {
   selected: PropTypes.bool,
   date: PropTypes.string,
   hint: PropTypes.string,
+  translate: PropTypes.func.isRequired,
 };
+
+const DialogViewWithLocale = (props) => {
+  const t = useT();
+
+  return <DialogView {...props} translate={t} />;
+};
+
+export default DialogViewWithLocale;

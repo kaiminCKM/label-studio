@@ -1,6 +1,9 @@
-import { describe, expect, it, mock } from "bun:test";
+import { describe, expect, it, mock, beforeEach } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { COLOR_SWATCH_PRESETS, ColorSwatchGroup } from "./color-swatch-group";
+
+beforeEach(() => setLocale("en-US"));
 
 describe("ColorSwatchGroup", () => {
   it("renders the presets as native radios named by their colour, in a group named by its label", () => {

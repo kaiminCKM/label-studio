@@ -3,6 +3,7 @@ import { compareRangeEquivalencyByNumber, convertDateToNumbers, type DateOrDateT
 export type TimeRangeButton = {
   id: string;
   name: string;
+  labelKey?: string;
   newRange: () => DateOrDateTimeRange;
 };
 
@@ -25,6 +26,7 @@ export const rangeSetters = (creationDate?: Date, includeTime = true): { [key: s
     today: {
       id: "today",
       name: "Today",
+      labelKey: "ui.datePreset.today",
       newRange: () => {
         const today = new Date();
         const todayByNumbers = convertDateToNumbers(today);
@@ -48,6 +50,7 @@ export const rangeSetters = (creationDate?: Date, includeTime = true): { [key: s
     yesterday: {
       id: "yesterday",
       name: "Yesterday",
+      labelKey: "ui.datePreset.yesterday",
       newRange: () => {
         const today = new Date();
 
@@ -71,6 +74,7 @@ export const rangeSetters = (creationDate?: Date, includeTime = true): { [key: s
     lastSeven: {
       id: "last_7_days",
       name: "Last 7 days",
+      labelKey: "ui.datePreset.last7Days",
       newRange: () => {
         const today = new Date();
         const todayValue = convertDateToNumbers(today);
@@ -95,6 +99,7 @@ export const rangeSetters = (creationDate?: Date, includeTime = true): { [key: s
     lastThirty: {
       id: "last_30_days",
       name: "Last 30 days",
+      labelKey: "ui.datePreset.last30Days",
       newRange: () => {
         const today = new Date();
         const todayValue = convertDateToNumbers(today);
@@ -119,6 +124,7 @@ export const rangeSetters = (creationDate?: Date, includeTime = true): { [key: s
     thisWeek: {
       id: "this_week",
       name: "This week",
+      labelKey: "ui.datePreset.thisWeek",
       newRange: () => {
         const today = new Date();
         const day = today.getDay();
@@ -143,6 +149,7 @@ export const rangeSetters = (creationDate?: Date, includeTime = true): { [key: s
     thisMonth: {
       id: "this_month",
       name: "This month",
+      labelKey: "ui.datePreset.thisMonth",
       newRange: () => {
         const today = new Date();
         const firstOfTheMonth = convertDateToNumbers(
@@ -167,6 +174,7 @@ export const rangeSetters = (creationDate?: Date, includeTime = true): { [key: s
     thisYear: {
       id: "this_year",
       name: "This year",
+      labelKey: "ui.datePreset.thisYear",
       newRange: () => {
         const today = new Date();
         const firstOfTheYear = convertDateToNumbers(
@@ -194,6 +202,7 @@ export const rangeSetters = (creationDate?: Date, includeTime = true): { [key: s
     rangeList.allTime = {
       id: "all_time",
       name: "All Time",
+      labelKey: "ui.datePreset.allTime",
       newRange: () => {
         const today = new Date();
         const todayByNumbers = convertDateToNumbers(today);

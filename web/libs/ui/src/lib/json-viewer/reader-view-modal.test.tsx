@@ -1,3 +1,4 @@
+import { setLocale } from "@humansignal/core";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { useState } from "react";
@@ -15,6 +16,8 @@ function SourceDialogWithReader() {
     </ModalWindow>
   );
 }
+
+beforeEach(() => setLocale("en-US"));
 
 describe("ReaderViewModal", () => {
   it("opens as a nested dialog on top of the dialog it is opened from, and closes back to it", async () => {

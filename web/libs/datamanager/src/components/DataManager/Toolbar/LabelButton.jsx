@@ -1,6 +1,7 @@
 import { inject } from "mobx-react";
 import { Button, ButtonGroup } from "@humansignal/ui";
 import { Interface } from "../../Common/Interface";
+import { useT } from "@humansignal/core";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { IconChevronDown } from "@humansignal/icons";
 import { Dropdown } from "@humansignal/ui";
@@ -21,6 +22,7 @@ const injector = inject(({ store }) => {
 });
 
 export const LabelButton = injector(({ store, canLabel, size, target, selectedCount }) => {
+  const t = useT();
   const disabled = target === "annotations";
   const triggerRef = useRef();
   const [isOpen, setIsOpen] = useState(false);
@@ -94,18 +96,19 @@ export const LabelButton = injector(({ store, canLabel, size, target, selectedCo
             style={primaryStyle}
             onClick={onLabelAll}
           >
-            Label {selectedCount ? selectedCount : "All"} Task
-            {!selectedCount || selectedCount > 1 ? "s" : ""}
+            {selectedCount
+              ? t("datamanager.toolbar.labelSelectedTasks", { count: selectedCount })
+              : t("datamanager.toolbar.labelAllTasks")}
           </Button>
           <Dropdown.Trigger
             alignment="bottom-right"
             content={
               <Menu size="compact">
-                <Menu.Item onClick={onLabelVisible}>Label Tasks As Displayed</Menu.Item>
+                <Menu.Item onClick={onLabelVisible}>{t("datamanager.toolbar.labelAsDisplayed")}</Menu.Item>
               </Menu>
             }
           >
-            <Button size={size} look="outlined" variant="primary" aria-label={"Toggle open"}>
+            <Button size={size} look="outlined" variant="primary" aria-label={t("datamanager.toolbar.toggleOpen")}>
               <IconChevronDown />
             </Button>
           </Dropdown.Trigger>

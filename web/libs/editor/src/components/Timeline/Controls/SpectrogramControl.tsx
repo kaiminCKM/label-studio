@@ -1,6 +1,7 @@
 import type React from "react";
 import { type FC, useContext, useEffect, useMemo, useState } from "react";
 import { Tooltip, Select } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import { cn } from "../../../utils/bem";
 import { Range } from "../../../common/Range/Range";
 import { IconInfoConfig, IconWarningCircleFilled } from "@humansignal/icons";
@@ -39,12 +40,12 @@ const findBestMelBandValue = (fftSize: number): number => {
 };
 
 // Windowing Options
-const WINDOWING_OPTIONS = [
-  { value: "hann", label: "Hann" },
-  { value: "hamming", label: "Hamming" },
-  { value: "blackman", label: "Blackman" },
-  { value: "sine", label: "Sine" },
-  { value: "rectangular", label: "Rectangular" },
+const WINDOWING_KEYS = [
+  { value: "hann", labelKey: "editor.panels.hann" },
+  { value: "hamming", labelKey: "editor.panels.hamming" },
+  { value: "blackman", labelKey: "editor.panels.blackman" },
+  { value: "sine", labelKey: "editor.panels.sine" },
+  { value: "rectangular", labelKey: "editor.panels.rectangular" },
 ];
 
 // Colormap Helper functions
@@ -179,10 +180,10 @@ const COLOR_SCHEME_OPTIONS: { label: React.ReactNode; value: string; key: string
 ].sort((a, b) => a.value.localeCompare(b.value));
 
 // Scale Options
-const SCALE_OPTIONS: { label: string; value: SpectrogramScale }[] = [
-  { value: "linear", label: "Linear Frequency" },
-  { value: "log", label: "Logarithmic Frequency" },
-  { value: "mel", label: "Mel Scale" },
+const SCALE_OPTION_KEYS: { labelKey: string; value: SpectrogramScale }[] = [
+  { value: "linear", labelKey: "editor.panels.linearFrequency" },
+  { value: "log", labelKey: "editor.panels.logarithmicFrequency" },
+  { value: "mel", labelKey: "editor.panels.melScale" },
 ];
 
 export interface SpectrogramControlProps {
@@ -192,6 +193,7 @@ export interface SpectrogramControlProps {
 type Waveform = {};
 
 export const SpectrogramControl: FC<SpectrogramControlProps> = ({ waveform }) => {
+  const t = useT();
   const { settings, changeSetting } = useContext(TimelineContext);
   const [fftInputText, setFftInputText] = useState<string>(DEFAULT_FFT_VALUE.toString());
   const [fftInputError, setFftInputError] = useState<boolean>(false);
@@ -418,7 +420,15 @@ export const SpectrogramControl: FC<SpectrogramControlProps> = ({ waveform }) =>
   const showWarning =
     Number(fftInputText) > 1024 || (displayScale === "mel" && (settings?.numberOfMelBands ?? DEFAULT_MEL_VALUE) > 140);
 
-  const fftInfoText = "Higher values provide more frequency resolution but increase computation.";
+  const windowingOptions = useMemo(
+    () => WINDOWING_KEYS.map(({ value, labelKey }) => ({ value, label: t(labelKey) })),
+    [t],
+  );
+  const scaleOptions = useMemo(
+    () => SCALE_OPTION_KEYS.map(({ value, labelKey }) => ({ value, label: t(labelKey) })),
+    [t],
+  );
+  const fftInfoText = t("editor.panels.fftSamplesInfo");
   const displayMelBands = settings?.numberOfMelBands ?? DEFAULT_MEL_VALUE;
   const displayWindowFunc = settings?.spectrogramWindowingFunction ?? DEFAULT_WINDOWING_FUNCTION;
   const isMelScaleSelected = displayScale === "mel";
@@ -426,7 +436,7 @@ export const SpectrogramControl: FC<SpectrogramControlProps> = ({ waveform }) =>
   return (
     <div className={cn("spectrogram-controls").toClassName()}>
       {showWarning && (
-        <Tooltip title="High FFT or mel band values may cause performance issues or artifacts.">
+        <Tooltip title={t("editor.panels.spectrogramPerformanceWarning")}>
           <IconWarningCircleFilled
             style={{
               color: "var(--color-warning-icon, #faad14)",
@@ -453,7 +463,7 @@ export const SpectrogramControl: FC<SpectrogramControlProps> = ({ waveform }) =>
         />
         <div className={cn("spectrogram-controls").elem("control").toClassName()}>
           <div className={cn("spectrogram-controls").elem("info").toClassName()}>
-            FFT Samples
+            {t("editor.panels.fftSamples")}
             <Tooltip title={fftInfoText}>
               <IconInfoConfig />
             </Tooltip>
@@ -468,12 +478,12 @@ export const SpectrogramControl: FC<SpectrogramControlProps> = ({ waveform }) =>
       </div>
       <div className={cn("spectrogram-controls").elem("spectrogram-controls").toClassName()}>
         <div className={cn("spectrogram-controls").elem("info").toClassName()}>
-          Scale
-          <Tooltip title="Determines the frequency scale mapping: Linear, Logarithmic, or Mel (perceptual).">
+          {t("editor.panels.scale")}
+          <Tooltip title={t("editor.panels.spectrogramScaleTooltip")}>
             <IconInfoConfig />
           </Tooltip>
         </div>
-        <Select value={displayScale} onChange={handleChangeScale} options={SCALE_OPTIONS} style={{ width: "100%" }} />
+        <Select value={displayScale} onChange={handleChangeScale} options={scaleOptions} style={{ width: "100%" }} />
       </div>
       {isMelScaleSelected && (
         <div className={cn("spectrogram-controls").elem("spectrogram-controls").toClassName()}>
@@ -482,8 +492,8 @@ export const SpectrogramControl: FC<SpectrogramControlProps> = ({ waveform }) =>
             max={220}
             step={1}
             value={displayMelBands}
-            description={"Number of Mel Bands"}
-            info={"Specifies the number of frequency bands using the Mel scale. "}
+            description={t("editor.panels.numberOfMelBands")}
+            info={t("editor.panels.numberOfMelBandsInfo")}
             onChange={handleChangeNumberOfMelBands}
           />
         </div>
@@ -502,8 +512,8 @@ export const SpectrogramControl: FC<SpectrogramControlProps> = ({ waveform }) =>
         />
         <div className={cn("spectrogram-controls").elem("control").toClassName()}>
           <div className={cn("spectrogram-controls").elem("info").toClassName()}>
-            Spectogram dB
-            <Tooltip title="Controls the range of decibel values shown in the spectrogram. Lower values show quieter sounds.">
+            {t("editor.panels.spectrogramDb")}
+            <Tooltip title={t("editor.panels.spectrogramDecibelTooltip")}>
               <IconInfoConfig />
             </Tooltip>
           </div>
@@ -521,7 +531,9 @@ export const SpectrogramControl: FC<SpectrogramControlProps> = ({ waveform }) =>
               min={-120}
               max={displayMaxDb - 10}
             />
-            <span className={cn("spectrogram-controls").elem("separator").toClassName()}>to</span>
+            <span className={cn("spectrogram-controls").elem("separator").toClassName()}>
+              {t("editor.panels.rangeTo")}
+            </span>
             <input
               className={cn("spectrogram-controls").elem("input").toClassName()}
               type="number"
@@ -539,16 +551,18 @@ export const SpectrogramControl: FC<SpectrogramControlProps> = ({ waveform }) =>
         </div>
       </div>
       <div className={cn("spectrogram-controls").elem("spectrogram-controls").toClassName()}>
-        <div className={cn("spectrogram-controls").elem("label").toClassName()}>Windowing Function</div>
+        <div className={cn("spectrogram-controls").elem("label").toClassName()}>
+          {t("editor.panels.windowingFunction")}
+        </div>
         <Select
           value={displayWindowFunc}
           onChange={handleChangeWindowingFunction}
-          options={WINDOWING_OPTIONS}
+          options={windowingOptions}
           style={{ width: "100%" }}
         />
       </div>
       <div className={cn("spectrogram-controls").elem("spectrogram-controls").toClassName()}>
-        <div className={cn("spectrogram-controls").elem("label").toClassName()}>Color Scheme</div>
+        <div className={cn("spectrogram-controls").elem("label").toClassName()}>{t("editor.panels.colorScheme")}</div>
         <Select
           value={displayColorScheme}
           onChange={handleChangeColorScheme}

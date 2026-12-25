@@ -3,6 +3,7 @@ import type React from "react";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 import { Tooltip } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 
 import "./NewTaxonomy.prefix.css";
 import { TaxonomySearch, type TaxonomySearchRef } from "./TaxonomySearch";
@@ -112,6 +113,7 @@ const NewTaxonomy = ({
   options,
   isEditable = true,
 }: TaxonomyProps) => {
+  const t = useT();
   const refInput = useRef<TaxonomySearchRef>(null);
   const [treeData, setTreeData] = useState<AntTaxonomyItem[]>([]);
   const [filteredTreeData, setFilteredTreeData] = useState<AntTaxonomyItem[]>([]);
@@ -192,7 +194,7 @@ const NewTaxonomy = ({
       showCheckedStrategy={TreeSelect.SHOW_ALL}
       treeExpandAction={false}
       dropdownMatchSelectWidth={dropdownWidth}
-      placeholder={options.placeholder || "Click to add..."}
+      placeholder={options.placeholder || t("editor.panels.clickToAdd")}
       style={style}
       className="htx-taxonomy"
       popupClassName="htx-taxonomy-dropdown"

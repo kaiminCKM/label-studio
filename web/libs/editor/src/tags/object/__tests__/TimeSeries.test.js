@@ -1,9 +1,12 @@
 // Set up performance.now mock before any imports
 import * as d3 from "d3";
 import { getRoot, types } from "mobx-state-tree";
+import { setLocale } from "@humansignal/core";
 import { TimeSeriesModel } from "../TimeSeries";
 // Import Channel to ensure Registry is initialized
 import "../TimeSeries/Channel";
+
+setLocale("en-US");
 
 const ff = mockFF();
 

@@ -2,6 +2,7 @@ import { observer } from "mobx-react";
 import { types } from "mobx-state-tree";
 
 import { CursorIcon } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { Tool } from "../components/Toolbar/Tool";
 import { AnnotationMixin } from "../mixins/AnnotationMixin";
 import ToolMixin from "../mixins/Tool";
@@ -9,12 +10,14 @@ import { FF_LSDV_4930, isFF } from "../utils/feature-flags";
 import BaseTool from "./Base";
 
 const ToolView = observer(({ item }) => {
+  const t = useT();
+
   return (
     <Tool
       ariaLabel="move-tool"
       active={item.selected}
       icon={<CursorIcon />}
-      label="Move"
+      label={t("editor.toolbar.toolMove")}
       shortcut={item.shortcut}
       extraShortcuts={item.extraShortcuts}
       onClick={() => {

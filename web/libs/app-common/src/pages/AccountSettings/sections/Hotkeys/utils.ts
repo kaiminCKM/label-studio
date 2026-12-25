@@ -1,3 +1,4 @@
+import { t } from "@humansignal/core";
 import { DEFAULT_HOTKEYS, HOTKEY_SECTIONS, getDynamicHotkeys, getDynamicSections, getDynamicVersion } from "./defaults";
 
 // Type definitions - centralized here to avoid duplication
@@ -205,4 +206,30 @@ export const setupGlobalHotkeys = (): void => {
       window.DEFAULT_HOTKEYS = getTypedDefaultHotkeys();
     }
   }
+};
+
+export const getLocalizedHotkeySectionTitle = (section: Section): string => {
+  const key = `account.hotkeys.section.${section.id}.title`;
+  const value = t(key);
+  return value === key ? section.title : value;
+};
+
+export const getLocalizedHotkeySectionDescription = (section: Section): string | undefined => {
+  if (!section.description) return section.description;
+  const key = `account.hotkeys.section.${section.id}.description`;
+  const value = t(key);
+  return value === key ? section.description : value;
+};
+
+export const getLocalizedHotkeyLabel = (hotkey: Hotkey): string => {
+  const key = `account.hotkeys.items.${hotkey.id}.label`;
+  const value = t(key);
+  return value === key ? hotkey.label : value;
+};
+
+export const getLocalizedHotkeyDescription = (hotkey: Hotkey): string | undefined => {
+  if (!hotkey.description) return hotkey.description;
+  const key = `account.hotkeys.items.${hotkey.id}.description`;
+  const value = t(key);
+  return value === key ? hotkey.description : value;
 };

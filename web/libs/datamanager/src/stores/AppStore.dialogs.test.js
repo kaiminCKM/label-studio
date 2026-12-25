@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, mock } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { AppStore } from "./AppStore";
+
+beforeEach(() => setLocale("en-US"));
 
 describe("AppStore dialogs", () => {
   let store;

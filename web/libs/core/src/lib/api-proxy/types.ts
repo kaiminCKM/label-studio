@@ -29,7 +29,7 @@ export type APIProxyOptions<T extends {}> = {
   mockDisabled?: boolean;
   sharedParams?: Record<string, any>;
   alwaysExpectJSON?: boolean;
-  onRequestFinished?: (res: Response) => void;
+  onRequestFinished?: (res: Response, options?: { suppressUnauthorizedRedirect?: boolean }) => void;
 };
 
 export type ResponseMeta = {

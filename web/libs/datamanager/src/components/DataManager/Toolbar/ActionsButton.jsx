@@ -3,6 +3,7 @@ import { Button, EnterpriseBadge } from "@humansignal/ui";
 import { inject, observer } from "mobx-react";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useActions } from "../../../hooks/useActions";
+import { t, useT } from "@humansignal/core";
 import { cn } from "../../../utils/bem";
 import { Dropdown } from "@humansignal/ui";
 import { ActionDialog } from "./ActionDialog";
@@ -118,40 +119,47 @@ const invokeAction = (action, destructive, store, openDialog) => {
     // Generate dynamic content for destructive actions
     let dialogTitle = title;
     let dialogText = text;
-    let okButtonText = actionOkText ?? "OK";
+    let okButtonText = actionOkText ?? t("common.ok");
 
     if (destructive && !title) {
-      // Extract object type from action ID and title
-      const objectMap = {
-        delete_tasks: "tasks",
-        delete_annotations: "annotations",
-        delete_predictions: "predictions",
-        delete_reviews: "reviews",
-        delete_reviewers: "review assignments",
-        delete_annotators: "annotator assignments",
-        delete_ground_truths: "ground truths",
+      const objectKeyMap = {
+        delete_tasks: "datamanager.actions.objectTasks",
+        delete_annotations: "datamanager.actions.objectAnnotations",
+        delete_predictions: "datamanager.actions.objectPredictions",
+        delete_reviews: "datamanager.actions.objectReviews",
+        delete_reviewers: "datamanager.actions.objectReviewAssignments",
+        delete_annotators: "datamanager.actions.objectAnnotatorAssignments",
+        delete_ground_truths: "datamanager.actions.objectGroundTruths",
       };
-
-      const objectType = objectMap[action.id] || action.title.toLowerCase().replace("delete ", "");
-      dialogTitle = `Delete selected ${objectType}?`;
-
-      // Convert to title case for button text
-      const titleCaseObject = objectType
-        .split(" ")
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(" ");
-      okButtonText = `Delete ${titleCaseObject}`;
+      const fallbackType = action.title.toLowerCase().replace("delete ", "");
+      const objectType = objectKeyMap[action.id] ? t(objectKeyMap[action.id]) : fallbackType;
+      dialogTitle = t("datamanager.actions.deleteSelected", { objectType });
+      okButtonText = t("datamanager.actions.deleteObject", { objectType });
     }
 
     if (destructive && !form) {
       // Use standardized warning message for simple delete actions
-      const objectType = dialogTitle ? dialogTitle.replace("Delete selected ", "").replace("?", "") : "items";
-      dialogText = `You are about to delete the selected ${objectType}.\n\nThis can't be undone.`;
+      const objectKeyMap = {
+        delete_tasks: "datamanager.actions.objectTasks",
+        delete_annotations: "datamanager.actions.objectAnnotations",
+        delete_predictions: "datamanager.actions.objectPredictions",
+        delete_reviews: "datamanager.actions.objectReviews",
+        delete_reviewers: "datamanager.actions.objectReviewAssignments",
+        delete_annotators: "datamanager.actions.objectAnnotatorAssignments",
+        delete_ground_truths: "datamanager.actions.objectGroundTruths",
+      };
+      const fallbackType = action.title.toLowerCase().replace("delete ", "");
+      const objectType = objectKeyMap[action.id] ? t(objectKeyMap[action.id]) : fallbackType;
+      dialogText = t("datamanager.actions.deleteConfirm", { objectType });
     }
 
     openDialog({
       action,
-      title: dialogTitle ? dialogTitle : destructive ? "Destructive action" : "Confirm action",
+      title: dialogTitle
+        ? dialogTitle
+        : destructive
+          ? t("datamanager.actions.destructive")
+          : t("datamanager.actions.confirm"),
       text: dialogText,
       details,
       form,
@@ -165,6 +173,7 @@ const invokeAction = (action, destructive, store, openDialog) => {
 
 export const ActionsButton = injector(
   observer(({ store, size, hasSelected, ...rest }) => {
+    const tr = useT();
     const menuRef = useRef();
     const selectedCount = store.currentView.selectedCount;
     const [isOpen, setIsOpen] = useState(false);
@@ -195,7 +204,7 @@ export const ActionsButton = injector(
             <Menu size="compact">
               {isLoading || isFetching ? (
                 <Menu.Item data-testid="loading-actions" disabled>
-                  Loading actions...
+                  {tr("datamanager.toolbar.loadingActions")}
                 </Menu.Item>
               ) : (
                 actionButtons
@@ -212,11 +221,13 @@ export const ActionsButton = injector(
             look="outlined"
             disabled={!hasSelected}
             trailing={<CaretDownIcon />}
-            aria-label="Tasks Actions"
+            aria-label={tr("datamanager.toolbar.tasksActions")}
             data-testid="dm-actions-button"
             {...rest}
           >
-            {selectedCount > 0 ? `${selectedCount} Task${selectedCount > 1 ? "s" : ""}` : "Actions"}
+            {selectedCount > 0
+              ? tr("datamanager.toolbar.selectedTasks", { count: selectedCount })
+              : tr("datamanager.toolbar.actions")}
           </Button>
         </Dropdown.Trigger>
         {actionDialog && <ActionDialog {...actionDialog} store={store} onClose={closeActionDialog} />}

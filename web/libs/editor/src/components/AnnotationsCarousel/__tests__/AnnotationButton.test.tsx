@@ -17,6 +17,7 @@ import type { ReactElement } from "react";
 import { render as rtlRender, screen, fireEvent, act, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Provider } from "mobx-react";
+import { setLocale } from "@humansignal/core";
 import { AnnotationButton } from "../AnnotationButton";
 import * as useAnnotationQueryModule from "../../../hooks/useAnnotationQuery";
 import * as useResolveUserModule from "@humansignal/core/hooks/useResolveUser";
@@ -29,6 +30,7 @@ const mockIsAlive = isAlive as any;
 const ff = mockFF();
 
 beforeEach(() => {
+  setLocale("en-US");
   mockIsAlive.mockImplementation(() => true);
 });
 

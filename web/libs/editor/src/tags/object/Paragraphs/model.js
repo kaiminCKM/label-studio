@@ -1,6 +1,7 @@
 import { createRef } from "react";
 import { getRoot, types } from "mobx-state-tree";
 import ColorScheme from "pleasejs";
+import { t } from "@humansignal/core";
 
 import { errorBuilder } from "../../../core/DataValidator/ConfigValidator";
 import { AnnotationMixin } from "../../../mixins/AnnotationMixin";
@@ -11,7 +12,7 @@ import Utils from "../../../utils";
 import { parseValue } from "../../../utils/data";
 import { FF_DEV_2918, isFF } from "../../../utils/feature-flags";
 import messages from "../../../utils/messages";
-import { clamp, isDefined, isValidObjectURL } from "../../../utils/utilities";
+import { clamp, escapeHtml, isDefined, isValidObjectURL } from "../../../utils/utilities";
 import ObjectBase from "../Base";
 import styles from "./Paragraphs.module.css";
 
@@ -494,12 +495,12 @@ const ParagraphsLoadingModel = types.model().actions((self) => ({
         const message = [];
 
         if (url) {
-          message.push(`URL (${url}) is not valid.`);
-          message.push('You should not put data directly into your task if you use valuetype="url".');
+          message.push(t("editor.errors.invalidUrl", { url: escapeHtml(url) }));
+          message.push(t("editor.errors.paragraphsUrlDataDirect"));
         } else {
-          message.push(`URL is empty, check ${value} in data JSON.`);
+          message.push(t("editor.errors.paragraphsUrlEmpty", { value: escapeHtml(value) }));
         }
-        if (window.LS_SECURE_MODE) message.unshift('In SECURE MODE valuetype set to "url" by default.');
+        if (window.LS_SECURE_MODE) message.unshift(t("editor.errors.paragraphsSecureMode"));
         store.annotationStore.addErrors([errorBuilder.generalError(message.join("\n"))]);
         self.setRemoteValue("");
         return;
@@ -525,22 +526,17 @@ const ParagraphsLoadingModel = types.model().actions((self) => ({
     const errors = [];
 
     if (!Array.isArray(val)) {
-      errors.push("Provided data is not an array");
+      errors.push(t("editor.errors.paragraphsNotArray"));
     } else {
       if (!(self.namekey in val[0])) {
-        errors.push(`"${self.namekey}" field not found in task data; check your <b>nameKey</b> parameter`);
+        errors.push(t("editor.errors.paragraphsNameKeyNotFound", { key: escapeHtml(self.namekey) }));
       }
       if (!(self.textkey in val[0])) {
-        errors.push(`"${self.textkey}" field not found in task data; check your <b>textKey</b> parameter`);
+        errors.push(t("editor.errors.paragraphsTextKeyNotFound", { key: escapeHtml(self.textkey) }));
       }
     }
     if (errors.length) {
-      const general = [
-        `Task data (provided as <b>${self.value}</b>) has wrong format.<br/>`,
-        "It should be an array of objects with fields,",
-        'defined by <b>nameKey</b> ("author" by default)',
-        'and <b>textKey</b> ("text" by default)',
-      ].join(" ");
+      const general = t("editor.errors.paragraphsWrongFormat", { value: escapeHtml(self.value) });
 
       self.store.annotationStore.addErrors([
         errorBuilder.generalError(`${general}<ul>${errors.map((error) => `<li>${error}</li>`).join("")}</ul>`),

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@humansignal/core";
 import { useDropdown } from "../dropdown";
 import {
   calculateDisplayMonthsFromSelection,
@@ -170,6 +171,7 @@ export const DateRangePicker = ({
   applyDisabled = false,
   initialDates: requestedDates,
 }: DateRangePickerProps) => {
+  const t = useT();
   // A caller can pass a partial range while its own state initializes; show a usable default instead.
   const initialDates = isCompleteRange(requestedDates)
     ? requestedDates
@@ -404,12 +406,12 @@ export const DateRangePicker = ({
               onChange={() => setTimeMode(!timeMode)}
             />
             <Typography variant="body" size="medium">
-              Include time
+              {t("ui.includeTime")}
             </Typography>
           </div>
           {onClear && (
             <Button
-              aria-label="Clear date selection"
+              aria-label={t("ui.clearDateSelection")}
               variant="negative"
               look="outlined"
               className="clear"
@@ -419,11 +421,11 @@ export const DateRangePicker = ({
                 dropdown?.close();
               }}
             >
-              Clear
+              {t("ui.clear")}
             </Button>
           )}
           <Button
-            aria-label="Reset date"
+            aria-label={t("ui.resetDate")}
             variant="negative"
             look="outlined"
             className="reset"
@@ -439,10 +441,10 @@ export const DateRangePicker = ({
               setPendingNull(appliedNull);
             }}
           >
-            Reset
+            {t("common.reset")}
           </Button>
           <Button
-            aria-label="Close date picker"
+            aria-label={t("ui.closeDatePicker")}
             look="outlined"
             className="cancel"
             onClick={() => {
@@ -451,10 +453,10 @@ export const DateRangePicker = ({
               dropdown?.close();
             }}
           >
-            Cancel
+            {t("common.cancel")}
           </Button>
-          <Button aria-label="Apply date" className="apply" disabled={!applyEnabled} onClick={handleApply}>
-            {nullMode ? "Apply" : "Apply Range"}
+          <Button aria-label={t("ui.applyDate")} className="apply" disabled={!applyEnabled} onClick={handleApply}>
+            {nullMode ? t("ui.apply") : t("ui.applyRange")}
           </Button>
         </Space>
       </div>

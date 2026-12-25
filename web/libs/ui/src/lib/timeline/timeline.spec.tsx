@@ -1,7 +1,10 @@
+import { setLocale } from "@humansignal/core";
 import { render, screen, fireEvent } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { useState } from "react";
 import { Timeline } from "./timeline";
+
+beforeEach(() => setLocale("en-US"));
 
 describe("Timeline", () => {
   it("renders items in order with a connector between them but not after the last", () => {

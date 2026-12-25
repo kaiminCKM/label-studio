@@ -8,6 +8,7 @@
  */
 
 import { cnm, Tooltip } from "@humansignal/ui";
+import { formatNumber, useT } from "@humansignal/core";
 
 // ---------------------------------------------------------------------------
 // Props
@@ -50,14 +51,16 @@ export const TaskSummaryControlPanel = ({
   onCancel,
   onAutoReview,
 }: TaskSummaryControlPanelProps) => {
+  const t = useT();
+
   if (!groundTruthStatus) {
     return null;
   }
 
   if (groundTruthStatus === "saved") {
     const reviewTooltip = hasExistingGt
-      ? "Accept or reject annotations based on ground truth match"
-      : "Create a ground truth annotation first";
+      ? t("editor.panels.autoReviewTooltipHasGt")
+      : t("editor.panels.autoReviewTooltipNoGt");
 
     const showReviewCounter = reviewStats && reviewStats.reviewedCount > 0;
 
@@ -65,11 +68,18 @@ export const TaskSummaryControlPanel = ({
       <div className="flex items-center gap-tight px-base py-tight border-t border-neutral-border bg-neutral-surface">
         {showReviewCounter && (
           <span className="text-label-small text-neutral-content-subtle">
-            {reviewStats.reviewedCount} / {reviewStats.totalCount} reviewed
+            {t("editor.panels.reviewProgress", {
+              reviewed: formatNumber(reviewStats.reviewedCount),
+              total: formatNumber(reviewStats.totalCount),
+            })}
             {" ("}
-            <span className="text-positive-content">{reviewStats.acceptedCount} accepted</span>
+            <span className="text-positive-content">
+              {t("editor.panels.acceptedCount", { count: formatNumber(reviewStats.acceptedCount) })}
+            </span>
             {", "}
-            <span className="text-negative-content">{reviewStats.rejectedCount} rejected</span>
+            <span className="text-negative-content">
+              {t("editor.panels.rejectedCount", { count: formatNumber(reviewStats.rejectedCount) })}
+            </span>
             {")"}
           </span>
         )}
@@ -86,7 +96,7 @@ export const TaskSummaryControlPanel = ({
                   : "bg-neutral-surface border-neutral-border text-neutral-content-subtlest cursor-not-allowed",
               )}
             >
-              Bulk Review Against Ground Truth
+              {t("editor.panels.bulkReviewGroundTruth")}
             </button>
           </Tooltip>
         </div>
@@ -97,10 +107,10 @@ export const TaskSummaryControlPanel = ({
   // "draft" state
   const saveDisabled = hasNonCategoricalDimensions || !isComplete;
   const saveTooltip = hasNonCategoricalDimensions
-    ? "Only Choices and Rating are supported here. Go to the labeling screen to create ground truth."
+    ? t("editor.panels.gtOnlyChoicesRating")
     : !isComplete
-      ? "Resolve all values first"
-      : "Save the ground truth annotation";
+      ? t("editor.panels.resolveAllValuesFirst")
+      : t("editor.panels.saveGroundTruthAnnotation");
 
   const progress = totalCount > 0 ? resolvedCount / totalCount : 0;
 
@@ -116,7 +126,10 @@ export const TaskSummaryControlPanel = ({
               />
             </div>
             <span className="text-label-smallest font-semibold text-neutral-content whitespace-nowrap">
-              {resolvedCount} / {totalCount} required values
+              {t("editor.panels.requiredValuesProgress", {
+                resolved: formatNumber(resolvedCount),
+                total: formatNumber(totalCount),
+              })}
             </span>
           </>
         )}
@@ -127,7 +140,7 @@ export const TaskSummaryControlPanel = ({
           onClick={onCancel}
           className="px-base py-tighter rounded-small text-label-small font-semibold border border-neutral-border bg-neutral-surface text-neutral-content hover:bg-neutral-surface-hover transition-colors cursor-pointer min-w-[100px]"
         >
-          Reset
+          {t("common.reset")}
         </button>
         <Tooltip title={saveTooltip}>
           <button
@@ -141,7 +154,7 @@ export const TaskSummaryControlPanel = ({
                 : "bg-neutral-surface border-neutral-border text-neutral-content-subtlest cursor-not-allowed",
             )}
           >
-            Create Ground Truth
+            {t("editor.panels.createGroundTruth")}
           </button>
         </Tooltip>
       </div>

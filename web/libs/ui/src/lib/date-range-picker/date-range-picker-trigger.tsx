@@ -1,4 +1,5 @@
 import { CalendarBlankIcon } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { type ControlSize, controlIconWeight } from "../../ds-manifest/control-sizes";
 import { cnm } from "../../utils/utils";
@@ -98,6 +99,7 @@ export const DateRangePickerTrigger = ({
   onToggle,
   ...dropdownTriggerProps
 }: DateRangePickerTriggerProps) => {
+  const t = useT();
   const [isOpen, setIsOpen] = useState(false);
   const appliedDatesString = dateStrings(selected);
 
@@ -107,7 +109,7 @@ export const DateRangePickerTrigger = ({
         {appliedDatesString.fromString}
       </Typography>
       <Typography variant="body" size={TRIGGER_SIZES[size].text} className="text-neutral-content-subtlest">
-        to
+        {t("ui.dateRange.to")}
       </Typography>
       <Typography variant="body" size={TRIGGER_SIZES[size].text} className="text-neutral-content-subtler">
         {appliedDatesString.toString}
@@ -115,7 +117,7 @@ export const DateRangePickerTrigger = ({
     </div>
   ) : (
     <Typography variant="body" size={TRIGGER_SIZES[size].text} className="text-neutral-content-subtler">
-      Any time
+      {t("ui.dateRange.anyTime")}
     </Typography>
   );
 

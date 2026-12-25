@@ -1,8 +1,11 @@
-import { afterEach, describe, expect, it } from "bun:test";
+import { afterAll, afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router-dom";
-import { ApiContext } from "@humansignal/core";
+import { ApiContext, setLocale } from "@humansignal/core";
+
+beforeEach(() => setLocale("en-US"));
+afterAll(() => setLocale("zh-CN"));
 import { recordRequests } from "@humansignal/app-common/forms/testing";
 
 globalThis.location ??= window.location;

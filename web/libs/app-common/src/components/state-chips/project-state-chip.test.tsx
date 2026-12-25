@@ -1,5 +1,8 @@
+import { setLocale } from "@humansignal/core";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { ProjectStateChip } from "./project-state-chip";
+
+beforeEach(() => setLocale("en-US"));
 
 describe("ProjectStateChip manual Done variant", () => {
   it("looks like the regular Done chip and shows who/when in the tooltip", async () => {

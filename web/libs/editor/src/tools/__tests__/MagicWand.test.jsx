@@ -10,6 +10,9 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import { getRoot } from "mobx-state-tree";
+import { setLocale } from "@humansignal/core";
+
+setLocale("en-US");
 
 const mockDrawMask = mock(() => ({ data: new Uint8Array(0) }));
 const mockMask2DataURL = mock(() => "data:image/png;base64,mock");

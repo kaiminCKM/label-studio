@@ -27,7 +27,7 @@ import "../../tags/Custom";
 import { Space } from "../../common/Space/Space";
 import { Button, EmptyState, Spinner } from "@humansignal/ui";
 import { AnnotationSubmittedIcon, IconCheck } from "@humansignal/icons";
-import { isStarterCloudPlan, ff } from "@humansignal/core";
+import { isStarterCloudPlan, ff, t, useT } from "@humansignal/core";
 import { cn } from "../../utils/bem";
 import { guidGenerator } from "../../utils/unique";
 import { isDefined } from "../../utils/utilities";
@@ -91,7 +91,7 @@ class App extends Component {
           variant="positive"
           icon={<AnnotationSubmittedIcon />}
           title={messages.DONE}
-          description="Your annotation has been submitted."
+          description={t("editor.actions.submittedDescription")}
         />
       </div>
     );
@@ -105,7 +105,7 @@ class App extends Component {
           variant="positive"
           icon={<IconCheck />}
           title={messages.NO_COMP_LEFT}
-          description="You've viewed all annotations for this task."
+          description={t("editor.actions.viewedAllAnnotations")}
         />
       </div>
     );
@@ -128,16 +128,16 @@ class App extends Component {
           variant="positive"
           icon={<IconCheck />}
           title={messages.NO_NEXT_TASK}
-          description="All tasks in the queue have been completed"
+          description={t("editor.actions.allTasksCompleted")}
           actions={
             store.taskHistory.length > 0 ? (
               <Button
                 onClick={(e) => store.prevTask(e, true)}
                 variant="primary"
-                aria-label="Previous task"
+                aria-label={t("editor.actions.previousTask")}
                 data-testid="editor-empty-queue-previous-task"
               >
-                Go to Previous Task
+                {t("editor.actions.goToPreviousTask")}
               </Button>
             ) : undefined
           }
@@ -166,7 +166,7 @@ class App extends Component {
   }
 
   renderLoader() {
-    return <Spinner size="large" fill label="Loading task" />;
+    return <Spinner size="large" fill label={t("editor.actions.loadingTask")} />;
   }
 
   _renderUI(root, as) {
@@ -194,7 +194,7 @@ class App extends Component {
 
     return (
       <Space className={cn("main-view").elem("infobar").toClassName()} size="small">
-        <span>Task #{id}</span>
+        <span>{t("editor.actions.taskHash", { id })}</span>
 
         {queue && <span>{queue}</span>}
       </Space>
@@ -307,7 +307,11 @@ class App extends Component {
                 <InstructionsModal
                   visible={store.showingDescription}
                   onCancel={() => store.toggleDescription()}
-                  title={store.hasInterface("review") ? "Review Instructions" : "Labeling Instructions"}
+                  title={
+                    store.hasInterface("review")
+                      ? t("editor.actions.reviewInstructions")
+                      : t("editor.actions.labelingInstructions")
+                  }
                 >
                   {store.description}
                 </InstructionsModal>
@@ -353,4 +357,11 @@ class App extends Component {
   };
 }
 
-export default observer(App);
+const ObservedApp = observer(App);
+
+const LocalizedApp = (props) => {
+  useT();
+  return <ObservedApp {...props} />;
+};
+
+export default LocalizedApp;

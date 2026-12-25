@@ -26,6 +26,7 @@ import {
   type AnnotationsListLayout,
   type SharedAnnotation,
   resolveClassicEntityReviewState,
+  useT,
 } from "@humansignal/core";
 import { isDefined } from "@humansignal/core/lib/utils/helpers";
 import {
@@ -59,7 +60,12 @@ const injector = inject(({ store }) => ({ store }));
  * dependencies correctly; that's why this is a function called every render rather
  * than a memoized helper.
  */
-function mapEntityToShared(entity: any, annotationStore: any, infoIsHidden: boolean): SharedAnnotation {
+function mapEntityToShared(
+  entity: any,
+  annotationStore: any,
+  infoIsHidden: boolean,
+  t: ReturnType<typeof useT>,
+): SharedAnnotation {
   const isPrediction = entity.type === "prediction";
   const acceptedState = resolveClassicEntityReviewState(entity, annotationStore?.store);
 
@@ -68,7 +74,7 @@ function mapEntityToShared(entity: any, annotationStore: any, infoIsHidden: bool
   if (infoIsHidden) {
     const currentUser = annotationStore?.store?.user;
     const isCurrentUser = entity.user?.id === currentUser?.id || entity.createdBy === currentUser?.email;
-    user = { email: isCurrentUser ? "Me" : "User" };
+    user = { email: isCurrentUser ? t("editor.toolbar.me") : t("editor.toolbar.user") };
   } else if (entity.user && isUserComplete(entity.user)) {
     const u = entity.user;
     user = {
@@ -110,6 +116,7 @@ function mapEntityToShared(entity: any, annotationStore: any, infoIsHidden: bool
 const AnnotationButtonInner = injector(
   observer(
     ({ entity, capabilities = {}, annotationStore, store, onAnnotationChange, layout }: AnnotationButtonInterface) => {
+      const t = useT();
       const [pendingConfirm, setPendingConfirm] = useState<ConfirmDialogContent | null>(null);
       const buttonContainerRef = useRef<HTMLDivElement | null>(null);
       const toast = useToast();
@@ -133,7 +140,7 @@ const AnnotationButtonInner = injector(
       // live properties — memoizing on the entity reference would make the strip stop
       // updating when MST mutates fields in place.
       const sharedAnnotation: SharedAnnotation | null = entityIsAlive
-        ? mapEntityToShared(entity, annotationStore, Boolean(infoIsHidden))
+        ? mapEntityToShared(entity, annotationStore, Boolean(infoIsHidden), t)
         : null;
 
       const isLSE = (window as any).APP_SETTINGS?.version?.edition === "Enterprise";
@@ -188,7 +195,7 @@ const AnnotationButtonInner = injector(
                 const data = await fetchAnnotationCached(entity.pk);
                 if (!data || (data as { error?: unknown }).error) {
                   toast?.show({
-                    message: "Could not load annotation to duplicate. Try selecting it first.",
+                    message: t("editor.toolbar.couldNotLoadAnnotationToDuplicate"),
                     type: ToastType.error,
                   });
                   return;
@@ -202,23 +209,27 @@ const AnnotationButtonInner = injector(
                 annotationStore.selectAnnotation(c.id, { exitViewAll: true });
               });
             } catch {
-              toast?.show({ message: "Could not duplicate annotation.", type: ToastType.error });
+              toast?.show({ message: t("editor.toolbar.couldNotDuplicateAnnotation"), type: ToastType.error });
             }
           },
           onDelete: () => {
             if (!entityIsAlive) return;
             const isPredictionLocal = entity.type === "prediction";
             setPendingConfirm({
-              title: isPredictionLocal ? "Delete prediction?" : "Delete annotation?",
+              title: isPredictionLocal
+                ? t("editor.toolbar.deletePredictionConfirmTitle")
+                : t("editor.toolbar.deleteAnnotationConfirmTitle"),
               children: (
                 <>
-                  This will <strong>delete all existing regions</strong>. Are you sure you want to delete them?
+                  {t("editor.toolbar.deleteConfirmWarningPrefix")}
+                  <strong>{t("editor.toolbar.deleteConfirmWarningEmphasis")}</strong>
+                  {t("editor.toolbar.deleteConfirmWarningSuffix")}
                   <br />
-                  This action cannot be undone.
+                  {t("editor.toolbar.deleteConfirmCannotUndo")}
                 </>
               ),
               buttonLook: "negative",
-              okText: "Delete",
+              okText: t("editor.toolbar.delete"),
               onOk: () => {
                 emitAnnotationMenuAction(store, entity, "delete");
                 if (isPredictionLocal) {
@@ -253,7 +264,7 @@ const AnnotationButtonInner = injector(
             emitAnnotationMenuAction(store, entity, "copy_link");
           },
         }),
-        [entityIsAlive, entity, annotationStore, store, fetchAnnotationCached, toast, isLSE, onAnnotationChange],
+        [entityIsAlive, entity, annotationStore, store, fetchAnnotationCached, toast, isLSE, onAnnotationChange, t],
       );
 
       if (!entityIsAlive || !sharedAnnotation) return null;

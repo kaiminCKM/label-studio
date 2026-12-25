@@ -4,6 +4,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "mobx-react";
+import { setLocale } from "@humansignal/core";
 import Tree from "../../../core/Tree";
 import Registry from "../../../core/Registry";
 import "../../visual/View";
@@ -11,6 +12,8 @@ import "../Label";
 import "../../object/RichText";
 import "../Labels/Labels";
 import { HtxLabelView } from "../Label";
+
+setLocale("en-US");
 
 const mockAddErrors = mock();
 const mockRegions = [{ hasLabel: (v) => v === "A" }, { hasLabel: (v) => v === "B" }];

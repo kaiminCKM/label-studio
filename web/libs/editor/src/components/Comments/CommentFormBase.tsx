@@ -1,6 +1,7 @@
 import { type FC, type FocusEvent, type FormEvent, type KeyboardEvent, useCallback, useRef } from "react";
 import { PaperPlaneRightIcon } from "@humansignal/icons";
 import { Button, TextArea } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import { observer } from "mobx-react";
 import { cn } from "../../utils/bem";
 import { isMacOS } from "../../utils/utilities";
@@ -23,6 +24,7 @@ export const isSubmitShortcut = (event: KeyboardEvent) =>
 
 export const CommentFormBase: FC<CommentFormProps> = observer(
   ({ value = "", inline = true, onChange, onSubmit, onBlur, rows = 1, maxRows = 4, classifications }) => {
+    const t = useT();
     const textAreaRef = useRef<HTMLTextAreaElement>(null);
 
     const submitHandler = useCallback(
@@ -60,8 +62,8 @@ export const CommentFormBase: FC<CommentFormProps> = observer(
         <TextArea
           ref={textAreaRef}
           name="comment"
-          placeholder="Add a comment"
-          aria-label="TextArea Input"
+          placeholder={t("editor.panels.addComment")}
+          aria-label={t("editor.panels.textAreaInput")}
           data-testid="textarea-input"
           defaultValue={value}
           rows={rows}
@@ -74,7 +76,7 @@ export const CommentFormBase: FC<CommentFormProps> = observer(
         />
         <Button
           type="submit"
-          aria-label="Submit comment"
+          aria-label={t("editor.panels.submitComment")}
           variant="neutral"
           look="ghost"
           leading={<PaperPlaneRightIcon size={18} weight="bold" />}

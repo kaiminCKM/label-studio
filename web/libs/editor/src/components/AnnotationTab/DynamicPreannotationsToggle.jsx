@@ -2,12 +2,14 @@ import { inject, observer } from "mobx-react";
 import { useEffect } from "react";
 import { Space } from "../../common/Space/Space";
 import { Toggle } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import ToolsManager from "../../tools/Manager";
 import { cn } from "../../utils/bem";
 import "./DynamicPreannotationsToggle.prefix.css";
 
 export const DynamicPreannotationsToggle = inject("store")(
   observer(({ store }) => {
+    const t = useT();
     const enabled = store.hasInterface("auto-annotation") && !store.forceAutoAnnotation;
 
     useEffect(() => {
@@ -29,7 +31,7 @@ export const DynamicPreannotationsToggle = inject("store")(
                   ToolsManager.allInstances().forEach((inst) => inst.selectDefault());
                 }
               }}
-              label="Auto-Annotation"
+              label={t("editor.toolbar.autoAnnotation")}
               data-testid="bottombar-auto-annotation-toggle"
             />
           </Space>

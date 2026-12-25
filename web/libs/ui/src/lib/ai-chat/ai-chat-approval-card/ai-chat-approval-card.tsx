@@ -6,6 +6,7 @@
  * Presentation-only: selection and confirm are props/callbacks; no agent logic.
  */
 import { type HTMLAttributes, type ReactNode, useState } from "react";
+import { useT } from "@humansignal/core";
 import { cn } from "../../../utils/utils";
 import { Button } from "../../button/button";
 import { Typography } from "../../typography/typography";
@@ -48,13 +49,15 @@ export function AiChatApprovalCard({
   selectedId: controlledSelectedId,
   defaultSelectedId,
   onSelect,
-  confirmLabel = "Confirm",
+  confirmLabel,
   onConfirm,
   actions,
   children,
   className,
   ...rest
 }: AiChatApprovalCardProps) {
+  const t = useT();
+  const resolvedConfirmLabel = confirmLabel ?? t("common.confirm");
   const [internalSelectedId, setInternalSelectedId] = useState(defaultSelectedId);
   const isControlled = controlledSelectedId !== undefined;
   const selectedId = isControlled ? controlledSelectedId : internalSelectedId;
@@ -70,7 +73,7 @@ export function AiChatApprovalCard({
     actions ??
     (onConfirm && selectedId ? (
       <Button type="button" size="small" variant="primary" onClick={() => onConfirm(selectedId)}>
-        {confirmLabel}
+        {resolvedConfirmLabel}
       </Button>
     ) : null);
 

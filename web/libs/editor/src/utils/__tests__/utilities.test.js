@@ -1,4 +1,5 @@
 /* global it, describe, expect, test */
+import { setLocale } from "@humansignal/core";
 import {
   emailFromCreatedBy,
   toArray,
@@ -233,6 +234,10 @@ describe("minMax", () => {
 });
 
 describe("humanDateDiff", () => {
+  beforeEach(() => {
+    setLocale("en-US");
+  });
+
   it("returns string for date", () => {
     const d = new Date();
     d.setMinutes(d.getMinutes() - 2);

@@ -7,6 +7,7 @@ import {
   currentUserIsManagingDmRole,
 } from "../../../stores/Tabs/project_column_defaults";
 import { useSDK } from "../../../providers/SDKProvider";
+import { useT } from "@humansignal/core";
 
 const MANAGE_DEFAULTS_EVENT = "dataManagerSettingsClicked";
 export const SAVE_AS_DEFAULT_EVENT = "saveColumnsAsProjectDefault";
@@ -29,6 +30,7 @@ const injector = inject(({ store }) => {
  */
 export const ResetColumnsButton = injector(
   observer(({ view, locked, enabled, enableSaveAsDefault = false, onRequestConfirm }) => {
+    const t = useT();
     const [pendingConfirm, setPendingConfirm] = useState(null);
     const sdk = useSDK();
     if (!enabled || !currentUserIsManagingDmRole()) return null;
@@ -39,10 +41,10 @@ export const ResetColumnsButton = injector(
     const confirmResetTab = () => {
       if (locked || !view) return;
       const config = {
-        title: "Reset this tab's columns?",
-        children: "This will reset the order and visibility of all columns on this tab to the project defaults.",
-        okText: "Reset",
-        cancelText: "Cancel",
+        title: t("datamanager.toolbar.resetTabDialogTitle"),
+        children: t("datamanager.toolbar.resetTabDialogBody"),
+        okText: t("datamanager.toolbar.reset"),
+        cancelText: t("common.cancel"),
         buttonLook: "negative",
         onOk() {
           view?.resetColumnsToProjectDefaults();
@@ -58,11 +60,10 @@ export const ResetColumnsButton = injector(
     const confirmSaveAsDefault = () => {
       if (locked || !view || !canSaveAsDefault) return;
       const config = {
-        title: "Save as Default?",
-        children:
-          "This will save the current tab's column order and visibility as the default for this project. The saved layout applies to Managers+ only. Existing tabs keep their customizations. This does not change who can access columns.",
-        okText: "Save as Default",
-        cancelText: "Cancel",
+        title: t("datamanager.toolbar.saveAsDefaultTitle"),
+        children: t("datamanager.toolbar.saveAsDefaultDialogBody"),
+        okText: t("datamanager.toolbar.saveAsDefault"),
+        cancelText: t("common.cancel"),
         onOk() {
           return sdk.invoke(SAVE_AS_DEFAULT_EVENT, captureExploreDefaultsFromTab(view));
         },
@@ -83,16 +84,12 @@ export const ResetColumnsButton = injector(
           className="flex-1"
           disabled={locked || !view}
           aria-disabled={locked || !view || undefined}
-          aria-label="Reset"
+          aria-label={t("datamanager.toolbar.reset")}
           data-testid="dm-reset-columns"
-          title={
-            locked
-              ? "This tab is locked. Unlock it to reset columns."
-              : "Reset this tab's column order and visibility to project defaults"
-          }
+          title={locked ? t("datamanager.toolbar.tabLockedReset") : t("datamanager.toolbar.resetTabTitle")}
           onClick={confirmResetTab}
         >
-          Reset
+          {t("datamanager.toolbar.reset")}
         </Button>
         {canManageDefaults ? (
           <Button
@@ -100,12 +97,12 @@ export const ResetColumnsButton = injector(
             look="outlined"
             variant="neutral"
             className="flex-1"
-            aria-label="Manage Defaults"
+            aria-label={t("datamanager.toolbar.manageDefaults")}
             data-testid="dm-manage-defaults"
-            title="Open Data Manager settings to edit project column defaults"
+            title={t("datamanager.toolbar.manageDefaultsTitle")}
             onClick={() => sdk.invoke(MANAGE_DEFAULTS_EVENT)}
           >
-            Manage Defaults
+            {t("datamanager.toolbar.manageDefaults")}
           </Button>
         ) : null}
         {canSaveAsDefault ? (
@@ -116,16 +113,12 @@ export const ResetColumnsButton = injector(
             className="flex-1"
             disabled={locked || !view}
             aria-disabled={locked || !view || undefined}
-            aria-label="Save as Default"
+            aria-label={t("datamanager.toolbar.saveAsDefault")}
             data-testid="dm-save-as-default"
-            title={
-              locked
-                ? "This tab is locked. Unlock it to save columns as the project default."
-                : "Save this tab's column order and visibility as the project default"
-            }
+            title={locked ? t("datamanager.toolbar.tabLockedSave") : t("datamanager.toolbar.saveTabAsDefaultTitle")}
             onClick={confirmSaveAsDefault}
           >
-            Save as Default
+            {t("datamanager.toolbar.saveAsDefault")}
           </Button>
         ) : null}
         {!onRequestConfirm && (

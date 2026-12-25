@@ -5,6 +5,7 @@ import { API } from "apps/labelstudio/src/providers/ApiProvider";
 import { useAtomValue } from "jotai";
 import { atomWithQuery } from "jotai-tanstack-query";
 import { useCallback, useEffect, useState } from "react";
+import { useT } from "@humansignal/core";
 
 const linkAtom = atomWithQuery(() => ({
   queryKey: ["invite-link"],
@@ -29,11 +30,13 @@ export function InviteLink({
     if (opened) onOpened?.();
   }, [opened]);
 
+  const t = useT();
+
   return (
     <ModalWindow
       open={opened}
       onOpenChange={(open) => !open && onClosed?.()}
-      title="Invite members"
+      title={t("organization.people.inviteMembers")}
       size="medium"
       footer={opened && <InvitationFooter />}
       dataTestId="invite-link-modal"
@@ -44,13 +47,13 @@ export function InviteLink({
 }
 
 const InvitationModal = () => {
+  const t = useT();
   const { data: link } = useAtomValue(linkAtom);
   return (
     <div className={cn("invite").toClassName()}>
-      <Input value={link} aria-label="Invite link" readOnly />
+      <Input value={link} aria-label={t("organization.people.inviteLinkAria")} readOnly />
       <Typography size="small" className="text-neutral-content-subtler mt-base mb-wider">
-        Invite members to join your Label Studio instance. People that you invite have full access to all of your
-        projects.{" "}
+        {t("organization.people.inviteDescription")}{" "}
         <a
           href="https://labelstud.io/guide/signup.html"
           target="_blank"
@@ -62,7 +65,7 @@ const InvitationModal = () => {
             })
           }
         >
-          Learn more
+          {t("organization.people.learnMore")}
         </a>
         .
       </Typography>
@@ -71,6 +74,7 @@ const InvitationModal = () => {
 };
 
 const InvitationFooter = () => {
+  const t = useT();
   const { copyText, copied } = useTextCopy();
   const { refetch, data: link } = useAtomValue(linkAtom);
 
@@ -82,9 +86,9 @@ const InvitationFooter = () => {
           look="outlined"
           className="w-[170px]"
           onClick={() => refetch()}
-          aria-label="Refresh invite link"
+          aria-label={t("organization.people.refreshInviteLinkAria")}
         >
-          Reset Link
+          {t("organization.people.resetLink")}
         </Button>
       </Space>
       <Space>
@@ -92,9 +96,9 @@ const InvitationFooter = () => {
           variant={copied ? "positive" : "primary"}
           className="w-[170px]"
           onClick={() => copyText(link!)}
-          aria-label="Copy invite link"
+          aria-label={t("organization.people.copyInviteLinkAria")}
         >
-          {copied ? "Copied!" : "Copy link"}
+          {copied ? t("organization.people.copied") : t("organization.people.copyLink")}
         </Button>
       </Space>
     </Space>

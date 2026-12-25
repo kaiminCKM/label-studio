@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
@@ -47,6 +48,8 @@ afterEach(() => {
   Element.prototype.scrollIntoView = originalScrollIntoView;
   window.DM = undefined;
 });
+
+beforeEach(() => setLocale("en-US"));
 
 describe("Data Manager user multi-select search", () => {
   it("requests project user options with a context-independent column scope", async () => {

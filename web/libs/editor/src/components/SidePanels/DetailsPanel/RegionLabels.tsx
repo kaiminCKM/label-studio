@@ -1,13 +1,17 @@
 import type { FC } from "react";
 import { observer } from "mobx-react";
+import { useT } from "@humansignal/core";
 
 import { cn } from "../../../utils/bem";
 
 export const RegionLabels: FC<{ region: LSFRegion }> = observer(({ region }) => {
+  const t = useT();
   const labelsInResults = region.labelings.map((result: any) => result.selectedLabels || []);
   const labels: any[] = [].concat(...labelsInResults);
 
-  if (!labels.length) return <div className={cn("labels-list").toClassName()}>{region.noLabelView || "No label"}</div>;
+  if (!labels.length) {
+    return <div className={cn("labels-list").toClassName()}>{region.noLabelView || t("editor.toolbar.noLabel")}</div>;
+  }
 
   return (
     <div className={cn("labels-list").toClassName()}>

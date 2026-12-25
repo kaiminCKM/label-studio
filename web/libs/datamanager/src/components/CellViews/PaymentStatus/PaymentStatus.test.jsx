@@ -1,3 +1,4 @@
+import { setLocale } from "@humansignal/core";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { PaymentStatus, payeeName } from "./PaymentStatus";
 
@@ -9,6 +10,8 @@ const line = (id, status = "approved", work_type = "annotation") => ({
   status,
   work_type,
 });
+
+beforeEach(() => setLocale("en-US"));
 
 describe("PaymentStatus cell", () => {
   const slots = () => document.querySelectorAll("div[class$='payment-status__item']:not([class*=' '])");

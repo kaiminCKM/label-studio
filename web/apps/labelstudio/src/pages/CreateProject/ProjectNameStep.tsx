@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { useT } from "@humansignal/core";
 import { type AppForm, Form, FormInput, FormMessage, FormTextArea, useAppForm } from "@humansignal/app-common/forms";
 import { HeidiTips } from "../../components/HeidiTips/HeidiTips";
 import { WorkspacePlaceholder } from "../../components/WorkspacePlaceholder/WorkspacePlaceholder";
@@ -32,18 +33,26 @@ type ProjectNameProps = {
   show?: boolean;
 };
 
-export const ProjectName = ({ form, onSaveName, show = true }: ProjectNameProps) =>
-  !show ? null : (
+export const ProjectName = ({ form, onSaveName, show = true }: ProjectNameProps) => {
+  const t = useT();
+
+  return !show ? null : (
     <Form form={form} className={cn("project-name").toClassName()}>
       <div onBlur={onSaveName}>
-        <FormInput form={form} name="title" id="project_name" label="Project Name" className="project-title" />
+        <FormInput
+          form={form}
+          name="title"
+          id="project_name"
+          label={t("projects.createProject.nameLabel")}
+          className="project-title"
+        />
       </div>
       <FormTextArea
         form={form}
         name="description"
         id="project_description"
-        label="Description"
-        placeholder="Optional description of your project"
+        label={t("projects.createProject.descriptionLabel")}
+        placeholder={t("projects.createProject.descriptionPlaceholder")}
         rows={4}
         className="project-description"
       />
@@ -56,3 +65,4 @@ export const ProjectName = ({ form, onSaveName, show = true }: ProjectNameProps)
       <FormMessage />
     </Form>
   );
+};

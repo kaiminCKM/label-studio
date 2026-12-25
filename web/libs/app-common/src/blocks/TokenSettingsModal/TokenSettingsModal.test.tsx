@@ -1,7 +1,10 @@
+import { setLocale } from "@humansignal/core";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { ApiContext } from "@humansignal/core";
 import { ToastContext } from "@humansignal/ui";
 import { recordRequests } from "../../forms/testing";
+
+beforeEach(() => setLocale("en-US"));
 
 globalThis.location ??= window.location;
 

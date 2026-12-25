@@ -1,4 +1,5 @@
-import { describe, expect, it, mock } from "bun:test";
+import { beforeEach, describe, expect, it, mock } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { render, screen } from "@testing-library/react";
 import { Provider } from "mobx-react";
 import { OrderButton } from "../OrderButton";
@@ -39,6 +40,8 @@ const getSortButton = () => screen.getByTestId("dm-order-button");
  * stable enough to assert on. That position-independence is the whole point of the FIT-2947 fix, and
  * the CSS side of the contract is covered by OrderButton.prefix.test.ts.
  */
+beforeEach(() => setLocale("en-US"));
+
 describe("OrderButton segmented control", () => {
   it("renders both halves of the control", () => {
     renderWithStore();

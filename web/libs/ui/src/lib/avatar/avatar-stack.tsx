@@ -13,6 +13,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useT } from "@humansignal/core";
 import { userDisplayName } from "@humansignal/core/lib/utils/helpers";
 import { Button } from "../button/button";
 import { Select } from "../select/select";
@@ -65,7 +66,6 @@ const DEFAULT_MAX = 4;
 const DEFAULT_SEARCH_FROM = 8;
 const FALLBACK_GAP_PX = 4;
 const LOADING_ROWS = 3;
-const defaultCountLabel = (count: number) => `${count} ${count === 1 ? "person" : "people"}`;
 
 type FullList = { status: "idle" | "loading" | "failed" | "loaded"; users: AvatarStackUser[] | null };
 
@@ -98,6 +98,7 @@ const OverflowList = ({
   full,
   onLoad,
 }: OverflowListProps) => {
+  const t = useT();
   const [query, setQuery] = useState("");
   const users = full.users ?? partial;
   const options = useMemo<PersonOption[]>(
@@ -138,14 +139,14 @@ const OverflowList = ({
     </div>
   ) : failed ? (
     <div className="lsf-avatar-stack-list__more" role="alert">
-      <Typography size="small">Could not load everyone.</Typography>
+      <Typography size="small">{t("ui.couldNotLoadEveryone")}</Typography>
       <Button size="smaller" look="outlined" variant="neutral" onClick={onLoad}>
-        Try again
+        {t("ui.tryAgain")}
       </Button>
     </div>
   ) : !searching && hidden > 0 ? (
     <Typography size="small" className="lsf-avatar-stack-list__more">
-      +{hidden} more
+      {t("ui.moreCount", { count: hidden })}
     </Typography>
   ) : null;
 
@@ -156,14 +157,16 @@ const OverflowList = ({
       options={options as any[]}
       optionRenderer={Row as any}
       searchable={users.length > searchFrom}
-      searchPlaceholder="Search"
+      searchPlaceholder={t("ui.search")}
       searchTestId="avatar-stack-search"
       searchFilter={matchesName}
       onSearch={setQuery}
       listMeta={
-        searching ? `${options.filter((option) => matchesName(option, query)).length} of ${total}` : countLabel(total)
+        searching
+          ? t("ui.ofTotal", { shown: options.filter((option) => matchesName(option, query)).length, total })
+          : countLabel(total)
       }
-      emptyLabel="No one matches"
+      emptyLabel={t("ui.noOneMatches")}
       footer={footer}
       // A partial list asks for the rest the moment it opens.
       onOpen={() => {
@@ -233,13 +236,15 @@ export const AvatarStack = forwardRef<HTMLDivElement, AvatarStackProps>(
       loadUsers,
       itemClassName,
       searchFrom = DEFAULT_SEARCH_FROM,
-      countLabel = defaultCountLabel,
+      countLabel,
       className,
       style,
       "data-testid": dataTestId,
     },
     ref,
   ) => {
+    const t = useT();
+    const resolvedCountLabel = countLabel ?? ((count: number) => t("ui.peopleCount", { count }));
     const rootRef = useRef<HTMLDivElement>(null);
     useImperativeHandle(ref, () => rootRef.current as HTMLDivElement);
     const auto = maxProp === "auto";
@@ -278,7 +283,7 @@ export const AvatarStack = forwardRef<HTMLDivElement, AvatarStackProps>(
     const stackStyle = overlayColor ? ({ ...style, "--avatar-stack-ring": overlayColor } as CSSProperties) : style;
 
     const tile = <Avatar addCount={`+${rest}`} size={size} useRandomBackground={false} {...avatarProps} />;
-    const tileLabel = `Show all ${total} people`;
+    const tileLabel = t("ui.showAllPeople", { count: total });
     const tileStyle = { "--avatar-stack-layer": 1 } as CSSProperties;
     const tileButton = (
       <button type="button" className="lsf-avatar-stack-tile-button" aria-label={tileLabel} onClick={onOverflowClick}>
@@ -299,7 +304,7 @@ export const AvatarStack = forwardRef<HTMLDivElement, AvatarStackProps>(
             users={users}
             total={total}
             searchFrom={searchFrom}
-            countLabel={countLabel}
+            countLabel={resolvedCountLabel}
             useRandomBackground={useRandomBackground}
             getAvatarProps={getAvatarProps}
             full={full}

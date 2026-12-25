@@ -12,6 +12,7 @@ import { cn } from "../../utils/bem";
 import { clamp, isDefined } from "../../utils/helpers";
 import { useValueTracker } from "../../hooks/useValueTracker";
 import { Select } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import "./Pagination.prefix.css";
 import { useUpdateEffect } from "../../utils/hooks";
 
@@ -64,6 +65,7 @@ export const Pagination: FC<PaginationProps> = forwardRef(
     { allowInput = true, allowRewind = true, disabled = false, size = "medium", pageSizeOptions = [], ...props },
     _ref,
   ) => {
+    const t = useT();
     const [inputMode, setInputMode] = useState(false);
     const [currentPage, setCurrentPage] = useValueTracker(props.page);
     const [waiting, setWaiting] = useValueTracker(props.waiting);
@@ -232,7 +234,7 @@ export const Pagination: FC<PaginationProps> = forwardRef(
                   if (allowInput) setInputMode(true);
                 }}
               >
-                {currentPage} <span>of {totalPages}</span>
+                {currentPage} <span>{t("ui.pageOf", { pages: totalPages })}</span>
                 <div
                   onClick={() => {
                     /*  */
@@ -262,7 +264,7 @@ export const Pagination: FC<PaginationProps> = forwardRef(
           <div className={cn("pagination-ls").elem("page-size").toClassName()}>
             <Select
               value={pageSize}
-              options={pageSizeOptions.map((v) => ({ label: `${v} per page`, value: v }))}
+              options={pageSizeOptions.map((v) => ({ label: t("ui.perPage", { count: v }), value: v }))}
               onChange={(val: string) => {
                 const newPageSize = Number.parseInt(val);
 

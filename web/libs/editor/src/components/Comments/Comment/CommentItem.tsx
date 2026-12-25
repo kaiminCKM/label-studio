@@ -8,7 +8,7 @@ import { Dropdown } from "@humansignal/ui";
 import { Menu } from "../../../common/Menu/Menu";
 import { Space } from "../../../common/Space/Space";
 import { cn } from "../../../utils/bem";
-import { userDisplayName } from "@humansignal/core";
+import { formatDate, userDisplayName, useT } from "@humansignal/core";
 import { humanDateDiff } from "../../../utils/utilities";
 import { CommentFormBase } from "../CommentFormBase";
 import { CommentsContext } from "./CommentsList";
@@ -54,6 +54,7 @@ interface CommentItemProps {
 
 export const CommentItem: FC<CommentItemProps> = observer(
   ({ comment, listComments, classificationsItems }: CommentItemProps) => {
+    const t = useT();
     const {
       classifications,
       updatedAt,
@@ -81,7 +82,7 @@ export const CommentItem: FC<CommentItemProps> = observer(
     const currentUser = window.APP_SETTINGS?.user;
     const isCreator = currentUser?.id === createdBy.id;
     const infoIsHidden = comment.commentsStore?.store?.hasInterface("annotations:hide-info");
-    const hiddenUser = infoIsHidden ? { email: isCreator ? "Me" : "User" } : null;
+    const hiddenUser = infoIsHidden ? { email: isCreator ? t("editor.toolbar.me") : t("editor.toolbar.user") } : null;
     const [text, setText] = useState(initialText);
     // Optional host-provided header control (AppStore.setCommentHeaderExtra, UTC-1446 experiment).
     // Read during render so this observer re-renders when the host sets it after comments are shown.
@@ -154,8 +155,8 @@ export const CommentItem: FC<CommentItemProps> = observer(
       if (isPersisted && time)
         return (
           <div className={cn("comment-item").elem("date").toClassName()}>
-            <Tooltip alignment="top-right" title={new Date(time).toLocaleString()}>
-              <span>{`${isEdited ? "updated" : ""} ${humanDateDiff(time)}`}</span>
+            <Tooltip alignment="top-right" title={formatDate(new Date(time))}>
+              <span>{`${isEdited ? `${t("editor.panels.updated")} ` : ""}${humanDateDiff(time)}`}</span>
             </Tooltip>
           </div>
         );
@@ -190,7 +191,11 @@ export const CommentItem: FC<CommentItemProps> = observer(
           </Space>
 
           <Space size="small">
-            <CheckIcon className={cn("comment-item").elem("resolved").toClassName()} role="img" aria-label="Resolved" />
+            <CheckIcon
+              className={cn("comment-item").elem("resolved").toClassName()}
+              role="img"
+              aria-label={t("editor.panels.resolved")}
+            />
             <div className={cn("comment-item").elem("saving").mod({ hide: isPersisted }).toClassName()}>
               <div className={cn("comment-item").elem("dot").toClassName()} />
             </div>
@@ -227,19 +232,23 @@ export const CommentItem: FC<CommentItemProps> = observer(
               </>
             ) : isConfirmDelete ? (
               <div className={cn("comment-item").elem("confirmForm").toClassName()}>
-                <div className={cn("comment-item").elem("question").toClassName()}>Are you sure?</div>
+                <div className={cn("comment-item").elem("question").toClassName()}>{t("editor.panels.areYouSure")}</div>
                 <div className={cn("comment-item").elem("controls").toClassName()}>
                   <Button
                     onClick={() => deleteComment()}
                     size="small"
                     variant="negative"
                     autoFocus
-                    aria-label="Delete comment"
+                    aria-label={t("editor.panels.deleteComment")}
                   >
-                    Yes
+                    {t("common.yes")}
                   </Button>
-                  <Button onClick={() => setConfirmMode(false)} size="small" aria-label="Cancel delete">
-                    No
+                  <Button
+                    onClick={() => setConfirmMode(false)}
+                    size="small"
+                    aria-label={t("editor.panels.cancelDelete")}
+                  >
+                    {t("common.no")}
                   </Button>
                 </div>
               </div>
@@ -273,7 +282,9 @@ export const CommentItem: FC<CommentItemProps> = observer(
               <Dropdown.Trigger
                 content={
                   <Menu size="auto">
-                    <Menu.Item onClick={toggleResolve}>{resolved ? "Unresolve" : "Resolve"}</Menu.Item>
+                    <Menu.Item onClick={toggleResolve}>
+                      {resolved ? t("editor.panels.unresolve") : t("editor.panels.resolve")}
+                    </Menu.Item>
                     {isCreator && (
                       <>
                         <Menu.Item
@@ -286,16 +297,18 @@ export const CommentItem: FC<CommentItemProps> = observer(
                             }
                           }}
                         >
-                          {isEditMode ? "Cancel edit" : "Edit"}
+                          {isEditMode ? t("editor.panels.cancelEdit") : t("common.edit")}
                         </Menu.Item>
-                        <Menu.Item onClick={toggleLink}>{regionRef?.region ? "Unlink" : "Link to..."}</Menu.Item>
+                        <Menu.Item onClick={toggleLink}>
+                          {regionRef?.region ? t("editor.panels.unlink") : t("editor.panels.linkTo")}
+                        </Menu.Item>
                         {!isConfirmDelete && (
                           <Menu.Item
                             onClick={() => {
                               setConfirmMode(true);
                             }}
                           >
-                            Delete
+                            {t("common.delete")}
                           </Menu.Item>
                         )}
                       </>
@@ -303,7 +316,12 @@ export const CommentItem: FC<CommentItemProps> = observer(
                   </Menu>
                 }
               >
-                <Button size="small" look="ghost" icon={<IconEllipsis />} aria-label="Comment options" />
+                <Button
+                  size="small"
+                  look="ghost"
+                  icon={<IconEllipsis />}
+                  aria-label={t("editor.panels.commentOptions")}
+                />
               </Dropdown.Trigger>
             )}
           </div>

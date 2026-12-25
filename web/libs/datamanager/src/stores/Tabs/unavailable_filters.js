@@ -3,8 +3,7 @@
  * Kept outside store.js / tab.js so both can share them without a cycle.
  */
 import { destroy } from "mobx-state-tree";
-
-export const FILTER_REMOVED_NOTICE = "One or more of your filters was removed as it can no longer be applied";
+import { t } from "@humansignal/core";
 
 export function noticeKeyForView(view) {
   const projectId = view.root?.SDK?.projectId ?? view.root?.project?.id ?? "";
@@ -76,7 +75,7 @@ export function notifyVirtualFiltersRemoved(view) {
   const noticeKey = noticeKeyForView(view);
   if (notices?.has(noticeKey)) return;
   notices?.add(noticeKey);
-  view.root?.SDK?.invoke("toast", { message: FILTER_REMOVED_NOTICE, type: "info" });
+  view.root?.SDK?.invoke("toast", { message: t("datamanager.tabs.filtersRemoved"), type: "info" });
 }
 
 /**

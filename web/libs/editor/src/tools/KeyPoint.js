@@ -1,4 +1,5 @@
 import { types } from "mobx-state-tree";
+import { t } from "@humansignal/core";
 
 import BaseTool from "./Base";
 import ToolMixin from "../mixins/Tool";
@@ -20,7 +21,7 @@ const _Tool = types
       };
     },
     get viewTooltip() {
-      return "Key Point";
+      return t("editor.toolbar.toolRegionKeyPoint");
     },
     get iconComponent() {
       return self.dynamic ? NodeViews.KeyPointRegionModel.altIcon : NodeViews.KeyPointRegionModel.icon;

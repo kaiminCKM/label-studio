@@ -2,6 +2,7 @@
  * Agreement participant selection stored on Data Manager views (`agreement_selected`).
  * Mirrors backend default `DEFAULT_V2_SELECTION` (all annotators, no models, not ground-truth match).
  */
+import { t } from "@humansignal/core";
 
 /**
  * @typedef {{ ground_truth: boolean, annotators: { all: boolean, ids: string[] }, models: { all: boolean, ids: string[] } }} NormalizedAgreementSelection
@@ -128,33 +129,35 @@ export function buildAgreementCalculationPlainSummary(f, opts = {}) {
   const totalModels = opts.totalModels ?? 0;
   const gtLabel = opts.groundTruthParticipantLabel;
 
+  const cta = t("datamanager.agreement.configureCta");
+
   if (f.ground_truth) {
-    const lines = ["Ground Truth Match"];
+    const lines = [t("datamanager.agreement.groundTruthMatch")];
     if (gtLabel) {
-      lines.push(`Comparing against ${gtLabel}`);
+      lines.push(t("datamanager.agreement.comparingAgainst", { label: gtLabel }));
     } else {
-      lines.push("Comparing against selected participant");
+      lines.push(t("datamanager.agreement.comparingAgainstSelected"));
     }
-    return `${lines.join("\n")}\n\n${AGREEMENT_CALCULATION_INDICATOR_CTA}`;
+    return `${lines.join("\n")}\n\n${cta}`;
   }
 
-  const lines = ["Annotators and Models"];
+  const lines = [t("datamanager.agreement.annotatorsAndModels")];
   const detailLines = [];
   if (agreementAnnotatorsIsAllSelected(f, totalAnnotators)) {
-    detailLines.push("- All Annotators");
+    detailLines.push(t("datamanager.agreement.allAnnotators"));
   } else {
     const ac = agreementAnnotatorParticipationCount(f, totalAnnotators);
-    if (ac > 0) detailLines.push(`- ${ac} Annotators`);
+    if (ac > 0) detailLines.push(t("datamanager.agreement.annotatorsCount", { count: ac }));
   }
   if (agreementModelsIsAllSelected(f, totalModels)) {
-    detailLines.push("- All Models");
+    detailLines.push(t("datamanager.agreement.allModels"));
   } else {
     const mc = agreementModelParticipationCount(f, totalModels);
-    if (mc > 0) detailLines.push(`- ${mc} Model Versions`);
+    if (mc > 0) detailLines.push(t("datamanager.agreement.modelVersionsCount", { count: mc }));
   }
   if (detailLines.length) {
-    lines.push("Comparing:");
+    lines.push(t("datamanager.agreement.comparing"));
     lines.push(...detailLines);
   }
-  return `${lines.join("\n")}\n\n${AGREEMENT_CALCULATION_INDICATOR_CTA}`;
+  return `${lines.join("\n")}\n\n${cta}`;
 }

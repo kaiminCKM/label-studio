@@ -1,6 +1,7 @@
 import { observer } from "mobx-react";
 import { FilterDropdown } from "../FilterDropdown";
 import { useMemo } from "react";
+import { useT } from "@humansignal/core";
 // import { Common } from "./Common";
 
 function defaultFilterItems(items) {
@@ -9,6 +10,7 @@ function defaultFilterItems(items) {
 
 export const VariantSelect = observer(
   ({ filter, schema, onChange, multiple, value, placeholder, disabled, readOnly }) => {
+    const t = useT();
     if (!schema) return <></>;
     const { items } = schema;
 
@@ -35,7 +37,7 @@ export const VariantSelect = observer(
         }
         searchFilter={filter.cellView?.searchFilter}
         onChange={(value) => onChange(value)}
-        placeholder={placeholder ?? "Select value"}
+        placeholder={placeholder ?? t("datamanager.filter.selectValue")}
         disabled={disabled}
         readOnly={readOnly}
       />

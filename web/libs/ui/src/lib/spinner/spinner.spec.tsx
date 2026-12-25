@@ -1,8 +1,11 @@
+import { setLocale } from "@humansignal/core";
 import { render, screen } from "@testing-library/react";
 import { Spinner } from "./spinner";
 
 const root = (container: HTMLElement) => container.firstElementChild as HTMLElement;
 const diameter = (container: HTMLElement) => root(container).style.getPropertyValue("--spinner-size");
+
+beforeEach(() => setLocale("en-US"));
 
 describe("Spinner", () => {
   it("is medium, 32 px, by default", () => {

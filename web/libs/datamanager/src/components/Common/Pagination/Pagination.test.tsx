@@ -1,9 +1,12 @@
-import { describe, expect, it, mock } from "bun:test";
+import { beforeEach, describe, expect, it, mock } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Pagination } from "./Pagination";
 
 // The Select's list scrolls its active option into view; jsdom has no layout.
 Element.prototype.scrollIntoView ??= () => {};
+
+beforeEach(() => setLocale("en-US"));
 
 describe("Pagination page size", () => {
   it("loads the first page with the size picked", async () => {

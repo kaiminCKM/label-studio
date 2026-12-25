@@ -1,4 +1,5 @@
 import { Select } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import { useCallback, useMemo } from "react";
 
 type Sample = {
@@ -16,9 +17,10 @@ export function SampleDatasetSelect({
   sample?: Sample;
   onSampleApplied: (sample?: Sample) => void;
 }) {
+  const t = useT();
   const _title = useMemo(() => {
-    return sample?.title ?? "Select sample";
-  }, [sample]);
+    return sample?.title ?? t("projects.import.selectSample");
+  }, [sample, t]);
 
   const onSelect = useCallback(
     (value: string) => {
@@ -56,10 +58,10 @@ export function SampleDatasetSelect({
 
   return (
     <div className="flex gap-base items-center">
-      <span className="text-neutral-content-subtler">or use a sample dataset</span>
+      <span className="text-neutral-content-subtler">{t("projects.import.samplePrompt")}</span>
       <Select
         value={sample?.url ?? undefined}
-        placeholder="Select sample"
+        placeholder={t("projects.import.selectSample")}
         onChange={onSelect}
         triggerProps={{ onClick }}
         options={options}

@@ -1,5 +1,6 @@
 import { Table } from "antd";
 import { inject, observer } from "mobx-react";
+import { t, useT } from "@humansignal/core";
 import { flow, getEnv, types } from "mobx-state-tree";
 import Papa from "papaparse";
 
@@ -96,14 +97,14 @@ const Model = types
         }
         // Otherwise, use generic Name/Value columns
         return [
-          { title: "Name", dataIndex: "type" },
-          { title: "Value", dataIndex: "value" },
+          { title: t("editor.actions.tableName"), dataIndex: "type" },
+          { title: t("editor.actions.tableValue"), dataIndex: "value" },
         ];
       }
       if (!self._value[0]) {
         return [
-          { title: "Name", dataIndex: "type" },
-          { title: "Value", dataIndex: "value" },
+          { title: t("editor.actions.tableName"), dataIndex: "type" },
+          { title: t("editor.actions.tableValue"), dataIndex: "value" },
         ];
       }
       return Object.keys(self._value[0]).map((value) => ({ title: value, dataIndex: value }));
@@ -157,6 +158,8 @@ const TableModel = types.compose("TableModel", Base, ProcessAttrsMixin, Annotati
 
 const HtxTable = inject("store")(
   observer(({ item }) => {
+    useT();
+
     return (
       <Table bordered dataSource={item.dataSource} columns={item.columns} pagination={{ hideOnSinglePage: true }} />
     );

@@ -2,6 +2,7 @@ import chroma from "chroma-js";
 import { observer } from "mobx-react";
 import { flow, types } from "mobx-state-tree";
 
+import { t, useT } from "@humansignal/core";
 import BaseTool from "./Base";
 import Canvas from "../utils/canvas";
 import { defaultStyle } from "../core/Constants";
@@ -66,9 +67,11 @@ import { Tool } from "../components/Toolbar/Tool";
  */
 
 const ToolView = observer(({ item }) => {
+  const translate = useT();
+
   return (
     <Tool
-      label="Magic Wand"
+      label={translate("editor.toolbar.toolMagicWand")}
       ariaLabel="magicwand"
       shortcut="tool:magic-wand"
       active={item.selected}
@@ -245,9 +248,9 @@ const _Tool = types
         let msg;
 
         if (self.rotation) {
-          msg = "The Magic Wand is not supported on rotated images";
+          msg = t("editor.toolbar.magicWandRotatedError");
         } else {
-          msg = "The Magic Wand is not supported if the crosshair is turned on";
+          msg = t("editor.toolbar.magicWandCrosshairError");
         }
 
         alert(msg);

@@ -1,5 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { setLocale } from "@humansignal/core";
 import { ErrorDialog } from "./ErrorDialog";
+
+beforeEach(() => setLocale("en-US"));
 
 describe("ErrorDialog", () => {
   it("renders nothing without an error", () => {

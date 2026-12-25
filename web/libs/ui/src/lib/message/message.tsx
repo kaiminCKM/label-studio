@@ -1,4 +1,5 @@
-import { CheckCircleIcon, IconClose, IconSpark, InfoIcon, WarningIcon, XCircleIcon, XIcon } from "@humansignal/icons";
+import { CheckCircleIcon, IconSpark, InfoIcon, WarningIcon, XCircleIcon, XIcon } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import React, { forwardRef, type ReactNode, useMemo } from "react";
 import { cn } from "../../utils/utils";
 import { Button } from "../button/button";
@@ -171,6 +172,7 @@ export const Message = forwardRef<HTMLDivElement, MessageProps>(
     },
     ref,
   ) => {
+    const t = useT();
     // Get default icon based on variant
     const defaultIcon = useMemo(() => {
       switch (variant) {
@@ -251,8 +253,8 @@ export const Message = forwardRef<HTMLDivElement, MessageProps>(
             size="smaller"
             className={cn("message__close", styles.close)}
             onClick={onClose}
-            tooltip="Dismiss"
-            aria-label="Dismiss message"
+            tooltip={t("ui.dismiss")}
+            aria-label={t("ui.dismissMessage")}
             data-testid="message-dismiss-button"
             leading={<XIcon />}
           />

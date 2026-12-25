@@ -3,6 +3,7 @@ import { z } from "zod";
 import { Button, Dropdown, Tooltip } from "@humansignal/ui";
 import { SlidersHorizontalIcon } from "@humansignal/icons";
 import { Form, FormNumberInput, FormToggle, useAppForm } from "@humansignal/app-common/forms";
+import { useT } from "@humansignal/core";
 
 type GridView = {
   type: string;
@@ -26,6 +27,7 @@ const APPLY_DELAY = 150;
 const injector = inject(({ store }: { store: { currentView: GridView } }) => ({ view: store?.currentView }));
 
 const GridSettings = observer(({ view, hasImage }: { view: GridView; hasImage: boolean }) => {
+  const t = useT();
   const form = useAppForm({
     schema,
     values: { gridWidth: view.gridWidth, fitImagesToWidth: Boolean(view.gridFitImagesToWidth) },
@@ -38,14 +40,25 @@ const GridSettings = observer(({ view, hasImage }: { view: GridView; hasImage: b
 
   return (
     <Form form={form} gap="base" className="w-max p-base">
-      <FormNumberInput form={form} name="gridWidth" label="Columns" layout="inline" size="small" min={1} max={10} />
-      {hasImage && <FormToggle form={form} name="fitImagesToWidth" label="Fit images to width" align="end" />}
+      <FormNumberInput
+        form={form}
+        name="gridWidth"
+        label={t("datamanager.toolbar.columns")}
+        layout="inline"
+        size="small"
+        min={1}
+        max={10}
+      />
+      {hasImage && (
+        <FormToggle form={form} name="fitImagesToWidth" label={t("datamanager.toolbar.fitImagesToWidth")} align="end" />
+      )}
     </Form>
   );
 });
 
 export const GridWidthButton = injector(
   observer(({ view, size }: { view?: GridView; size?: "small" | "medium" }) => {
+    const t = useT();
     if (!view || view.type !== "grid") return null;
 
     const isLocked = Boolean(view.isLockedByManager);
@@ -58,7 +71,7 @@ export const GridWidthButton = injector(
           variant="neutral"
           look="outlined"
           disabled={isLocked}
-          aria-label="Grid settings"
+          aria-label={t("datamanager.toolbar.gridSettings")}
           leading={<SlidersHorizontalIcon size={20} />}
           data-testid="dm-grid-width-button"
         />

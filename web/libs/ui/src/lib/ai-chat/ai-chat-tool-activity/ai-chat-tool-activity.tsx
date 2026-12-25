@@ -10,6 +10,7 @@
  * step so the header and children never animate at the same time.
  */
 import { CaretDownIcon, CheckCircleIcon, WarningIcon, XCircleIcon } from "@humansignal/icons";
+import { t, useT } from "@humansignal/core";
 import { type HTMLAttributes, type ReactNode, useState } from "react";
 import { cn } from "../../../utils/utils";
 import { Badge } from "../../badge/badge";
@@ -77,13 +78,13 @@ function isBusyStatus(status?: AiChatToolActivityStatus) {
 
 const STATUS_BADGES: Record<
   AiChatToolActivityStatus,
-  { variant: "positive" | "negative" | "primary" | "warning"; label: string }
+  { variant: "positive" | "negative" | "primary" | "warning"; labelKey: string }
 > = {
-  completed: { variant: "positive", label: "Completed" },
-  failed: { variant: "negative", label: "Failed" },
-  running: { variant: "primary", label: "Running" },
-  pending: { variant: "warning", label: "Pending" },
-  attention: { variant: "warning", label: "Needs attention" },
+  completed: { variant: "positive", labelKey: "ui.aiChat.status.completed" },
+  failed: { variant: "negative", labelKey: "ui.aiChat.status.failed" },
+  running: { variant: "primary", labelKey: "ui.aiChat.status.running" },
+  pending: { variant: "warning", labelKey: "ui.aiChat.status.pending" },
+  attention: { variant: "warning", labelKey: "ui.aiChat.status.attention" },
 };
 
 function statusBadge(status?: AiChatToolActivityStatus, label?: string) {
@@ -91,13 +92,13 @@ function statusBadge(status?: AiChatToolActivityStatus, label?: string) {
   const badge = STATUS_BADGES[status];
   return (
     <Badge variant={badge.variant} size="small">
-      {label || badge.label}
+      {label || t(badge.labelKey)}
     </Badge>
   );
 }
 
 export function AiChatToolActivity({
-  summary = "Tool activity",
+  summary,
   items = [],
   defaultExpanded = false,
   expanded: controlledExpanded,
@@ -107,6 +108,8 @@ export function AiChatToolActivity({
   className,
   ...rest
 }: AiChatToolActivityProps) {
+  const tr = useT();
+  const resolvedSummary = summary ?? tr("ui.aiChat.toolActivity");
   const [internalExpanded, setInternalExpanded] = useState(defaultExpanded);
   const isControlled = controlledExpanded !== undefined;
   const isExpanded = isControlled ? controlledExpanded : internalExpanded;
@@ -143,7 +146,7 @@ export function AiChatToolActivity({
         />
         {showHeaderBusyIcon ? <AiChatLoadingIcon animation="dots" className={styles.statusBusy} /> : null}
         <Typography variant="label" size="small" as="span" className={styles.summaryLabel}>
-          {summary}
+          {resolvedSummary}
         </Typography>
       </button>
 

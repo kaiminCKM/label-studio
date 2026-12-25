@@ -1,3 +1,4 @@
+import { useT } from "@humansignal/core";
 import { isDefined } from "@humansignal/core/lib/utils/helpers";
 import { CaretDownIcon, IconPlus, InfoIcon } from "@humansignal/icons";
 import {
@@ -101,8 +102,9 @@ const SelectedItemsGroup = ({
   onDeselectAll,
   disabled,
   onSelectAllClick,
-  selectAllLabel = "Select all rendered items",
+  selectAllLabel,
 }: SelectedItemsGroupProps) => {
+  const t = useT();
   const handleItemClick = useCallback(
     (option: any) => {
       if (disabled) return;
@@ -148,7 +150,7 @@ const SelectedItemsGroup = ({
           className={styles.selectedItemsToggle}
           onClick={hasNoItems ? undefined : onToggleExpand}
           aria-expanded={expanded}
-          aria-label={`Selected items group, ${selectedOptions.length} items selected`}
+          aria-label={t("ui.selectedItemsGroup", { count: selectedOptions.length })}
           disabled={hasNoItems}
           style={{ cursor: hasNoItems ? "default" : "pointer" }}
         >
@@ -168,12 +170,12 @@ const SelectedItemsGroup = ({
             readOnly
             disabled={disabled || selectedOptions.length === 0}
             onClick={handleDeselectAllClick}
-            aria-label="Deselect all items"
+            aria-label={t("ui.deselectAll")}
           />
 
           {/* Title with counter badge inline */}
           <div className={styles.selectedItemsTitle}>
-            <Typography variant="body">Selected items</Typography>
+            <Typography variant="body">{t("ui.selectedItems")}</Typography>
             <Badge>{selectedOptions.length}</Badge>
           </div>
         </button>
@@ -184,11 +186,11 @@ const SelectedItemsGroup = ({
             type="button"
             onClick={handleSelectAllClick}
             disabled={disabled}
-            aria-label={selectAllLabel}
+            aria-label={selectAllLabel ?? t("ui.selectAll")}
             look="ghost"
             size="smaller"
           >
-            Select All
+            {t("ui.selectAllButton")}
           </Button>
         )}
       </div>
@@ -217,7 +219,7 @@ const SelectedItemsGroup = ({
               })}
             </CommandGroup>
           ) : (
-            <div className="px-base py-tight text-neutral-content-subtler text-center">No items selected</div>
+            <div className="px-base py-tight text-neutral-content-subtler text-center">{t("ui.noItemsSelected")}</div>
           )}
         </div>
       )}
@@ -271,7 +273,7 @@ const SelectBase = forwardRef(
       defaultValue,
       searchable,
       creatable = false,
-      createOptionLabel = 'Add "{value}"',
+      createOptionLabel: createOptionLabelProp,
       searchPlaceholder,
       defaultSearchValue = "",
       value: externalValue,
@@ -324,6 +326,7 @@ const SelectBase = forwardRef(
     }: SelectProps<T, A>,
     _ref: ForwardedRef<HTMLSelectElement>,
   ) => {
+    const t = useT();
     const ref = _ref ?? useRef<HTMLSelectElement>();
     const triggerRef = useRef<HTMLDivElement>(null);
     // The label points at the trigger button. A Field around the Select passes the id and the described-by
@@ -562,7 +565,7 @@ const SelectBase = forwardRef(
         const optionValue = option?.value ?? option;
         return String(optionValue).toLowerCase() === createValue.toLowerCase();
       });
-    const [createLabelPrefix, createLabelSuffix = ""] = createOptionLabel.split("{value}");
+    const [createLabelPrefix, createLabelSuffix = ""] = (createOptionLabelProp ?? t("ui.addOption")).split("{value}");
 
     const createOption = canCreate ? (
       <Option
@@ -934,7 +937,7 @@ const SelectBase = forwardRef(
         >
           {isLoading ? (
             <span className={styles.selectLoading} tabIndex={-1}>
-              Loading...
+              {t("common.loading")}
             </span>
           ) : (
             <Command shouldFilter={false} onKeyDown={displayOnly ? onDisplayKeyDown : undefined}>
@@ -942,18 +945,18 @@ const SelectBase = forwardRef(
               {props.header ? props.header : null}
               {searchable && (
                 <CommandInput
-                  placeholder={searchPlaceholder ?? "Search"}
+                  placeholder={searchPlaceholder ?? t("ui.search")}
                   value={query}
                   onChangeCapture={onSearchInputHandler}
                   data-testid={searchTestId}
-                  aria-label={searchPlaceholder ?? "Search"}
+                  aria-label={searchPlaceholder ?? t("ui.search")}
                   wrapperClassName={searchClassName}
                   autoFocus
                 />
               )}
               {listHeader ?? null}
               <CommandList
-                label={displayOnly ? "Options" : "Select an option"}
+                label={displayOnly ? t("ui.options") : t("ui.selectOption")}
                 className={cnm({
                   "shadow-inner shadow-neutral-surface-inset border-t border-neutral-border shadow-": searchable,
                   // The virtual list sizes itself to virtualListMaxVisible rows.
@@ -1003,11 +1006,11 @@ const SelectBase = forwardRef(
                   _options.length === 0 &&
                   (emptyLabel != null || searchable) && (
                     <div data-slot="command-empty" className="py-6 text-center text-sm">
-                      {emptyLabel ?? "No results found."}
+                      {emptyLabel ?? t("ui.noResults")}
                     </div>
                   )
                 ) : (
-                  <CommandEmpty>{emptyLabel ?? (searchable ? "No results found." : "")}</CommandEmpty>
+                  <CommandEmpty>{emptyLabel ?? (searchable ? t("ui.noResults") : "")}</CommandEmpty>
                 )}
 
                 <CommandGroup>
@@ -1176,6 +1179,7 @@ const sameValues = (left: unknown[], right: unknown[]) =>
  * (open, value, onChange, footer), so SelectBase itself is unchanged.
  */
 const SelectWithApply = forwardRef((props: SelectProps<unknown, any[]>, ref: ForwardedRef<HTMLSelectElement>) => {
+  const t = useT();
   const { value, defaultValue, onChange, onOpen, onClose, footer, dataTestid, ...rest } = props;
   const isControlled = value !== undefined;
   const [uncontrolledValue, setUncontrolledValue] = useState<unknown[]>(() => toValueList(defaultValue));
@@ -1226,7 +1230,7 @@ const SelectWithApply = forwardRef((props: SelectProps<unknown, any[]>, ref: For
             data-testid={dataTestid ? `${dataTestid}-apply` : "select-apply"}
             onClick={apply}
           >
-            Apply
+            {t("ui.apply")}
           </Button>
         </>
       }
@@ -1247,6 +1251,7 @@ type GroupActionsProps = {
 };
 
 const GroupActions = ({ groupItems, valueRef, setValue, onChange }: GroupActionsProps) => {
+  const t = useT();
   const handleSelectAll = useCallback(
     (e: React.MouseEvent) => {
       e.stopPropagation();
@@ -1280,10 +1285,10 @@ const GroupActions = ({ groupItems, valueRef, setValue, onChange }: GroupActions
   return (
     <div className={styles.groupActions}>
       <Button type="button" look="ghost" size="smaller" onClick={handleSelectAll}>
-        All
+        {t("ui.all")}
       </Button>
       <Button type="button" look="ghost" size="smaller" onClick={handleSelectNone}>
-        None
+        {t("ui.none")}
       </Button>
     </div>
   );

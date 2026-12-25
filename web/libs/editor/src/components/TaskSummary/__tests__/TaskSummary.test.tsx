@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { render, screen, waitFor } from "@testing-library/react";
+import { setLocale } from "@humansignal/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { MSTAnnotation, MSTStore } from "../../../stores/types";
 import TaskSummary from "../TaskSummary";
@@ -189,6 +190,7 @@ describe("TaskSummary", () => {
   const originalFetch = globalThis.fetch;
 
   beforeEach(() => {
+    setLocale("en-US");
     mock.clearAllMocks();
 
     globalThis.fetch = jest.fn().mockResolvedValue({

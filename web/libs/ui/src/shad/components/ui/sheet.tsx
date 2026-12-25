@@ -1,6 +1,7 @@
 "use client";
 
 import { XIcon } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { cn } from "@humansignal/shad/utils";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import * as React from "react";
@@ -37,6 +38,7 @@ type SheetContentProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.C
 
 const SheetContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.Content>, SheetContentProps>(
   ({ side = "right", className, children, showCloseButton = true, closeOnClickOutside = true, ...props }, ref) => {
+    const t = useT();
     return (
       <SheetPortal>
         <SheetOverlay />
@@ -67,7 +69,7 @@ const SheetContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.Co
                 className="absolute right-3 !p-0"
                 style={{ top: "12px" }}
                 leading={<XIcon />}
-                aria-label="Close"
+                aria-label={t("ui.close")}
                 data-testid="drawer-close-button"
               />
             </DialogPrimitive.Close>

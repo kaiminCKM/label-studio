@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { IconChevronRight } from "@humansignal/icons";
+import { Button } from "@humansignal/ui";
 
 export const AccountSubmenu = ({ label, children }) => {
   const [open, setOpen] = useState(false);
@@ -32,8 +33,10 @@ export const AccountSubmenu = ({ label, children }) => {
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
     >
-      <button
+      <Button
         type="button"
+        variant="neutral"
+        look="ghost"
         className="lsf-main-menu__item lsf-account-menu-submenu__trigger"
         aria-haspopup="menu"
         aria-expanded={open}
@@ -41,10 +44,10 @@ export const AccountSubmenu = ({ label, children }) => {
           event.stopPropagation();
           setOpen(true);
         }}
+        trailing={<IconChevronRight className="lsf-account-menu-submenu__chevron" aria-hidden="true" />}
       >
-        <span>{label}</span>
-        <IconChevronRight className="lsf-account-menu-submenu__chevron" aria-hidden="true" />
-      </button>
+        {label}
+      </Button>
       {open && (
         <div className="lsf-account-menu-submenu__panel" role="menu" aria-label={label}>
           {children}

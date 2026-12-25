@@ -1,4 +1,5 @@
 import { SegmentedControl } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 
 export type ViewMode = "code" | "interactive";
 
@@ -15,16 +16,18 @@ interface ViewToggleProps {
  * ViewToggle - Controls for switching between Code and Interactive view modes
  */
 export const ViewToggle = ({ view, onViewChange, className }: ViewToggleProps) => {
+  const t = useT();
+
   return (
     <SegmentedControl
       size="small"
       className={className}
-      aria-label="View mode"
+      aria-label={t("datamanager.source.viewMode")}
       selectedOption={view}
       onChange={(newValue) => onViewChange(newValue as ViewMode)}
       options={[
-        { value: "interactive", label: "Interactive" },
-        { value: "code", label: "Code" },
+        { value: "interactive", label: t("datamanager.source.interactive") },
+        { value: "code", label: t("datamanager.source.code") },
       ]}
     />
   );

@@ -1,10 +1,13 @@
-import { describe, it, expect, mock, afterEach } from "bun:test";
+import { beforeEach, describe, it, expect, mock, afterEach } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { destroy, types, unprotect } from "mobx-state-tree";
 import { Tab, VIRTUAL_QUERY_COMPACT_THRESHOLD } from "./tab";
 import { validateFilterSnapshot } from "./filter_snapshot_utils";
 import { raceConditionLockToastMessage } from "./store";
 
 const availableFilters = [{ id: "filter:tasks:image" }, { id: "filter:tasks:text" }, { id: "filter:tasks:created_at" }];
+
+beforeEach(() => setLocale("en-US"));
 
 describe("validateFilterSnapshot", () => {
   it("returns valid items when snapshot matches available filters", () => {

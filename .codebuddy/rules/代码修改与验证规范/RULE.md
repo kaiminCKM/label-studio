@@ -14,7 +14,8 @@
 
 ## 3. 修改后验证
 
-验证在仓库根执行；完整命令形态、路径选择与失败处置见 `.codebuddy/skills/project-verification/SKILL.md`。
+- **默认不自动执行验证命令**：`tasks.md` 登记的测试范围与验证命令是 AI 实现时的上下文约束，AI 必须遵守范围与落点，但不逐项运行验证命令；未执行项如实说明，不得写成通过。
+- 仅当用户明确要求执行验证时，才在仓库根按下列档位运行；完整命令形态、路径选择与失败处置见 `.codebuddy/skills/project-verification/SKILL.md`。
 
 | 档位 | `review-gated`（默认） | `spec-driven` / 以测试为主 |
 | --- | --- | --- |

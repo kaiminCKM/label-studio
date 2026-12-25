@@ -1,4 +1,5 @@
-import { describe, expect, it, mock } from "bun:test";
+import { describe, expect, it, mock, beforeEach } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { TreeSelect, type TreeSelectNode, type TreeSelectProps } from "./index";
@@ -28,6 +29,8 @@ const renderTree = (props: Partial<TreeSelectProps> = {}) =>
 
 const row = (name: string) => screen.getByRole("treeitem", { name });
 const checkbox = (name: string) => screen.getByRole("checkbox", { name: `Select ${name}` }) as HTMLInputElement;
+
+beforeEach(() => setLocale("en-US"));
 
 describe("TreeSelect multiple selection", () => {
   it("keeps its own selection and cascades from a parent", () => {

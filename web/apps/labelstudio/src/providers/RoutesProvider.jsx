@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { generatePath, matchPath, useHistory, useLocation } from "react-router";
-import { parseLocationSearch } from "@humansignal/core";
+import { parseLocationSearch, useLocale } from "@humansignal/core";
 import { Pages } from "../pages";
 import { setBreadcrumbs, useBreadcrumbControls } from "../services/breadrumbs";
 import { pageSetToRoutes } from "../utils/routeHelpers";
@@ -44,6 +44,7 @@ export const RoutesProvider = ({ children }) => {
   const config = useConfig();
   const { store } = useAppStore();
   const breadcrumbs = useBreadcrumbControls();
+  const locale = useLocale();
   const [currentContext, setCurrentContext] = useState(null);
   const [currentContextProps, setCurrentContextProps] = useState(null);
 
@@ -100,7 +101,7 @@ export const RoutesProvider = ({ children }) => {
     } catch (err) {
       console.log(err);
     }
-  }, [location, routesMap, currentContextProps, routesChain, lastRoute]);
+  }, [location, routesMap, currentContextProps, routesChain, lastRoute, locale]);
 
   return <RoutesContext.Provider value={contextValue}>{children}</RoutesContext.Provider>;
 };

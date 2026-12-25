@@ -6,7 +6,7 @@ import { AnnotationPredictionIcon, IconCheck, IconHistoryRewind } from "@humansi
 import { Tooltip, Avatar, HistoryActionIcon } from "@humansignal/ui";
 import { Space } from "../../common/Space/Space";
 import { cn } from "../../utils/bem";
-import { userDisplayName } from "@humansignal/core";
+import { formatDate, userDisplayName, useT } from "@humansignal/core";
 import { humanDateDiff } from "../../utils/utilities";
 import { emitLabelingEvent, annotationTelemetryIds } from "../../utils/labelingTelemetry";
 import { EmptyState } from "../SidePanels/Components/EmptyState";
@@ -46,10 +46,11 @@ const DraftState: FC<{
   inline?: boolean;
   isSelected?: boolean;
 }> = observer(({ annotation, inline, isSelected }: { annotation: any; inline?: boolean; isSelected?: boolean }) => {
+  const t = useT();
   const hasChanges = annotation.history.hasChanges;
   const store = annotation.list; // @todo weird name
   const infoIsHidden = store.store.hasInterface("annotations:hide-info");
-  const hiddenUser = infoIsHidden ? { email: "Me" } : null;
+  const hiddenUser = infoIsHidden ? { email: t("editor.toolbar.me") } : null;
   const currentUser = window.APP_SETTINGS?.user;
 
   // BROS-1477: Derive the "unsaved changes" state from the store's own change tracking
@@ -112,6 +113,7 @@ const AnnotationHistoryComponent: FC<any> = ({
   sectionHeader,
   renderEmptyState,
 }) => {
+  const t = useT();
   const annotation = annotationStore.selected;
   const lastItem = history?.length ? history[0] : null;
   const hasChanges = annotation.history.hasChanges;
@@ -131,8 +133,8 @@ const AnnotationHistoryComponent: FC<any> = ({
   const defaultEmptyState = (
     <EmptyState
       icon={<IconHistoryRewind width={24} height={24} />}
-      header="View annotation activity"
-      description={<>See a log of user actions for this annotation</>}
+      header={t("editor.toolbar.viewAnnotationHistory")}
+      description={<>{t("editor.toolbar.annotationHistoryEmptyDescription")}</>}
     />
   );
 
@@ -162,7 +164,9 @@ const AnnotationHistoryComponent: FC<any> = ({
           const { id, user, createdDate } = item;
           const isLastItem = lastItem?.id === item.id;
           const isSelected = isLastItem && !selectedHistory ? !isDraftSelected : selectedHistory?.id === item.id;
-          const hiddenUser = infoIsHidden ? { email: currentUser?.id === user.id ? "Me" : "User" } : null;
+          const hiddenUser = infoIsHidden
+            ? { email: currentUser?.id === user.id ? t("editor.toolbar.me") : t("editor.toolbar.user") }
+            : null;
 
           const isStub = !!item.is_stub;
           const disabled = !isStub && item.results.length === 0;
@@ -253,37 +257,38 @@ const HistoryItemComponent: FC<{
   onClick,
   actingRole,
 }) => {
+  const t = useT();
   const isPrediction = entity?.type === "prediction";
   const actingBadge = actingRoleBadge(actingRole);
 
   const reason = useMemo(() => {
     switch (acceptedState) {
       case "accepted":
-        return "Accepted";
+        return t("editor.toolbar.annotationHistoryAccepted");
       case "rejected":
-        return "Rejected";
+        return t("editor.toolbar.annotationHistoryRejected");
       case "fixed_and_accepted":
-        return "Fixed";
+        return t("editor.toolbar.annotationHistoryFixed");
       case "updated":
-        return "Updated";
+        return t("editor.toolbar.annotationHistoryUpdated");
       case "submitted":
-        return "Submitted";
+        return t("editor.toolbar.annotationHistorySubmitted");
       case "prediction":
-        return "From prediction";
+        return t("editor.toolbar.annotationHistoryFromPrediction");
       case "imported":
-        return "Imported";
+        return t("editor.toolbar.annotationHistoryImported");
       case "skipped":
-        return "Skipped";
+        return t("editor.toolbar.annotationHistorySkipped");
       case "draft_created":
-        return "Draft";
+        return t("editor.toolbar.annotationHistoryDraft");
       case "deleted_review":
-        return "Review deleted";
+        return t("editor.toolbar.annotationHistoryReviewDeleted");
       case "propagated_annotation":
-        return "Propagated";
+        return t("editor.toolbar.annotationHistoryPropagated");
       default:
         return null;
     }
-  }, []);
+  }, [acceptedState, t]);
 
   const handleClick = useCallback(
     (e) => {
@@ -318,7 +323,7 @@ const HistoryItemComponent: FC<{
             {extra && <div className={cn("history-item").elem("date").toClassName()}>{extra}</div>}
             {date && (
               <div className={cn("history-item").elem("date").toClassName()}>
-                <Tooltip alignment="top-right" title={new Date(date).toLocaleString()}>
+                <Tooltip alignment="top-right" title={formatDate(new Date(date))}>
                   <span>{humanDateDiff(date)}</span>
                 </Tooltip>
               </div>
@@ -340,6 +345,7 @@ const HistoryComment: FC<{
   reason: string | null;
   comment: string;
 }> = ({ reason, comment }) => {
+  const t = useT();
   const [collapsed, setCollapsed] = useState(false);
   const [collapsible, setCollapsible] = useState(false);
   const commentRef = useRef();
@@ -372,7 +378,7 @@ const HistoryComment: FC<{
             setCollapsed((v) => !v);
           }}
         >
-          {collapsed ? "Show more" : "Show less"}
+          {collapsed ? t("editor.toolbar.showMore") : t("editor.toolbar.showLess")}
         </div>
       )}
     </div>

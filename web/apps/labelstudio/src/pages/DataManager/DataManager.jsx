@@ -12,6 +12,7 @@ import { isDefined } from "../../utils/helpers";
 import { ImportModal } from "../CreateProject/Import/ImportModal";
 import { ExportPage } from "../ExportPage/ExportPage";
 import { clearProjectHotkeysRuntime } from "@humansignal/app-common/pages/AccountSettings/hooks/useHotkeys";
+import { useT } from "@humansignal/core";
 import { initializeDataManager } from "./initializeDataManager";
 import { useReloadDataManagerOnProjectChange } from "./useReloadDataManagerOnProjectChange";
 import { sanitizeHtml } from "../../../../../libs/editor/src/utils/sanitizeHtml";
@@ -27,6 +28,7 @@ const buildLink = (path, params) => {
 };
 
 export const DataManagerPage = ({ ...props }) => {
+  const t = useT();
   const dependencies = useMemo(loadDependencies, []);
   const toast = useContext(ToastContext);
   const root = useRef();
@@ -212,10 +214,10 @@ export const DataManagerPage = ({ ...props }) => {
 
   return crashed ? (
     <div className={cn("crash").toClassName()}>
-      <div className={cn("crash").elem("info").toClassName()}>Project was deleted or not yet created</div>
+      <div className={cn("crash").elem("info").toClassName()}>{t("projects.dataManager.deleted")}</div>
 
-      <Button to="/projects" aria-label="Back to projects">
-        Back to projects
+      <Button to="/projects" aria-label={t("projects.dataManager.backAria")}>
+        {t("projects.dataManager.backAria")}
       </Button>
     </div>
   ) : (
@@ -237,12 +239,13 @@ DataManagerPage.pages = {
   ImportModal,
 };
 DataManagerPage.context = ({ dmRef }) => {
+  const t = useT();
   const { project } = useProject();
   const [mode, setMode] = useState(dmRef?.mode ?? "explorer");
   const [instructionsTitle, setInstructionsTitle] = useState(null);
 
   const links = {
-    "/settings": "Settings",
+    "/settings": t("projects.dataManager.settings"),
   };
 
   const updateCrumbs = (currentMode) => {
@@ -253,7 +256,7 @@ DataManagerPage.context = ({ dmRef }) => {
     } else {
       addCrumb({
         key: "dm-crumb",
-        title: "Labeling",
+        title: t("projects.dataManager.labeling"),
       });
     }
   };
@@ -263,7 +266,7 @@ DataManagerPage.context = ({ dmRef }) => {
     const { expert_instruction, show_instruction } = project;
 
     if (isLabelStream && show_instruction && expert_instruction) {
-      setInstructionsTitle("Labeling Instructions");
+      setInstructionsTitle("labelingInstructions");
     }
   };
 
@@ -286,8 +289,8 @@ DataManagerPage.context = ({ dmRef }) => {
   return project && project.id ? (
     <Space size="small">
       {project.expert_instruction && mode !== "explorer" && (
-        <Button size="small" look="outlined" onClick={() => setInstructionsTitle("Instructions")}>
-          Instructions
+        <Button size="small" look="outlined" onClick={() => setInstructionsTitle("instructions")}>
+          {t("projects.dataManager.instructions")}
         </Button>
       )}
 
@@ -305,7 +308,11 @@ DataManagerPage.context = ({ dmRef }) => {
       <ModalWindow
         open={instructionsTitle !== null}
         onOpenChange={(open) => !open && setInstructionsTitle(null)}
-        title={instructionsTitle ?? "Instructions"}
+        title={
+          instructionsTitle === "labelingInstructions"
+            ? t("projects.dataManager.labelingInstructions")
+            : t("projects.dataManager.instructions")
+        }
         size="medium"
         closeOnFocusOutside={false}
         dataTestId="labeling-instructions-modal"

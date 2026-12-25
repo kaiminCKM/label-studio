@@ -4,6 +4,7 @@
 
 import { useState } from "react";
 import { StateChip } from "@humansignal/ui";
+import { t, useLocale } from "@humansignal/core";
 import { formatStateName, getStateDescription, getStateVariant } from "./utils";
 import { StateHistoryPopoverContent } from "./state-history-popover-content";
 
@@ -38,9 +39,10 @@ export interface ProjectStateChipProps {
 
 export type ManualProjectState = { by: string; at: string };
 
-export const getManualProjectStateDescription = ({ by, at }: ManualProjectState) => `Marked as Done by ${by} on ${at}`;
+export const getManualProjectStateDescription = ({ by, at }: ManualProjectState) => t("ui.markedDoneBy", { by, at });
 
 export function ProjectStateChip({ state, projectId, interactive = true, description, manual }: ProjectStateChipProps) {
+  useLocale();
   const [open, setOpen] = useState(false);
 
   const label = formatStateName(state);

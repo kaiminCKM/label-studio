@@ -1,10 +1,12 @@
 import { act, render, screen } from "@testing-library/react";
+import { setLocale } from "@humansignal/core";
 import { TimeAgo } from "../TimeAgo";
 
 describe("TimeAgo", () => {
   const fixedNow = new Date("2025-02-10T12:00:00.000Z").getTime();
 
   beforeEach(() => {
+    setLocale("en-US");
     useFakeTimers();
     setSystemTime(fixedNow);
   });

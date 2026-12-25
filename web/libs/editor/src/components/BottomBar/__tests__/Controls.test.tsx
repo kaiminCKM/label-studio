@@ -1,5 +1,6 @@
 import { render, fireEvent, waitFor } from "@testing-library/react";
 import { Provider } from "mobx-react";
+import { setLocale } from "@humansignal/core";
 import * as uiModule from "@humansignal/ui";
 import { Controls } from "../Controls";
 import { FF_REVIEWER_FLOW } from "../../../utils/feature-flags";
@@ -82,6 +83,7 @@ describe("Controls", () => {
   });
 
   beforeEach(() => {
+    setLocale("en-US");
     mock.clearAllMocks();
     spyOn(uiModule, "Button").mockImplementation(({ children, ...props }: any) => (
       // Preserve caller data-testid (e.g. bottombar-update-button); default only when absent.

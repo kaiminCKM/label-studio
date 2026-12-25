@@ -38,6 +38,7 @@ import {
 import { useColumnSizing, useDataColumns } from "../../hooks/data-table";
 import { cn } from "../../utils/utils";
 import { Checkbox } from "../checkbox/checkbox";
+import { useT } from "@humansignal/core";
 import { EmptyState } from "../empty-state/empty-state";
 import { Skeleton } from "../skeleton/skeleton";
 import { Tooltip } from "../Tooltip/Tooltip";
@@ -221,6 +222,7 @@ export const DataTable = <T extends DataShape>(props: DataTableProps<T>) => {
     dataTestId,
     activeRowId: controlledActiveRowId,
   } = props;
+  const t = useT();
   const [internalRowSelection, setInternalRowSelection] = useState<Record<string, boolean>>({});
   const [internalSorting, setInternalSorting] = useState<SortingState>([]);
 
@@ -309,7 +311,7 @@ export const DataTable = <T extends DataShape>(props: DataTableProps<T>) => {
         ),
       };
     }) as ColumnDef<T[number]>[];
-  }, [baseColumns, enableSorting, sorting, isSortingControlled, controlledOnSortingChange]);
+  }, [baseColumns, enableSorting, sorting, isSortingControlled, controlledOnSortingChange, t]);
 
   // Add selection column if selectable
   // Include rowSelection in deps so cells re-render when selection changes
@@ -367,7 +369,7 @@ export const DataTable = <T extends DataShape>(props: DataTableProps<T>) => {
                 // Update selection state in one go
                 table.setRowSelection(newSelection);
               }}
-              ariaLabel={isAllSelected ? "Unselect all rows" : "Select all rows"}
+              ariaLabel={isAllSelected ? t("ui.unselectAllRows") : t("ui.selectAllRows")}
               data-testid="data-table-select-all"
             />
           </label>
@@ -392,7 +394,7 @@ export const DataTable = <T extends DataShape>(props: DataTableProps<T>) => {
                 e.stopPropagation();
                 row.toggleSelected(e.target.checked);
               }}
-              ariaLabel={row.getIsSelected() ? "Unselect row" : "Select row"}
+              ariaLabel={row.getIsSelected() ? t("ui.unselectRow") : t("ui.selectRow")}
               data-testid={`data-table-row-${row.id}-select`}
             />
           </label>
@@ -409,7 +411,7 @@ export const DataTable = <T extends DataShape>(props: DataTableProps<T>) => {
     };
 
     return [selectionColumn, ...columnsWithHeaders];
-  }, [columnsWithHeaders, selectable]);
+  }, [columnsWithHeaders, selectable, t]);
 
   // Only enable TanStack column pinning when used — avoids pinning feature overhead and
   // keeps behavior aligned with pre-pinning tables (all current @humansignal/ui consumers
@@ -547,10 +549,8 @@ export const DataTable = <T extends DataShape>(props: DataTableProps<T>) => {
             size="small"
             variant="warning"
             icon={props.emptyState?.icon ?? <MagnifyingGlassIcon />}
-            title={props.emptyState?.title ?? "No items found"}
-            description={
-              props.emptyState?.description ?? "Try adjusting your search or clearing the filters to see more results."
-            }
+            title={props.emptyState?.title ?? t("ui.noItemsFound")}
+            description={props.emptyState?.description ?? t("ui.emptyTableDescription")}
             actions={props.emptyState?.actions}
           />
         </div>

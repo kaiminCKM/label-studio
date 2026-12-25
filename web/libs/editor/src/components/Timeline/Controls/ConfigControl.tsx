@@ -2,6 +2,7 @@ import type React from "react";
 import { type FC, type MouseEvent, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Toggle } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import { cn } from "../../../utils/bem";
 
 import { IconConfig } from "@humansignal/icons";
@@ -45,6 +46,7 @@ export const ConfigControl: FC<ConfigControlProps> = ({
   layerVisibility,
   waveform,
 }) => {
+  const t = useT();
   const { settings, changeSetting } = useContext(TimelineContext);
   const _playbackSpeed = speed ?? 1;
   const [isTimeline, setTimeline] = useState(true);
@@ -158,14 +160,14 @@ export const ConfigControl: FC<ConfigControlProps> = ({
     return (
       <div className={cn("audio-config").elem("buttons").toClassName()}>
         <div className={cn("audio-config").elem("menu-button").toClassName()} onClick={handleSetTimeline}>
-          {isTimeline ? "Hide" : "Show"} timeline
+          {isTimeline ? t("editor.panels.hideTimeline") : t("editor.panels.showTimeline")}
         </div>
         <div className={cn("audio-config").elem("menu-button").toClassName()} onClick={handleSetAudioWave}>
-          {isAudioWave ? "Hide" : "Show"} audio wave
+          {isAudioWave ? t("editor.panels.hideAudioWave") : t("editor.panels.showAudioWave")}
         </div>
         {isFF(FF_AUDIO_SPECTROGRAMS) && (
           <div className={cn("audio-config").elem("menu-button").toClassName()} onClick={handleSetSpectrogram}>
-            {isSpectrogram ? "Hide" : "Show"} spectrogram
+            {isSpectrogram ? t("editor.panels.hideSpectrogram") : t("editor.panels.showSpectrogram")}
           </div>
         )}
       </div>
@@ -181,14 +183,16 @@ export const ConfigControl: FC<ConfigControlProps> = ({
         style={{ opacity: 0, position: "fixed" }}
       >
         <div className={cn("audio-config").elem("scroll-content").toClassName()}>
-          <div className={cn("audio-config").elem("section-header").toClassName()}>Playback Settings</div>
+          <div className={cn("audio-config").elem("section-header").toClassName()}>
+            {t("editor.panels.playbackSettings")}
+          </div>
           <Slider
             min={MIN_SPEED}
             max={MAX_SPEED}
             step={0.1}
             value={speed}
-            description={"Playback speed"}
-            info={"Increase or decrease the playback speed"}
+            description={t("editor.panels.playbackSpeed")}
+            info={t("editor.panels.playbackSpeedInfo")}
             onChange={handleChangePlaybackSpeed}
           />
           <Slider
@@ -196,15 +200,15 @@ export const ConfigControl: FC<ConfigControlProps> = ({
             max={MAX_ZOOM}
             step={0.1}
             value={amp}
-            description={"Audio zoom y-axis"}
-            info={"Increase or decrease the appearance of amplitude"}
+            description={t("editor.panels.audioZoomYAxis")}
+            info={t("editor.panels.audioZoomYAxisInfo")}
             onChange={handleChangeAmp}
           />
           <div className={cn("audio-config").elem("toggle").toClassName()}>
             <Toggle
               checked={settings?.loopRegion}
               onChange={(e) => changeSetting?.("loopRegion", e.target.checked)}
-              label="Loop Regions"
+              label={t("editor.panels.loopRegions")}
               labelProps={{ size: "small" }}
             />
           </div>
@@ -212,14 +216,16 @@ export const ConfigControl: FC<ConfigControlProps> = ({
             <Toggle
               checked={settings?.autoPlayNewSegments}
               onChange={(e) => changeSetting?.("autoPlayNewSegments", e.target.checked)}
-              label="Auto-play New Regions"
+              label={t("editor.panels.autoPlayNewRegions")}
               labelProps={{ size: "small" }}
             />
           </div>
 
           {isFF(FF_AUDIO_SPECTROGRAMS) && (
             <>
-              <div className={cn("audio-config").elem("section-header").toClassName()}>Spectrogram Settings</div>
+              <div className={cn("audio-config").elem("section-header").toClassName()}>
+                {t("editor.panels.spectrogramSettings")}
+              </div>
               <SpectrogramControl waveform={waveform} />
             </>
           )}
@@ -237,7 +243,11 @@ export const ConfigControl: FC<ConfigControlProps> = ({
       ref={buttonRef as any}
       onClick={(e: MouseEvent<HTMLButtonElement>) => e.stopPropagation()}
     >
-      <ControlButton look={configModal ? "filled" : undefined} onClick={onSetModal} aria-label="Audio settings">
+      <ControlButton
+        look={configModal ? "filled" : undefined}
+        onClick={onSetModal}
+        aria-label={t("editor.panels.audioSettings")}
+      >
         {<IconConfig />}
       </ControlButton>
       {configModal && renderModal()}

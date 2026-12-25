@@ -1,5 +1,8 @@
-import { describe, expect, it, mock } from "bun:test";
+import { beforeEach, describe, expect, it, mock } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { DataManager } from "../dm-sdk";
+
+beforeEach(() => setLocale("en-US"));
 
 describe("DataManager.destroyLSF", () => {
   const buildSdk = () => Object.create(DataManager.prototype);

@@ -1,6 +1,6 @@
 import { InfoIcon, SlidersHorizontalIcon } from "@humansignal/icons";
 import { Button } from "@humansignal/ui";
-import { isStarterCloudPlan } from "@humansignal/core";
+import { isStarterCloudPlan, useT } from "@humansignal/core";
 import { cn } from "../../utils/bem";
 import { AutoAcceptToggle } from "../AnnotationTab/AutoAcceptToggle";
 import { DynamicPreannotationsToggle } from "../AnnotationTab/DynamicPreannotationsToggle";
@@ -10,6 +10,7 @@ import { ProjectCoursesBottomBarButton } from "./ProjectCoursesBottomBarButton";
 import "./Actions.prefix.css";
 
 export const Actions = ({ store }) => {
+  const t = useT();
   const annotationStore = store.annotationStore;
   const entity = annotationStore.selected;
   const isPrediction = entity?.type === "prediction";
@@ -27,11 +28,11 @@ export const Actions = ({ store }) => {
         {showInstructions && (
           <Button
             type="text"
-            aria-label="Instructions"
+            aria-label={t("editor.toolbar.instructions")}
             size="small"
             variant="neutral"
             look="ghost"
-            tooltip="Show instructions"
+            tooltip={t("editor.toolbar.showInstructions")}
             onClick={() => store.toggleDescription()}
             className="aspect-square"
             leading={<InfoIcon size={24} />}
@@ -40,12 +41,12 @@ export const Actions = ({ store }) => {
         )}
         <Button
           type="text"
-          aria-label="Settings"
+          aria-label={t("editor.toolbar.settings")}
           size="small"
           look="ghost"
           variant="neutral"
           onClick={() => store.toggleSettings()}
-          tooltip="Settings"
+          tooltip={t("editor.toolbar.settings")}
           className="aspect-square"
           leading={<SlidersHorizontalIcon size={24} />}
           data-testid="bottombar-settings-button"

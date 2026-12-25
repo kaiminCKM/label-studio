@@ -9,6 +9,7 @@ import React, {
 } from "react";
 
 import { IconSearch } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 
 import type { TaxonomyTreeNode } from "./taxonomy-tree";
 import { debounce } from "@humansignal/core/lib/utils/debounce";
@@ -27,6 +28,7 @@ export type TaxonomySearchRef = {
 
 const TaxonomySearch = React.forwardRef<TaxonomySearchRef, TaxonomySearchProps>(
   ({ treeData, onChange, onQueryChange }, ref) => {
+    const t = useT();
     const inputRef = useRef<HTMLInputElement>();
     const [inputValue, setInputValue] = useState("");
     const inputValueRef = useRef(inputValue);
@@ -153,13 +155,13 @@ const TaxonomySearch = React.forwardRef<TaxonomySearchRef, TaxonomySearchProps>(
               // to prevent selected items from being deleted
               if (e.key === "Backspace" || e.key === "Delete") e.stopPropagation();
             }}
-            placeholder="Search"
+            placeholder={t("editor.actions.search")}
             data-testid="taxonomy-search"
             name="taxonomy-search-input"
             type="text"
             role="searchbox"
             autoComplete="off"
-            aria-label="Search taxonomy"
+            aria-label={t("editor.actions.searchTaxonomy")}
             className="h-8 min-w-0 flex-1 border-0 bg-transparent p-0 text-body-small leading-tight text-neutral-content outline-none ring-0 placeholder:text-neutral-content-subtle focus:ring-0"
           />
         </div>

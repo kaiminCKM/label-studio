@@ -1,5 +1,10 @@
 import { fireEvent, render } from "@testing-library/react";
+import { setLocale } from "@humansignal/core";
 import { TopBar } from "../TopBar";
+
+beforeEach(() => {
+  setLocale("en-US");
+});
 
 describe("shared TopBar", () => {
   it("renders nothing when visible is false", () => {

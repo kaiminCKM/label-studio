@@ -1,8 +1,11 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, beforeEach } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { accountSettingsSections } from "./index";
 import type { AuthPermissions } from "@humansignal/core/providers/AuthProvider";
 import { ABILITY } from "@humansignal/core/providers/AuthProvider";
 import type { AuthTokenSettings } from "../types";
+
+beforeEach(() => setLocale("en-US"));
 
 const settings: AuthTokenSettings = {
   api_tokens_enabled: false,

@@ -1,7 +1,10 @@
-import { describe, expect, it, mock } from "bun:test";
+import { describe, expect, it, mock, beforeEach } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { createRef } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { InputFile } from "./InputFile";
+
+beforeEach(() => setLocale("en-US"));
 
 describe("InputFile", () => {
   it("is labelled by its text and forwards the ref to the native file input", () => {

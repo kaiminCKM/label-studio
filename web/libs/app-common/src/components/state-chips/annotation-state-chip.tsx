@@ -4,6 +4,7 @@
 
 import { useState } from "react";
 import { StateChip } from "@humansignal/ui";
+import { useLocale } from "@humansignal/core";
 import { formatStateName, getStateDescription, getStateVariant } from "./utils";
 import { StateHistoryPopoverContent } from "./state-history-popover-content";
 
@@ -25,6 +26,7 @@ export interface AnnotationStateChipProps {
 }
 
 export function AnnotationStateChip({ state, annotationId, interactive = true }: AnnotationStateChipProps) {
+  useLocale();
   const [open, setOpen] = useState(false);
 
   const label = formatStateName(state);

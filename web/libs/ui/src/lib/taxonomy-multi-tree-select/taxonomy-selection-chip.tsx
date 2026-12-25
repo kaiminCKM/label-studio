@@ -1,3 +1,4 @@
+import { useT } from "@humansignal/core";
 import { cnm } from "../../utils/utils";
 import { Badge } from "../badge/badge";
 import type { BadgeVariant } from "../badge/badge";
@@ -42,6 +43,7 @@ export const TaxonomySelectionChip = ({
   onLevelChange,
   onAccentChange,
 }: TaxonomySelectionChipProps) => {
+  const t = useT();
   const usesAccent = withLevel && Boolean(accentTaxonomyKey);
   const isCompound = withLevel || usesAccent;
   const isLevelComplete = Boolean(selection.level?.trim());
@@ -83,7 +85,7 @@ export const TaxonomySelectionChip = ({
       className={cnm(styles.compoundChip, chipLayout === "stacked" && styles.compoundChipStacked)}
       data-taxonomy-chip-state={isComplete ? "filled" : highlightIncomplete ? "invalid" : "unfilled"}
       onClose={handleClose}
-      closeLabel={`Remove ${displayLabel}`}
+      closeLabel={t("ui.removeNamed", { label: displayLabel })}
     >
       <span className={styles.chipLabel} title={displayLabel}>
         {displayLabel}
@@ -91,14 +93,16 @@ export const TaxonomySelectionChip = ({
       <span data-taxonomy-chip-interactive className={styles.chipInteractive}>
         {usesAccent && (
           <Select
-            placeholder="Select"
+            placeholder={t("ui.selectShort")}
             searchable
             size="smaller"
             isInline
             dataTestid={controlId ? `${controlId}-${selection.code}-accent` : undefined}
             triggerClassName={accentSelectClassName}
             triggerProps={{
-              "aria-label": isAccentComplete ? `Accent for ${displayLabel}` : `Accent for ${displayLabel}, required`,
+              "aria-label": isAccentComplete
+                ? t("ui.taxonomy.accentAria", { label: displayLabel })
+                : t("ui.taxonomy.accentAriaRequired", { label: displayLabel }),
               "aria-invalid": !isAccentComplete && highlightIncomplete ? true : undefined,
             }}
             value={selection.accent?.code ?? null}
@@ -118,10 +122,12 @@ export const TaxonomySelectionChip = ({
           <Select
             size="smaller"
             isInline
-            placeholder={TAXONOMY_LEVEL_PLACEHOLDER}
+            placeholder={t("ui.selectLevel")}
             triggerClassName={levelSelectClassName}
             triggerProps={{
-              "aria-label": isLevelComplete ? `Level for ${displayLabel}` : `Level for ${displayLabel}, required`,
+              "aria-label": isLevelComplete
+                ? t("ui.taxonomy.levelAria", { label: displayLabel })
+                : t("ui.taxonomy.levelAriaRequired", { label: displayLabel }),
               "aria-invalid": !isLevelComplete && highlightIncomplete ? true : undefined,
             }}
             value={selection.level || null}

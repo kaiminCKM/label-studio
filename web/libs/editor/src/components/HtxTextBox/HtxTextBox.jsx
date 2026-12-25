@@ -1,6 +1,7 @@
 import React from "react";
 import { IconPencil, IconTrashAlt, IconCheck } from "@humansignal/icons";
 import { Button, Tooltip, Typography } from "@humansignal/ui";
+import { subscribeLocale, t } from "@humansignal/core";
 import { throttle } from "@humansignal/core/lib/utils/lodash-replacements";
 import { cn } from "../../utils/bem";
 import "./HtxTextBox.prefix.css";
@@ -33,10 +34,12 @@ export class HtxTextBox extends React.Component {
 
   componentDidMount() {
     window.addEventListener("click", this.handleGlobalClick, { capture: true });
+    this.unsubscribeLocale = subscribeLocale(() => this.forceUpdate());
   }
 
   componentWillUnmount() {
     window.removeEventListener("click", this.handleGlobalClick, { capture: true });
+    this.unsubscribeLocale?.();
   }
 
   handleGlobalClick = (e) => {
@@ -153,7 +156,7 @@ export class HtxTextBox extends React.Component {
       <div className={cn("textarea").elem("region").toClassName()} data-testid="htx-textbox-edit">
         {rows > 1 ? <textarea {...inputProps} /> : <input {...inputProps} />}
         {!onlyEdit && (
-          <Tooltip title="Save: [shift+enter]">
+          <Tooltip title={t("editor.actions.saveShortcutTooltip")}>
             <Button
               type="text"
               variant="primary"
@@ -161,7 +164,7 @@ export class HtxTextBox extends React.Component {
               size="small"
               className="absolute right-tight top-tighter"
               icon={<IconCheck />}
-              aria-label="Save"
+              aria-label={t("common.save")}
               data-testid="htx-textbox-save"
               onClick={this.save}
             />
@@ -207,10 +210,10 @@ export class HtxTextBox extends React.Component {
               variant="neutral"
               look="outlined"
               size="small"
-              tooltip="Edit"
+              tooltip={t("common.edit")}
               tooltipTheme="Dark"
               leading={<IconPencil />}
-              aria-label="Edit Region"
+              aria-label={t("editor.actions.editRegion")}
               data-testid="htx-textbox-edit-button"
               onClick={this.startEditing}
             />
@@ -221,10 +224,10 @@ export class HtxTextBox extends React.Component {
               variant="negative"
               look="outlined"
               size="small"
-              tooltip="Delete"
+              tooltip={t("common.delete")}
               tooltipTheme="Dark"
               leading={<IconTrashAlt />}
-              aria-label="Delete Region"
+              aria-label={t("editor.actions.deleteRegion")}
               data-testid="htx-textbox-delete-button"
               onClick={onDelete}
             />

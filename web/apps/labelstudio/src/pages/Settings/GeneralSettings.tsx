@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { Badge, Card, ColorSwatchGroup, Radio, Tooltip, Typography } from "@humansignal/ui";
 import { SparkleIcon } from "@humansignal/icons";
+import { t, useT } from "@humansignal/core";
 import { useContext } from "react";
 import {
   Form,
@@ -10,7 +11,6 @@ import {
   FormMessage,
   FormRadioGroup,
   FormTextArea,
-  settingsSaved,
   useAppForm,
 } from "@humansignal/app-common/forms";
 import projectColors from "../../config/project-colors.json";
@@ -25,8 +25,16 @@ import { createURL } from "../../components/HeidiTips/utils";
 const COLORS: { value: string; name: string }[] = projectColors;
 
 const SAMPLINGS = [
-  { value: "Sequential sampling", label: "Sequential sampling", description: "Tasks are ordered by Task ID" },
-  { value: "Uniform sampling", label: "Random sampling", description: "Tasks are chosen with uniform random" },
+  {
+    value: "Sequential sampling",
+    labelKey: "settings.general.sampling.sequential",
+    descriptionKey: "settings.general.sampling.sequentialDesc",
+  },
+  {
+    value: "Uniform sampling",
+    labelKey: "settings.general.sampling.uniform",
+    descriptionKey: "settings.general.sampling.uniformDesc",
+  },
 ];
 
 const schema = z.object({
@@ -45,6 +53,7 @@ type Project = {
 };
 
 export const GeneralSettings = () => {
+  const t = useT();
   const context = useContext(ProjectContext);
   const project = context.project as Project;
   const { fetchProject } = context;
@@ -60,7 +69,7 @@ export const GeneralSettings = () => {
     },
     action: "updateProject",
     params: { pk: project.id },
-    ...settingsSaved,
+    savedMessage: t("settings.common.savedMessage"),
     onSuccess: () => {
       if (project.id) fetchProject(project.id, true);
     },
@@ -70,18 +79,18 @@ export const GeneralSettings = () => {
     <div className={cn("general-settings").toClassName()}>
       <div className={cn("general-settings").elem("wrapper").toClassName()}>
         <Typography variant="headline" size="medium" className="mb-tight">
-          General Settings
+          {t("settings.general.title")}
         </Typography>
         <Card className="w-full max-w-[40rem]">
           <Card.Content>
             <Form form={form}>
-              <FormInput form={form} name="title" label="Project Name" />
-              <FormTextArea form={form} name="description" label="Description" rows={5} />
+              <FormInput form={form} name="title" label={t("settings.general.projectName")} />
+              <FormTextArea form={form} name="description" label={t("settings.general.description")} rows={5} />
               {enterpriseHints && <WorkspacePlaceholder experiment="project_settings_tip" />}
-              <FormControl form={form} name="color" label="Color">
+              <FormControl form={form} name="color" label={t("settings.general.color")}>
                 {({ value, onChange, "aria-describedby": describedBy }) => (
                   <ColorSwatchGroup
-                    aria-label="Color"
+                    aria-label={t("settings.general.color")}
                     aria-describedby={describedBy}
                     presets={COLORS}
                     allowCustom={false}
@@ -90,9 +99,9 @@ export const GeneralSettings = () => {
                   />
                 )}
               </FormControl>
-              <FormRadioGroup form={form} name="sampling" label="Task Sampling">
-                {SAMPLINGS.map(({ value, label, description }) => (
-                  <Radio key={value} value={value} label={label} description={description} />
+              <FormRadioGroup form={form} name="sampling" label={t("settings.general.taskSampling")}>
+                {SAMPLINGS.map(({ value, labelKey, descriptionKey }) => (
+                  <Radio key={value} value={value} label={t(labelKey)} description={t(descriptionKey)} />
                 ))}
                 {enterpriseHints && (
                   <Radio
@@ -100,15 +109,15 @@ export const GeneralSettings = () => {
                     disabled
                     label={
                       <span className="inline-flex items-center gap-tightest">
-                        Uncertainty sampling
-                        <Tooltip title="Available on Label Studio Enterprise">
+                        {t("settings.general.sampling.uncertainty")}
+                        <Tooltip title={t("settings.general.sampling.enterpriseTooltip")}>
                           <Badge variant="enterprise" icon={<SparkleIcon />} size="small" look="ghost" />
                         </Tooltip>
                       </span>
                     }
                     description={
                       <>
-                        Tasks are chosen according to model uncertainty score (active learning mode).{" "}
+                        {t("settings.general.sampling.uncertaintyDesc")}{" "}
                         <a
                           target="_blank"
                           href={createURL("https://docs.humansignal.com/guide/active_learning", {
@@ -117,7 +126,7 @@ export const GeneralSettings = () => {
                           })}
                           rel="noreferrer"
                         >
-                          Learn more
+                          {t("settings.general.sampling.learnMore")}
                         </a>
                       </>
                     }
@@ -125,7 +134,12 @@ export const GeneralSettings = () => {
                 )}
               </FormRadioGroup>
               <FormMessage />
-              <FormActions data-testid="general-settings-save-button" />
+              <FormActions
+                saveLabel={t("settings.common.save")}
+                savingLabel={t("settings.common.saving")}
+                savedLabel={t("settings.common.saved")}
+                data-testid="general-settings-save-button"
+              />
             </Form>
           </Card.Content>
         </Card>
@@ -135,6 +149,6 @@ export const GeneralSettings = () => {
   );
 };
 
-GeneralSettings.menuItem = "General";
+GeneralSettings.title = () => t("settings.menu.general");
 GeneralSettings.path = "/";
 GeneralSettings.exact = true;

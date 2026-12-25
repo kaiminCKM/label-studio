@@ -2,8 +2,10 @@ import { observer } from "mobx-react";
 import { Select, Badge } from "@humansignal/ui";
 import { stateRegistry, formatStateName, getStateVariant } from "@humansignal/app-common";
 import { useMemo } from "react";
+import { useT } from "@humansignal/core";
 
 const BaseInput = observer(({ value, onChange, placeholder, disabled, readOnly }) => {
+  const tr = useT();
   const options = useMemo(() => {
     return stateRegistry.getStatesByEntityType("task").map((state) => {
       const textLabel = formatStateName(state);
@@ -19,7 +21,7 @@ const BaseInput = observer(({ value, onChange, placeholder, disabled, readOnly }
         ),
       };
     });
-  }, []);
+  }, [tr]);
 
   return (
     <Select

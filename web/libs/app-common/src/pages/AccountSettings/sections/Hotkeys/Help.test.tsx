@@ -1,8 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { act, render, screen } from "@testing-library/react";
 import * as transitionUtils from "@humansignal/core/lib/utils/transition";
 import { effectiveHotkeys } from "../../hotkeys/effectiveHotkeys";
 import { HotkeyHelpDialog } from "./Help";
+
+beforeEach(() => setLocale("en-US"));
 
 const renderHelp = (sections?: string | string[]) =>
   render(<HotkeyHelpDialog open onOpenChange={() => {}} sections={sections} />);

@@ -1,6 +1,7 @@
 import { useContext, useEffect, useMemo, useState } from "react";
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@humansignal/ui";
 import { IconCheck, IconCopy } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { useCopyText } from "@humansignal/core/lib/hooks/useCopyText";
 import { ProjectContext } from "../../../providers/ProjectProvider";
 
@@ -147,14 +148,15 @@ function toPythonLiteral(value, baseIndent) {
 }
 
 const CODE_TABS = [
-  { key: "json", label: "JSON Import" },
-  { key: "python", label: "Python SDK" },
+  { key: "json", labelKey: "settings.predictions.import.tabJson" },
+  { key: "python", labelKey: "settings.predictions.import.tabPython" },
 ];
 
 const FALLBACK_RESULT = [{ from_name: "label", to_name: "text", type: "choices", value: { choices: ["Positive"] } }];
 const FALLBACK_DATA = { text: "Example task text" };
 
 export const ImportPredictionsExample = () => {
+  const t = useT();
   const { project } = useContext(ProjectContext);
   const [tab, setTab] = useState("json");
   const [copyCode, isCopied] = useCopyText();
@@ -238,25 +240,32 @@ ls.predictions.create(
   }, [project, interfaceSchema, usesCustomInterface]);
 
   const currentCode = tab === "json" ? jsonSnippet : pythonSnippet;
-  const displayCode = ready ? currentCode : "Loading project-specific example...";
+  const displayCode = ready ? currentCode : t("settings.predictions.import.loading");
 
   return (
     <Card className="w-full mt-wider">
       <CardHeader>
         <div className="flex flex-col gap-tight">
-          <CardTitle>Import predictions</CardTitle>
+          <CardTitle>{t("settings.predictions.import.title")}</CardTitle>
           <CardDescription>
-            Copy this project-specific example to import predictions. The result structure is pre-filled from this
-            project's {usesCustomInterface ? "interface schema" : "labeling config"} — replace <code>YOUR_API_KEY</code>{" "}
-            with a personal access token, and (for the SDK) <code>TASK_ID</code> with the ID of a task in this project.{" "}
-            To learn more,{" "}
+            {t("settings.predictions.import.descPrefix", {
+              schema: t(
+                usesCustomInterface
+                  ? "settings.predictions.import.interfaceSchema"
+                  : "settings.predictions.import.labelingConfig",
+              ),
+            })}
+            <code>YOUR_API_KEY</code>
+            {t("settings.predictions.import.descMiddle")}
+            <code>TASK_ID</code>
+            {t("settings.predictions.import.descAfter")}
             <a
               href="https://labelstud.io/guide/predictions.html"
               target="_blank"
               rel="noreferrer"
               className="underline hover:no-underline"
             >
-              see the documentation
+              {t("settings.predictions.import.descLink")}
             </a>
             .
           </CardDescription>
@@ -264,24 +273,24 @@ ls.predictions.create(
       </CardHeader>
       <CardContent>
         <div style={{ display: "flex", gap: 0, borderBottom: "1px solid #e5e7eb" }}>
-          {CODE_TABS.map((t) => (
+          {CODE_TABS.map((codeTab) => (
             <button
-              key={t.key}
+              key={codeTab.key}
               type="button"
-              onClick={() => setTab(t.key)}
+              onClick={() => setTab(codeTab.key)}
               style={{
                 padding: "8px 16px",
                 fontSize: 12,
-                fontWeight: tab === t.key ? 600 : 400,
-                color: tab === t.key ? "#1e293b" : "#6b7280",
+                fontWeight: tab === codeTab.key ? 600 : 400,
+                color: tab === codeTab.key ? "#1e293b" : "#6b7280",
                 background: "none",
                 border: "none",
-                borderBottom: tab === t.key ? "2px solid #3b82f6" : "2px solid transparent",
+                borderBottom: tab === codeTab.key ? "2px solid #3b82f6" : "2px solid transparent",
                 cursor: "pointer",
                 marginBottom: -1,
               }}
             >
-              {t.label}
+              {t(codeTab.labelKey)}
             </button>
           ))}
         </div>
@@ -308,7 +317,7 @@ ls.predictions.create(
               look="ghost"
               onClick={() => copyCode(currentCode)}
               style={{ position: "absolute", top: 8, right: 8, color: "#cdd6f4" }}
-              aria-label="Copy code"
+              aria-label={t("settings.predictions.import.copyAria")}
             >
               {isCopied ? <IconCheck /> : <IconCopy />}
             </Button>

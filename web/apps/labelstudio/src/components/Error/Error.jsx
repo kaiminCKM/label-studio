@@ -4,6 +4,7 @@ import { IconSlack } from "@humansignal/icons";
 import { cn } from "../../utils/bem";
 import { absoluteURL, copyText } from "../../utils/helpers";
 import { Button } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import { Space } from "../Space/Space";
 import "./Error.prefix.css";
 
@@ -21,6 +22,7 @@ export const ErrorWrapper = ({
   possum = false,
   minimal = false,
 }) => {
+  const t = useT();
   const preparedStackTrace = useMemo(() => {
     return (stacktrace ?? "").trim();
   }, [stacktrace]);
@@ -40,7 +42,7 @@ export const ErrorWrapper = ({
           className={cn("error-message").elem("heidi").toClassName()}
           src={absoluteURL("/static/images/opossum_broken.svg")}
           height="111"
-          alt="Heidi's down"
+          alt={t("ui.error.heidiDownAlt")}
         />
       )}
 
@@ -83,8 +85,8 @@ export const ErrorWrapper = ({
       {!minimal && (version || errorId) && (
         <div className={cn("error-message").elem("version").toClassName()}>
           <Space>
-            {version && `Version: ${version}`}
-            {errorId && `Error ID: ${errorId}`}
+            {version && t("ui.error.version", { version })}
+            {errorId && t("ui.error.errorId", { errorId })}
           </Space>
         </div>
       )}
@@ -98,7 +100,7 @@ export const ErrorWrapper = ({
               icon={<IconSlack />}
               href={SLACK_INVITE_URL}
             >
-              Ask on Slack
+              {t("ui.error.askOnSlack")}
             </Button>
 
             <Space size="small">
@@ -107,19 +109,19 @@ export const ErrorWrapper = ({
                   disabled={copied}
                   onClick={copyStacktrace}
                   className="w-[100px]"
-                  aria-label="Copy error stacktrace"
+                  aria-label={t("ui.error.copyStacktraceAria")}
                 >
-                  {copied ? "Copied" : "Copy Stacktrace"}
+                  {copied ? t("ui.error.copied") : t("ui.error.copyStacktrace")}
                 </Button>
               )}
               {onGoBack && (
-                <Button onClick={onGoBack} aria-label="Go back">
-                  Go Back
+                <Button onClick={onGoBack} aria-label={t("ui.error.goBackAria")}>
+                  {t("ui.error.goBack")}
                 </Button>
               )}
               {onReload && (
-                <Button onClick={onReload} aria-label="Reload page">
-                  Reload
+                <Button onClick={onReload} aria-label={t("ui.error.reloadAria")}>
+                  {t("ui.error.reload")}
                 </Button>
               )}
             </Space>

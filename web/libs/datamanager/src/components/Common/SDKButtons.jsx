@@ -1,7 +1,15 @@
 import { useSDK } from "../../providers/SDKProvider";
 import { Button } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
+
+const ARIA_LABEL_KEYS = {
+  settingsClicked: "datamanager.sdk.settingsButton",
+  importClicked: "datamanager.sdk.importButton",
+  exportClicked: "datamanager.sdk.exportButton",
+};
 
 const SDKButton = ({ eventName, testId, ...props }) => {
+  const t = useT();
   const sdk = useSDK();
 
   return sdk.hasHandler(eventName) ? (
@@ -10,7 +18,7 @@ const SDKButton = ({ eventName, testId, ...props }) => {
       size={props.size ?? "small"}
       look={props.look ?? "outlined"}
       variant={props.variant ?? "neutral"}
-      aria-label={`${eventName.replace("Clicked", "")} button`}
+      aria-label={ARIA_LABEL_KEYS[eventName] ? t(ARIA_LABEL_KEYS[eventName]) : eventName}
       data-testid={testId}
       onClick={() => {
         sdk.invoke(eventName);

@@ -7,6 +7,7 @@ import { createContext, useCallback, useEffect, useState } from "react";
 import { Icon } from "../../Common/Icon/Icon";
 import { Tooltip } from "@humansignal/ui";
 import { ImagePreview } from "./ImagePreview";
+import { useT } from "@humansignal/core";
 
 import styles from "./GridPreview.module.css";
 
@@ -34,6 +35,7 @@ export const GridViewContext = createContext<GridViewContextType>({
 });
 
 const TaskModal = observer(({ view, tasks, imageField, currentTaskId, setCurrentTaskId }: TaskModalProps) => {
+  const tr = useT();
   const index = tasks.findIndex((task) => task.id === currentTaskId);
   const task = tasks[index];
 
@@ -89,11 +91,11 @@ const TaskModal = observer(({ view, tasks, imageField, currentTaskId, setCurrent
 
   const tooltip = (
     <div className={styles.tooltip}>
-      <p>Preview of the task image to quickly navigate through the tasks and select the ones you want to work on.</p>
-      <p>Use [arrow keys] to navigate.</p>
-      <p>[Escape] to close the modal.</p>
-      <p>[Space] to select/unselect the task.</p>
-      <p>Use [scroll] to zoom in/out and [drag] to pan around while image is zoomed in.</p>
+      <p>{tr("datamanager.grid.previewDescription")}</p>
+      <p>{tr("datamanager.grid.navigate")}</p>
+      <p>{tr("datamanager.grid.close")}</p>
+      <p>{tr("datamanager.grid.select")}</p>
+      <p>{tr("datamanager.grid.zoom")}</p>
     </div>
   );
 
@@ -101,7 +103,7 @@ const TaskModal = observer(({ view, tasks, imageField, currentTaskId, setCurrent
     <div className={styles.modal}>
       <div className={styles.header}>
         <Checkbox checked={view.selected.isSelected(task.id)} onChange={onSelect}>
-          Task {task.id}
+          {tr("datamanager.grid.task", { id: task.id })}
         </Checkbox>
         <div className={styles.actions}>
           <Tooltip title={tooltip}>
@@ -144,6 +146,7 @@ type GridViewProviderProps = PropsWithChildren<{
 }>;
 
 export const GridViewProvider: React.FC<GridViewProviderProps> = ({ children, data, view, fields }) => {
+  const tr = useT();
   const [currentTaskId, setCurrentTaskId] = useState<number | null>(null);
   const imageField = fields.find((f) => f.currentType === "Image")?.alias;
   const hasImage = fields.some((f) => f.currentType === "Image");
@@ -157,7 +160,7 @@ export const GridViewProvider: React.FC<GridViewProviderProps> = ({ children, da
       <ModalWindow
         open={previewOpen}
         onOpenChange={(open) => !open && onClose()}
-        title="Task Preview"
+        title={tr("datamanager.grid.taskPreview")}
         hideHeader
         size="large"
         bodyClassName="p-0"

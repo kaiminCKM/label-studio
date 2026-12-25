@@ -19,6 +19,7 @@
  * matching the V1 behavior.
  */
 import { useLayoutEffect, useRef, useState } from "react";
+import { formatNumber, useT } from "@humansignal/core";
 import { cnm } from "@humansignal/ui";
 import { IconChevronDown } from "@humansignal/icons";
 import { Chip } from "../Chip";
@@ -38,11 +39,16 @@ interface DistributionCellProps {
  * Mirrors `ApiAggregationCell` from the V1 `Aggregation.tsx`.
  */
 const DistributionCell = ({ distribution, totalAnnotations, isExpanded, labelColors }: DistributionCellProps) => {
+  const t = useT();
+
   if (!distribution || Object.keys(distribution.labels ?? {}).length === 0) {
     if (distribution?.average !== undefined && distribution.average !== null) {
       return (
         <span className="text-sm font-medium text-neutral-content-subtle">
-          Avg: <span className="font-bold">{distribution.average.toFixed(1)}</span>
+          {t("editor.panels.avgLabel")}
+          <span className="font-bold">
+            {formatNumber(distribution.average, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
+          </span>
           {distribution.type === "rating" && <span className="text-yellow-500"> ★</span>}
         </span>
       );
@@ -61,7 +67,11 @@ const DistributionCell = ({ distribution, totalAnnotations, isExpanded, labelCol
         {sortedLabels.map(([label, count]) => (
           <Chip
             key={label}
-            prefix={`${((count / denominator) * 100).toFixed(1)}%`}
+            prefix={formatNumber(count / denominator, {
+              style: "percent",
+              minimumFractionDigits: 1,
+              maximumFractionDigits: 1,
+            })}
             colors={{ background: labelColors?.[label]?.background }}
             className="mr-tighter mb-tighter"
           >
@@ -126,6 +136,7 @@ export const DistributionRow = ({
   dimensionLabelColors,
   includePredictions = false,
 }: DistributionRowProps) => {
+  const t = useT();
   const [isExpanded, setIsExpanded] = useState(false);
   const [hasOverflow, setHasOverflow] = useState(false);
   const rowRef = useRef<HTMLTableRowElement>(null);
@@ -162,13 +173,15 @@ export const DistributionRow = ({
               className="flex items-center gap-tight font-semibold text-neutral-content hover:text-neutral-content transition-colors cursor-pointer"
             >
               <IconChevronDown size={16} className={cnm("transition-transform", isExpanded && "rotate-180")} />
-              Distribution
+              {t("editor.panels.distribution")}
             </button>
           ) : (
-            <span className="font-semibold text-neutral-content">Distribution</span>
+            <span className="font-semibold text-neutral-content">{t("editor.panels.distribution")}</span>
           )}
           <span className="text-xs text-neutral-content-subtle">
-            {includePredictions ? `${totalAnnotations} participants` : `${totalAnnotations} annotations`}
+            {includePredictions
+              ? t("editor.panels.participantsCount", { count: formatNumber(totalAnnotations) })
+              : t("editor.panels.annotationsCount", { count: formatNumber(totalAnnotations) })}
           </span>
         </div>
       </td>

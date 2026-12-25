@@ -1,5 +1,6 @@
 import AutoSizer from "react-virtualized-auto-sizer";
 import { FixedSizeGrid as Grid } from "react-window";
+import { useT } from "@humansignal/core";
 import { cn } from "../../utils/utils";
 import { TaxonomySelectionBadge } from "./taxonomy-selection-badge";
 import { TaxonomySelectionGridCell } from "./taxonomy-selection-grid-cell";
@@ -13,11 +14,12 @@ const SELECTION_VIRTUALIZE_THRESHOLD = 12;
 
 /** Shared selected-label collection for taxonomy controls, virtualized for large selections. */
 export function TaxonomySelectionList({ items, onRemove, className }: TaxonomySelectionListProps) {
+  const t = useT();
   if (items.length < SELECTION_VIRTUALIZE_THRESHOLD) {
     return (
       <div
         role="group"
-        aria-label="Selected taxonomy labels"
+        aria-label={t("ui.selectedTaxonomyLabels")}
         className={cn(
           "flex max-h-[7.5rem] min-w-0 flex-1 flex-wrap items-center gap-tighter overflow-y-auto content-center",
           className,
@@ -33,7 +35,7 @@ export function TaxonomySelectionList({ items, onRemove, className }: TaxonomySe
   return (
     <div
       role="group"
-      aria-label="Selected taxonomy labels"
+      aria-label={t("ui.selectedTaxonomyLabels")}
       className={cn("max-h-[7.5rem] min-h-0 min-w-0 w-full overflow-hidden", className)}
       style={{ height: SELECTION_VIEWPORT_MAX_PX }}
     >

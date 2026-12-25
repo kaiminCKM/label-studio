@@ -6,9 +6,6 @@
 .account-menu-submenu__trigger {
   width: 100%;
   justify-content: space-between;
-  border: none;
-  background: transparent;
-  font-family: inherit;
   text-align: left;
   gap: var(--spacing-tight);
 }
@@ -39,9 +36,6 @@
 .account-theme-option {
   width: 100%;
   justify-content: space-between;
-  border: none;
-  background: transparent;
-  font-family: inherit;
   text-align: left;
   gap: var(--spacing-tight);
 }

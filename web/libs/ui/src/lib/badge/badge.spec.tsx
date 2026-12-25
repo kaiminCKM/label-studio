@@ -1,3 +1,4 @@
+import { setLocale } from "@humansignal/core";
 import { render, screen, fireEvent } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { Badge } from "./badge";
@@ -7,6 +8,8 @@ mockModule("./badge.module.css", () => ({
   label: "label",
   closeButton: "closeButton",
 }));
+
+beforeEach(() => setLocale("en-US"));
 
 describe("Badge close button", () => {
   it("is reachable in the tab order", () => {

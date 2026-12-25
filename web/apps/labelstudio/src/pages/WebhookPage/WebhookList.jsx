@@ -1,12 +1,13 @@
+import { formatDate, useT } from "@humansignal/core";
 import { ArrowSquareOutIcon, PencilSimpleIcon, WebhooksLogoIcon, XIcon } from "@humansignal/icons";
 import { Button, Card, ConfirmDialog, EmptyState, Typography, Toggle } from "@humansignal/ui";
 import clsx from "clsx";
-import { format } from "date-fns";
 import { useCallback, useState } from "react";
 import { useAPI } from "../../providers/ApiProvider";
 import { ABILITY, useAuth } from "@humansignal/core/providers/AuthProvider";
 
 const WebhookListItem = ({ webhook, onSelectActive, onActiveChange, onDelete, canChangeWebhooks }) => {
+  const t = useT();
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   return (
@@ -22,7 +23,7 @@ const WebhookListItem = ({ webhook, onSelectActive, onActiveChange, onDelete, ca
             <Toggle
               name={String(webhook.id)}
               checked={webhook.is_active}
-              aria-label="Webhook is active"
+              aria-label={t("settings.webhooks.isActiveAria")}
               onChange={onActiveChange}
               disabled={!canChangeWebhooks}
             />
@@ -38,7 +39,14 @@ const WebhookListItem = ({ webhook, onSelectActive, onActiveChange, onDelete, ca
           </div>
         </div>
         <div className="text-neutral-content-subtler text-sm mt-tighter">
-          Created {format(new Date(webhook.created_at), "dd MMM yyyy, HH:mm")}
+          {t("settings.webhooks.created")}{" "}
+          {formatDate(new Date(webhook.created_at), {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          })}
         </div>
       </div>
       {canChangeWebhooks && (
@@ -49,7 +57,7 @@ const WebhookListItem = ({ webhook, onSelectActive, onActiveChange, onDelete, ca
             onClick={() => onSelectActive(webhook.id)}
             icon={<PencilSimpleIcon size={16} weight="bold" />}
           >
-            Edit
+            {t("settings.webhooks.edit")}
           </Button>
           <Button
             variant="negative"
@@ -57,26 +65,27 @@ const WebhookListItem = ({ webhook, onSelectActive, onActiveChange, onDelete, ca
             onClick={() => setConfirmDeleteOpen(true)}
             icon={<XIcon size={16} weight="bold" />}
           >
-            Delete
+            {t("settings.webhooks.delete")}
           </Button>
         </div>
       )}
       <ConfirmDialog
         open={confirmDeleteOpen}
         onOpenChange={setConfirmDeleteOpen}
-        title="Delete"
-        okText="Delete Webhook"
+        title={t("settings.webhooks.deleteTitle")}
+        okText={t("settings.webhooks.deleteWebhook")}
         buttonLook="negative"
         onOk={onDelete}
         dataTestId="webhook-delete-modal"
       >
-        Are you sure you want to delete the webhook? This action cannot be undone.
+        {t("settings.webhooks.deleteConfirm")}
       </ConfirmDialog>
     </li>
   );
 };
 
 const WebhookList = ({ onSelectActive, onAddWebhook, webhooks, fetchWebhooks }) => {
+  const t = useT();
   const api = useAPI();
   const { permissions } = useAuth();
   const canChangeWebhooks = permissions.can(ABILITY.can_change_webhooks);
@@ -101,12 +110,11 @@ const WebhookList = ({ onSelectActive, onAddWebhook, webhooks, fetchWebhooks }) 
     <>
       <header className="mb-base">
         <Typography variant="headline" size="medium" className="mb-tight">
-          Webhooks
+          {t("settings.webhooks.title")}
         </Typography>
         {webhooks.length > 0 && (
           <Typography size="small" className="text-neutral-content-subtler">
-            Setup integrations that subscribe to certain events using Webhooks. When an event is triggered, {"app name"}{" "}
-            sends an HTTP POST request to the configured webhook URL.
+            {t("settings.webhooks.description", { appName: "Label Studio" })}
           </Typography>
         )}
       </header>
@@ -117,16 +125,16 @@ const WebhookList = ({ onSelectActive, onAddWebhook, webhooks, fetchWebhooks }) 
               size="medium"
               variant="primary"
               icon={<WebhooksLogoIcon weight="bold" />}
-              title="Add your first webhook"
-              description="Setup integrations that subscribe to certain events using Webhooks. When an event is triggered, Label Studio sends an HTTP POST request to the configured webhook URL."
+              title={t("settings.webhooks.emptyTitle")}
+              description={t("settings.webhooks.emptyDesc")}
               actions={
                 canChangeWebhooks ? (
                   <Button variant="primary" look="filled" onClick={onAddWebhook}>
-                    Add Webhook
+                    {t("settings.webhooks.addWebhook")}
                   </Button>
                 ) : (
                   <Typography variant="body" size="small">
-                    Contact your administrator to create Webhooks
+                    {t("settings.webhooks.contactAdmin")}
                   </Typography>
                 )
               }
@@ -138,9 +146,9 @@ const WebhookList = ({ onSelectActive, onAddWebhook, webhooks, fetchWebhooks }) 
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-tighter hover:underline"
-                      aria-label="Learn more about webhooks (opens in new window)"
+                      aria-label={t("settings.webhooks.learnMoreAria")}
                     >
-                      Learn more
+                      {t("settings.webhooks.learnMore")}
                       <ArrowSquareOutIcon size={16} weight="bold" />
                     </a>
                   </Typography>
@@ -171,7 +179,7 @@ const WebhookList = ({ onSelectActive, onAddWebhook, webhooks, fetchWebhooks }) 
       {webhooks.length > 0 && canChangeWebhooks && (
         <div className="flex justify-end w-full mt-base">
           <Button variant="primary" look="filled" onClick={onAddWebhook}>
-            Add Webhook
+            {t("settings.webhooks.addWebhook")}
           </Button>
         </div>
       )}

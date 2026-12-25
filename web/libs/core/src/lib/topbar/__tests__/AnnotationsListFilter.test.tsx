@@ -1,7 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { setLocale } from "@humansignal/core";
 import { AnnotationsListFilter } from "../AnnotationsListFilter";
 import { DEFAULT_ANNOTATIONS_LIST_FILTER } from "../annotations-list-filter";
 import type { AnnotationCapabilities, AnnotationsListSortState } from "../types";
+
+beforeEach(() => {
+  setLocale("en-US");
+});
 
 const baseCapabilities: AnnotationCapabilities = {
   groundTruthEnabled: true,

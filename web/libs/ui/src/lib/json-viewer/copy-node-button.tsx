@@ -1,5 +1,6 @@
 import { type FC, useCallback, useState } from "react";
 import { IconCopyOutline } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { Button } from "../button/button";
 import { Tooltip } from "../Tooltip/Tooltip";
 import { formatNodeClipboardText } from "./virtualized-json-viewer-utils";
@@ -9,6 +10,7 @@ export type CopyNodeButtonProps = {
 };
 
 export const CopyNodeButton: FC<CopyNodeButtonProps> = ({ value }) => {
+  const t = useT();
   const [copied, setCopied] = useState(false);
 
   const handleClick = useCallback(
@@ -23,13 +25,13 @@ export const CopyNodeButton: FC<CopyNodeButtonProps> = ({ value }) => {
   );
 
   return (
-    <Tooltip title={copied ? "Copied!" : "Copy value"}>
+    <Tooltip title={copied ? t("ui.copiedExclaim") : t("ui.copyValue")}>
       <Button
         look="ghost"
         onClick={handleClick}
         className="jer-edit-button"
         size="small"
-        aria-label="Copy value"
+        aria-label={t("ui.copyValue")}
         leading={<IconCopyOutline width={20} height={20} />}
       />
     </Tooltip>

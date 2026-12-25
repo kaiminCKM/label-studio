@@ -1,3 +1,4 @@
+import { setLocale } from "@humansignal/core";
 import { ApiContext } from "@humansignal/core";
 import { ToastProvider } from "@humansignal/ui";
 import { act, renderHook, waitFor } from "@testing-library/react";
@@ -12,6 +13,8 @@ import {
   loadAndApplyProjectHotkeys,
   useHotkeys,
 } from "./useHotkeys";
+
+beforeEach(() => setLocale("en-US"));
 
 interface CustomHotkey {
   key: string;

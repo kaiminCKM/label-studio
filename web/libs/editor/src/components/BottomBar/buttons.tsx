@@ -7,13 +7,12 @@
 import { inject, observer } from "mobx-react";
 import type React from "react";
 import { memo, type ReactElement } from "react";
-import { normalizeReviewAcceptedState, resolveReviewBarCopy } from "@humansignal/core";
+import { useT } from "@humansignal/core";
 import { Tooltip, Button } from "@humansignal/ui";
 import { IconInfoOutline } from "@humansignal/icons";
 import type { MSTStore } from "../../stores/types";
 import { FF_FIT_1304_STRICT_OVERLAP, isFF } from "../../utils/feature-flags";
 import { annotationActionProps, emitLabelingEvent } from "../../utils/labelingTelemetry";
-import { ALREADY_ACCEPTED_TOOLTIP, INCOMPLETE_ACCEPT_TOOLTIP } from "./Controls";
 
 type MixedInParams = {
   store: MSTStore;
@@ -55,20 +54,21 @@ type AcceptButtonProps = {
 
 export const AcceptButton = memo(
   observer(({ disabled, history, store }: AcceptButtonProps) => {
+    const t = useT();
     const annotation = store.annotationStore.selected;
     // changes in current sessions or saved draft
     const hasChanges = Boolean(history.canUndo || annotation.versions.draft);
-    const reviewCopy = resolveReviewBarCopy(normalizeReviewAcceptedState(annotation.acceptedState), hasChanges);
+    const acceptLabel = hasChanges ? t("editor.toolbar.fixAndAccept") : t("editor.actions.accept");
     const hasIncompleteRegions = annotation.hasIncompleteRegions;
     // FIT-3230: the reviewer's own live accept spends a plain Accept; Fix + Accept and other
     // reviewers' Accept stay available (multi-layer review).
     const ownAcceptIsLive = Boolean(annotation.acceptedByCurrentUser) && !hasChanges;
     const isDisabled = disabled || hasIncompleteRegions || ownAcceptIsLive;
     const tooltip = hasIncompleteRegions
-      ? INCOMPLETE_ACCEPT_TOOLTIP
+      ? t("editor.actions.completeAllRegionsBeforeAccepting")
       : ownAcceptIsLive
-        ? ALREADY_ACCEPTED_TOOLTIP
-        : "Accept annotation: [ Ctrl+Enter ]";
+        ? t("editor.actions.alreadyAccepted")
+        : t("editor.actions.acceptTooltip");
 
     return (
       <Tooltip title={tooltip} disabled={!store.settings.enableTooltips} className="whitespace-nowrap max-w-none">
@@ -87,7 +87,7 @@ export const AcceptButton = memo(
           }}
           data-testid="bottombar-accept-button"
         >
-          {reviewCopy.acceptLabel}
+          {acceptLabel}
         </Button>
       </Tooltip>
     );
@@ -97,7 +97,6 @@ export const AcceptButton = memo(
 export const RejectButtonDefinition = {
   id: "reject",
   name: "reject",
-  title: "Reject",
   variant: "negative",
   look: "outlined",
   ariaLabel: "reject-annotation",
@@ -120,6 +119,7 @@ const MANAGER_ROLES = ["OW", "AD", "MA"];
 
 export const SkipButton = memo(
   observer(({ disabled, store, onSkipWithComment }: SkipButtonProps) => {
+    const t = useT();
     const task = store.task;
     const isEnterprise = (window as any).APP_SETTINGS?.billing?.enterprise;
     const skipDisabled = isEnterprise ? (task as any)?.allow_skip === false : false;
@@ -131,17 +131,17 @@ export const SkipButton = memo(
     const isDisabled = disabled || !canSkip || overlapReached;
 
     const tooltip: string = overlapReached
-      ? store.overlapReachedMessage
+      ? store.overlapReachedMessage || t("editor.actions.overlapReached")
       : canSkip
-        ? "Cancel (skip) task [ Ctrl+Space ]"
-        : "This task cannot be skipped";
+        ? t("editor.actions.skipTaskTooltip")
+        : t("editor.actions.taskCannotBeSkipped");
 
     const showInfoIcon = skipDisabled && hasForceSkipPermission;
 
     return (
       <>
         {showInfoIcon && (
-          <Tooltip title="Annotators and Reviewers will not be able to skip this task">
+          <Tooltip title={t("editor.actions.rolesCannotSkip")}>
             <IconInfoOutline width={20} height={20} className="text-neutral-content ml-auto cursor-pointer" />
           </Tooltip>
         )}
@@ -175,7 +175,7 @@ export const SkipButton = memo(
           }}
           data-testid="bottombar-skip-button"
         >
-          Skip
+          {t("editor.actions.skip")}
         </Button>
       </>
     );
@@ -184,10 +184,12 @@ export const SkipButton = memo(
 
 export const UnskipButton = memo(
   observer(({ disabled, store }: { disabled: boolean; store: MSTStore }) => {
+    const t = useT();
+
     return (
       <Button
         key="cancel-skip"
-        tooltip="Cancel skip: []"
+        tooltip={t("editor.actions.cancelSkipTooltip")}
         aria-label="cancel-skip"
         look="outlined"
         disabled={disabled}
@@ -200,7 +202,7 @@ export const UnskipButton = memo(
         }}
         data-testid="bottombar-unskip-button"
       >
-        Cancel skip
+        {t("editor.actions.cancelSkip")}
       </Button>
     );
   }),

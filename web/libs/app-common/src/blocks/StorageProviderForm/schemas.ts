@@ -1,3 +1,4 @@
+import { t } from "@humansignal/core";
 import { z } from "zod";
 import type { FieldDefinition, ProviderConfig } from "./types/common";
 import { assembleSchema } from "./types/provider";
@@ -13,9 +14,9 @@ export const getProviderSchema = (config: ProviderConfig | undefined, isEditMode
     {
       name: "title",
       type: "text",
-      label: "Storage Title",
+      label: () => t("settings.storageForm.storageTitle"),
       required: true,
-      schema: z.string().min(1, "Storage title is required"),
+      schema: z.string().min(1, t("settings.storageForm.error.storageTitleRequired")),
     },
   ];
 
@@ -25,7 +26,7 @@ export const getProviderSchema = (config: ProviderConfig | undefined, isEditMode
           {
             name: "can_delete_objects",
             type: "toggle",
-            label: "Can delete objects from storage",
+            label: () => t("settings.storageForm.canDeleteObjects"),
             schema: z.boolean().default(false),
           },
         ]
@@ -53,7 +54,7 @@ export const wizardSchema = ({ providers, isEditMode, target, step }: WizardSche
   z.looseObject({}).superRefine((data, ctx) => {
     const values = data as StorageValues;
     if (!values.provider) {
-      ctx.addIssue({ code: "custom", path: ["provider"], message: "Please select a storage provider" });
+      ctx.addIssue({ code: "custom", path: ["provider"], message: t("settings.storageForm.error.selectProvider") });
       return;
     }
     if (step() === "provider") return;
@@ -68,6 +69,7 @@ export const wizardSchema = ({ providers, isEditMode, target, step }: WizardSche
       const path = issue.path.join(".");
       if (seen.has(path)) continue;
       seen.add(path);
-      ctx.addIssue({ code: "custom", path: issue.path as (string | number)[], message: issue.message });
+      const message = issue.message.startsWith("settings.storageForm.") ? t(issue.message) : issue.message;
+      ctx.addIssue({ code: "custom", path: issue.path as (string | number)[], message });
     }
   });

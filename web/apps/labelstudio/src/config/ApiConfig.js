@@ -20,6 +20,7 @@ export const API_CONFIG = {
 
     // Project
     projects: "/projects",
+    projectDashboard: "/projects/dashboard",
     project: "/projects/:pk",
     updateProject: "PATCH:/projects/:pk",
     createProject: "POST:/projects",

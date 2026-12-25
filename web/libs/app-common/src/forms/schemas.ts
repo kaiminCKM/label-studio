@@ -1,11 +1,20 @@
 import { z } from "zod";
+import { t } from "@humansignal/core";
 import { isServerFieldVisible, type ServerFieldGroup, serverFieldList } from "./server-fields";
 
 /** Text that must be filled in. Surrounding spaces are dropped. */
-export const requiredText = (message = "This field is required") => z.string().trim().min(1, message);
+export const requiredText = (message?: string) =>
+  z
+    .string()
+    .trim()
+    .min(1, message ? message : { error: () => t("ui.fieldRequired") });
 
 /** A full URL with its scheme. */
-export const url = (message = "Enter a valid URL") => z.string().trim().pipe(z.url(message));
+export const url = (message?: string) =>
+  z
+    .string()
+    .trim()
+    .pipe(z.url(message ? message : { error: () => t("ui.invalidUrl") }));
 
 const ORIGIN = /^(\*\.)?[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)+$/;
 
@@ -25,7 +34,7 @@ export const origin = () =>
     .string()
     .transform(normalizeOrigin)
     .refine((value) => value === "" || ORIGIN.test(value), {
-      error: (issue) => `Invalid domain "${issue.input}". Use app.example.com or *.example.com`,
+      error: (issue) => t("ui.invalidDomain", { value: issue.input }),
     });
 
 /**
@@ -51,17 +60,27 @@ export const serverFieldsSchema = (groups: ServerFieldGroup[]) =>
       // A hidden field is not part of the request, so it is not checked either.
       if (!isServerFieldVisible(field, data as Record<string, unknown>)) continue;
       const value = (data as Record<string, unknown>)[field.name];
-      const label = typeof field.label === "string" ? field.label : "This field";
+      const label = typeof field.label === "string" ? field.label : t("ui.thisField");
       if (isEmpty(value)) {
-        if (field.required) ctx.addIssue({ code: "custom", path: [field.name], message: `${label} is required` });
+        if (field.required) {
+          ctx.addIssue({ code: "custom", path: [field.name], message: t("ui.fieldNamedRequired", { label }) });
+        }
         continue;
       }
       if (typeof value !== "number") continue;
       if (typeof field.min === "number" && value < field.min) {
-        ctx.addIssue({ code: "custom", path: [field.name], message: `${label} must be at least ${field.min}` });
+        ctx.addIssue({
+          code: "custom",
+          path: [field.name],
+          message: t("ui.fieldNamedMin", { label, min: field.min }),
+        });
       }
       if (typeof field.max === "number" && value > field.max) {
-        ctx.addIssue({ code: "custom", path: [field.name], message: `${label} cannot exceed ${field.max}` });
+        ctx.addIssue({
+          code: "custom",
+          path: [field.name],
+          message: t("ui.fieldNamedMax", { label, max: field.max }),
+        });
       }
     }
   });

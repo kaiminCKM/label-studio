@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { setLocale } from "@humansignal/core";
 import * as bemModule from "../../../../utils/bem";
 import * as nodeModule from "../../../Node/Node";
 import * as regionLabelsModule from "../RegionLabels";
@@ -41,6 +42,7 @@ function createMockRegion(overrides: Record<string, unknown> = {}) {
 
 describe("RegionItem", () => {
   beforeEach(() => {
+    setLocale("en-US");
     spyOn(bemModule, "cn").mockImplementation((block: string) => ({
       elem: (elem: string) => ({
         toClassName: () => `dm-${block}__${elem}`,

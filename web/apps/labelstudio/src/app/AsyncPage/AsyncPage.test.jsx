@@ -1,7 +1,10 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { setLocale } from "@humansignal/core";
 import { createMemoryHistory } from "history";
 import { Router } from "react-router-dom";
 import { ConfigContext } from "../../providers/ConfigProvider";
+
+setLocale("en-US");
 
 // AsyncPage reads the bare `location` while its module loads, which this app's test setup does not define.
 globalThis.location ??= window.location;

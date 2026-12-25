@@ -1,6 +1,7 @@
 import { type ChangeEvent, type FC, forwardRef, type KeyboardEvent, useCallback, useMemo, useState } from "react";
 import { cn } from "../../utils/bem";
 import { Select } from "@humansignal/ui";
+import { formatNumber, useT } from "@humansignal/core";
 import { WithHotkey } from "../Hotkey/WithHotkey";
 import "./Pagination.prefix.css";
 
@@ -50,6 +51,7 @@ export const Pagination: FC<PaginationProps> = forwardRef<any, PaginationProps>(
     },
     _ref,
   ) => {
+    const t = useT();
     const [inputMode, setInputMode] = useState(false);
 
     const handleChangeSelect = (e: ChangeEvent<HTMLSelectElement>) => {
@@ -60,10 +62,10 @@ export const Pagination: FC<PaginationProps> = forwardRef<any, PaginationProps>(
       return pageSizeOptions.map((obj: number, _index: number) => {
         return {
           value: obj,
-          label: `${obj} per page`,
+          label: t("editor.panels.perPage", { count: formatNumber(obj) }),
         };
       });
-    }, [pageSizeOptions]);
+    }, [pageSizeOptions, t]);
 
     return (
       <div className={cn("pagination").mod({ size, outline, align, noPadding, disabled }).toClassName()}>
@@ -122,7 +124,8 @@ export const Pagination: FC<PaginationProps> = forwardRef<any, PaginationProps>(
                   setInputMode(true);
                 }}
               >
-                {currentPage} <span>of {totalPages}</span>
+                {formatNumber(currentPage)}{" "}
+                <span>{t("editor.panels.ofTotalPages", { total: formatNumber(totalPages) })}</span>
                 <div
                   onClick={() => {
                     /*  */

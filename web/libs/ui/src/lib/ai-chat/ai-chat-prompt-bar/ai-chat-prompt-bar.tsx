@@ -13,6 +13,7 @@ import {
   type TextareaHTMLAttributes,
   useState,
 } from "react";
+import { useT } from "@humansignal/core";
 import { cn } from "../../../utils/utils";
 import { Button } from "../../button/button";
 import styles from "./ai-chat-prompt-bar.module.css";
@@ -59,7 +60,7 @@ export function AiChatPromptBar({
   onValueChange,
   onSubmit,
   onStop,
-  placeholder = "Message…",
+  placeholder,
   status = "idle",
   disabled = false,
   shape = "rounded",
@@ -67,13 +68,17 @@ export function AiChatPromptBar({
   leadingSlot,
   trailingSlot,
   planToggleSlot,
-  submitLabel = "Send",
-  stopLabel = "Stop",
+  submitLabel,
+  stopLabel,
   showPrimaryAction = true,
   textareaProps,
   className,
   ...rest
 }: AiChatPromptBarProps) {
+  const t = useT();
+  const resolvedPlaceholder = placeholder ?? t("ui.aiChat.messagePlaceholder");
+  const resolvedSubmitLabel = submitLabel ?? t("ui.aiChat.send");
+  const resolvedStopLabel = stopLabel ?? t("ui.aiChat.stop");
   const [internalValue, setInternalValue] = useState(defaultValue);
   const isControlled = controlledValue !== undefined;
   const value = isControlled ? controlledValue : internalValue;
@@ -112,7 +117,7 @@ export function AiChatPromptBar({
   const primaryAction = showPrimaryAction ? (
     showStop ? (
       <Button type="button" size="small" variant="neutral" look="outlined" onClick={onStop} disabled={disabled}>
-        {stopLabel}
+        {resolvedStopLabel}
       </Button>
     ) : (
       <Button
@@ -122,7 +127,7 @@ export function AiChatPromptBar({
         disabled={disabled || isBusy || !value.trim()}
         waiting={status === "submitting"}
       >
-        {submitLabel}
+        {resolvedSubmitLabel}
       </Button>
     )
   ) : null;
@@ -134,10 +139,10 @@ export function AiChatPromptBar({
           {...textareaProps}
           className={cn(styles.textarea, textareaProps?.className)}
           value={value}
-          placeholder={placeholder}
+          placeholder={resolvedPlaceholder}
           disabled={disabled}
           rows={textareaProps?.rows ?? 3}
-          aria-label={textareaProps?.["aria-label"] ?? placeholder}
+          aria-label={textareaProps?.["aria-label"] ?? resolvedPlaceholder}
           onChange={(event) => setValue(event.target.value)}
           onKeyDown={onKeyDown}
         />

@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@humansignal/core";
 import { XIcon } from "@humansignal/icons";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
@@ -142,6 +143,7 @@ const escapeBelongsToDropdown = (event: KeyboardEvent) =>
   event.target instanceof Element && event.target.closest("[data-ds-dropdown][data-open]") !== null;
 
 export function ModalWindowCloseButton({ className }: { className?: string }) {
+  const t = useT();
   return (
     <DialogPrimitive.Close asChild>
       <Button
@@ -149,7 +151,7 @@ export function ModalWindowCloseButton({ className }: { className?: string }) {
         size="small"
         className={cnm("shrink-0", className)}
         leading={<XIcon size={16} weight="bold" />}
-        aria-label="Close"
+        aria-label={t("common.close")}
         data-testid="modal-window-close-button"
       />
     </DialogPrimitive.Close>
@@ -192,6 +194,7 @@ export function ModalWindow({
   onEscapeKeyDown,
   onCloseAutoFocus,
 }: ModalWindowProps) {
+  const t = useT();
   const isFullscreen = size === "fullscreen";
   const stack = useModalStack(Boolean(open), showScrim);
   // A fullscreen workspace stays behind the dialog on top of it: hiding it would uncover the page.
@@ -294,7 +297,9 @@ export function ModalWindow({
               <div className="min-w-0 flex-1">
                 {header ? (
                   <>
-                    <DialogPrimitive.Title className="sr-only">{title ?? "Modal window"}</DialogPrimitive.Title>
+                    <DialogPrimitive.Title className="sr-only">
+                      {title ?? t("common.modalWindow")}
+                    </DialogPrimitive.Title>
                     <div data-slot="modal-window-header-custom">{header}</div>
                   </>
                 ) : (
@@ -308,7 +313,7 @@ export function ModalWindow({
                           data-slot="modal-window-title"
                           data-testid="modal-window-title"
                         >
-                          {title || "Modal window"}
+                          {title || t("common.modalWindow")}
                         </Typography>
                       </DialogPrimitive.Title>
                     ) : (
@@ -317,7 +322,7 @@ export function ModalWindow({
                         data-slot="modal-window-title"
                         data-testid="modal-window-title"
                       >
-                        {title ?? "Modal window"}
+                        {title ?? t("common.modalWindow")}
                       </DialogPrimitive.Title>
                     )}
                     {description ? (
@@ -349,7 +354,7 @@ export function ModalWindow({
               {showCloseButton ? <ModalWindowCloseButton /> : null}
             </div>
           ) : (
-            <DialogPrimitive.Title className="sr-only">{title ?? "Modal window"}</DialogPrimitive.Title>
+            <DialogPrimitive.Title className="sr-only">{title ?? t("common.modalWindow")}</DialogPrimitive.Title>
           )}
 
           <div

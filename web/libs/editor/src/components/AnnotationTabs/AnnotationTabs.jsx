@@ -2,6 +2,7 @@ import { forwardRef } from "react";
 import { observer } from "mobx-react";
 import { AnnotationPredictionIcon, ProhibitIcon, StarIcon } from "@humansignal/icons";
 import { Avatar } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import { Space } from "../../common/Space/Space";
 import { cn } from "../../utils/bem";
 import "./AnnotationTabs.prefix.css";
@@ -9,6 +10,7 @@ import "./AnnotationTabs.prefix.css";
 export const EntityTab = observer(
   forwardRef(
     ({ entity, selected, style, onClick, bordered = true, prediction = false, displayGroundTruth = false }, ref) => {
+      const t = useT();
       const isUnsaved = (entity.userGenerate && !entity.sentUserGenerate) || entity.draftSelected;
       const infoIsHidden = entity.store.hasInterface("annotations:hide-info");
 
@@ -32,7 +34,9 @@ export const EntityTab = observer(
               username={prediction ? entity.createdBy : null}
               user={infoIsHidden ? {} : (entity.user ?? { email: entity.createdBy })}
             >
-              {prediction && <AnnotationPredictionIcon size={16} role="img" aria-label="Predictions" />}
+              {prediction && (
+                <AnnotationPredictionIcon size={16} role="img" aria-label={t("editor.panels.predictions")} />
+              )}
             </Avatar>
 
             {!infoIsHidden && (
@@ -44,7 +48,7 @@ export const EntityTab = observer(
             {displayGroundTruth && entity.ground_truth && (
               <StarIcon
                 className={cn("entity-tab").elem("ground-truth").toClassName()}
-                aria-label="Ground Truth"
+                aria-label={t("editor.toolbar.groundTruth")}
                 role="img"
               />
             )}
@@ -52,7 +56,7 @@ export const EntityTab = observer(
             {entity.skipped && (
               <ProhibitIcon
                 className={cn("entity-tab").elem("skipped").toClassName()}
-                aria-label="Skipped"
+                aria-label={t("editor.toolbar.skipped")}
                 role="img"
               />
             )}

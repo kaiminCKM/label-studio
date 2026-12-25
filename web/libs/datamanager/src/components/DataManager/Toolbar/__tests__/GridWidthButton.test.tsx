@@ -1,4 +1,5 @@
-import { describe, expect, it, mock } from "bun:test";
+import { beforeEach, describe, expect, it, mock } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Provider } from "mobx-react";
 import { GridWidthButton } from "../GridWidthButton";
@@ -23,6 +24,8 @@ const renderWithView = (overrides = {}) => {
 };
 
 const open = () => act(() => fireEvent.click(screen.getByTestId("dm-grid-width-button")));
+
+beforeEach(() => setLocale("en-US"));
 
 describe("GridWidthButton", () => {
   it("hands a new column count to the view", async () => {

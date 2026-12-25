@@ -1,4 +1,5 @@
 import { JSONPath } from "jsonpath-plus";
+import { formatNumber, t } from "@humansignal/core";
 import { capitalize } from "@humansignal/core/lib/utils/string";
 import type { RawResult } from "../../stores/types";
 import { Chip } from "./Chip";
@@ -18,7 +19,7 @@ export const jsonPathToTitle = (jsonPath: string): string => {
       .split(".")
       .filter(Boolean)
       .map(capitalize)
-      .join(" / ") || "Value"
+      .join(" / ") || t("editor.panels.value")
   );
 };
 
@@ -221,7 +222,11 @@ export const renderers: Record<string, RendererType> = {
               {truncate(key)}
             </Chip>
           ))}
-          {hiddenCount > 0 && <span className="text-neutral-content-subtle text-sm">+{hiddenCount} more</span>}
+          {hiddenCount > 0 && (
+            <span className="text-neutral-content-subtle text-sm">
+              {t("editor.panels.moreCount", { count: formatNumber(hiddenCount) })}
+            </span>
+          )}
         </span>
       );
     }
@@ -254,7 +259,9 @@ export const renderers: Record<string, RendererType> = {
             <Chip key={i}>{typeof item === "object" ? JSON.stringify(item) : String(item)}</Chip>
           ))}
           {extracted.length > 5 && (
-            <span className="text-neutral-content-subtle text-sm">+{extracted.length - 5} more</span>
+            <span className="text-neutral-content-subtle text-sm">
+              {t("editor.panels.moreCount", { count: formatNumber(extracted.length - 5) })}
+            </span>
           )}
         </span>
       );

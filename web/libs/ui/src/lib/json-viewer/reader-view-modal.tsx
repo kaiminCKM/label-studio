@@ -1,4 +1,5 @@
 import { type FC, useState, useMemo } from "react";
+import { useT } from "@humansignal/core";
 import sanitizeHtml from "sanitize-html";
 import { Markdown } from "../../../../editor/src/components/Markdown/Markdown";
 import { ModalWindow } from "../modal-window/modal-window";
@@ -23,6 +24,7 @@ export interface ReaderViewModalProps {
  * - HTML: Sanitized HTML content
  */
 export const ReaderViewModal: FC<ReaderViewModalProps> = ({ content, isOpen, onClose }) => {
+  const t = useT();
   const [format, setFormat] = useState<ContentFormat>("plain");
 
   // Sanitize HTML content
@@ -42,13 +44,13 @@ export const ReaderViewModal: FC<ReaderViewModalProps> = ({ content, isOpen, onC
     switch (format) {
       case "plain":
         return (
-          <pre className={styles.plainText} aria-label="Plain text content">
+          <pre className={styles.plainText} aria-label={t("ui.plainTextContent")}>
             {content}
           </pre>
         );
       case "markdown":
         return (
-          <div className={styles.markdownContent} aria-label="Markdown content">
+          <div className={styles.markdownContent} aria-label={t("ui.markdownContent")}>
             <Markdown text={content} allowHtml={true} />
           </div>
         );
@@ -56,7 +58,7 @@ export const ReaderViewModal: FC<ReaderViewModalProps> = ({ content, isOpen, onC
         return (
           <div
             className={styles.htmlContent}
-            aria-label="HTML content"
+            aria-label={t("ui.htmlContent")}
             dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
           />
         );
@@ -68,15 +70,15 @@ export const ReaderViewModal: FC<ReaderViewModalProps> = ({ content, isOpen, onC
   const header = (
     <div className="flex items-center justify-between gap-base">
       <Typography variant="title" size="large" className="text-neutral-content" data-testid="modal-window-title">
-        Reader View
+        {t("ui.readerView")}
       </Typography>
       <SegmentedControl
         size="small"
-        aria-label="Format"
+        aria-label={t("ui.format")}
         selectedOption={format}
         onChange={(v) => setFormat(v as ContentFormat)}
         options={[
-          { value: "plain", label: "Plain Text" },
+          { value: "plain", label: t("ui.plainText") },
           { value: "markdown", label: "Markdown" },
           { value: "html", label: "HTML" },
         ]}
@@ -89,7 +91,7 @@ export const ReaderViewModal: FC<ReaderViewModalProps> = ({ content, isOpen, onC
       open={isOpen}
       onOpenChange={(open) => !open && onClose()}
       size="fullscreen"
-      title="Reader View"
+      title={t("ui.readerView")}
       header={header}
       closeOnScrimClick={false}
       bodyClassName="flex min-h-0"

@@ -6,9 +6,10 @@ import { useHistory } from "react-router";
 import { useProject } from "../../providers/ProjectProvider";
 import WebhookDetail from "./WebhookDetail";
 import WebhookList from "./WebhookList";
-import { createTitleFromSegments, useUpdatePageTitle } from "@humansignal/core";
+import { t, useT, createTitleFromSegments, useUpdatePageTitle } from "@humansignal/core";
 
 const Webhook = () => {
+  const t = useT();
   const [activeWebhook, setActiveWebhook] = useState(null);
   const [webhooks, setWebhooks] = useState(null);
   const [webhooksInfo, setWebhooksInfo] = useState(null);
@@ -18,7 +19,7 @@ const Webhook = () => {
   const api = useAPI();
   const { project } = useProject();
 
-  useUpdatePageTitle(createTitleFromSegments([project?.title, "Webhooks Settings"]));
+  useUpdatePageTitle(createTitleFromSegments([project?.title, t("settings.webhooks.pageTitle")]));
 
   const projectId = useMemo(() => {
     if (history.location.pathname.startsWith("/projects")) {
@@ -113,7 +114,7 @@ const Webhook = () => {
 };
 
 export const WebhookPage = {
-  title: "Webhooks",
+  title: () => t("settings.menu.webhooks"),
   path: "/webhooks",
   component: Webhook,
 };

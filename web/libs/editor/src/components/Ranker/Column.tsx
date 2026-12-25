@@ -1,4 +1,5 @@
 import { useContext } from "react";
+import { useT } from "@humansignal/core";
 
 import type { InputItem, NewColumnData } from "./createData";
 import Item from "./Item";
@@ -19,6 +20,7 @@ interface ColumnProps {
  * Separate component to incapsulate all the logic related to collapsible column titles.
  */
 const CollapsibleColumnTitle = ({ items, title }: { items: InputItem[]; title: string }) => {
+  const t = useT();
   const [, collapsedMap, toggleCollapsed] = useContext(CollapsedContext);
   const collapsed = items.every((item) => collapsedMap[item.id]);
   const toggle = () =>
@@ -35,7 +37,7 @@ const CollapsibleColumnTitle = ({ items, title }: { items: InputItem[]; title: s
       <Button
         type="button"
         onClick={toggle}
-        aria-label={collapsed ? "Expand column" : "Collapse column"}
+        aria-label={collapsed ? t("editor.actions.expandColumn") : t("editor.actions.collapseColumn")}
         variant="neutral"
         leading={collapsed ? <IconChevronDown /> : <IconChevron />}
         look="ghost"

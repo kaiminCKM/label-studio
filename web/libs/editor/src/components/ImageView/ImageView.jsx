@@ -17,7 +17,7 @@ import { ImageViewProvider } from "./ImageViewContext";
 import { InteractiveOverlayHost } from "../../ml-interactive/InteractiveOverlayHost";
 import { Hotkey } from "../../core/Hotkey";
 import ResizeObserver from "../../utils/resize-observer";
-import { ff } from "@humansignal/core";
+import { ff, subscribeLocale, t } from "@humansignal/core";
 import { debounce } from "@humansignal/core/lib/utils/debounce";
 import Constants from "../../core/Constants";
 import { fixRectToFit, mapKonvaBrightness } from "../../utils/image";
@@ -28,7 +28,7 @@ import { Image } from "./Image";
 
 Konva.showWarnings = false;
 
-const hotkeys = Hotkey("Image");
+const hotkeys = Hotkey("Image", "editor.actions.hotkeysImage");
 const imgDefaultProps = { crossOrigin: "anonymous" };
 
 export const splitRegions = (regions) => {
@@ -996,7 +996,11 @@ export default observer(
       this.attachObserver(item.containerRef);
       this.updateReadyStatus();
 
-      hotkeys.addDescription("shift", "Pan image");
+      hotkeys.addDescription("shift", t("editor.actions.panImage"));
+      this.unsubscribeLocale = subscribeLocale(() => {
+        hotkeys.addDescription("shift", t("editor.actions.panImage"));
+        this.forceUpdate();
+      });
     }
 
     attachObserver = (node) => {
@@ -1022,6 +1026,8 @@ export default observer(
       window.removeEventListener("mouseup", this.handleGlobalMouseUp);
 
       hotkeys.removeDescription("shift");
+      this.unsubscribeLocale?.();
+      this.unsubscribeLocale = null;
     }
 
     componentDidUpdate() {
@@ -1094,7 +1100,7 @@ export default observer(
           {paginationEnabled ? (
             <div
               className={styles.pagination}
-              title={isViewingAll ? "Pagination is not supported in View All Annotations" : undefined}
+              title={isViewingAll ? t("editor.actions.paginationNotSupported") : undefined}
             >
               <Pagination
                 size="small"

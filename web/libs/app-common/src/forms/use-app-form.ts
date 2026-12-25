@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { t } from "@humansignal/core";
 import {
   type Control,
   type DefaultValues,
@@ -327,7 +328,7 @@ export function useAppForm<TIn extends FormValues, TOut = TIn>(options: AppFormO
       if (!(await form.trigger())) return submit();
       setFormError(null);
       if (latest.current.onUnchanged) latest.current.onUnchanged();
-      else toast?.show({ message: NO_CHANGES_MESSAGE, type: ToastType.info });
+      else toast?.show({ message: t("ui.noChangesToSave"), type: ToastType.info });
     },
     [form, submit, toast],
   );

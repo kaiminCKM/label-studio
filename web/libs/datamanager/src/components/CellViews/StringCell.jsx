@@ -1,5 +1,4 @@
-import { format, isValid } from "date-fns";
-import { dateTimeFormat } from "./DateTimeCell";
+import { formatDateTime } from "./DateTimeCell";
 
 /**
  * Most characters a Data Manager cell renders. Task data can hold megabytes of JSON
@@ -14,7 +13,7 @@ export const valueToString = (value) => {
   if (typeof value === "string") return value;
   /* if undefined or null we'll treat it as empty string */
   if (value === undefined || value === null) return "";
-  if (value instanceof Date && isValid(value)) return format(value, dateTimeFormat);
+  if (value instanceof Date && !Number.isNaN(value.getTime())) return formatDateTime(value);
 
   try {
     /* JSON.stringify will handle JSON and non-strings, non-null, non-undefined.

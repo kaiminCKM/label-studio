@@ -5,9 +5,16 @@ import { IconChevronDown, IconCollapse, IconExpand } from "@humansignal/icons";
 import { BrandLogo, BrandMark } from "../../assets/images";
 import { useFixedLocation, useRoutesMap } from "../../providers/RoutesProvider";
 import { buildNavGroups, isNavItemActive } from "./navigation";
+import { useT } from "@humansignal/core";
 
 const SIDEBAR_COLLAPSED_KEY = "lsf-app-shell:sidebar-collapsed";
 const NAV_EXPANDED_KEY = "lsf-app-shell:nav-expanded";
+const NARROW_VIEWPORT_QUERY = "(max-width: 767px)";
+
+const getIsNarrowViewport = () =>
+  typeof window !== "undefined" &&
+  typeof window.matchMedia === "function" &&
+  window.matchMedia(NARROW_VIEWPORT_QUERY).matches;
 
 const readExpandedState = () => {
   try {
@@ -19,11 +26,26 @@ const readExpandedState = () => {
 };
 
 export const AppSidebar = () => {
+  const t = useT();
   const location = useFixedLocation();
   const routes = useRoutesMap();
   const groups = useMemo(() => buildNavGroups(routes), [routes]);
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "true");
+  const [isNarrow, setIsNarrow] = useState(getIsNarrowViewport);
+  const [mobileExpanded, setMobileExpanded] = useState(false);
   const [expandedGroups, setExpandedGroups] = useState(readExpandedState);
+  const effectiveCollapsed = isNarrow ? !mobileExpanded : collapsed;
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const query = window.matchMedia(NARROW_VIEWPORT_QUERY);
+    const onChange = (event) => {
+      setIsNarrow(event.matches);
+      if (!event.matches) setMobileExpanded(false);
+    };
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
 
   const activeGroupKey = useMemo(
     () =>
@@ -52,6 +74,10 @@ export const AppSidebar = () => {
   }, [activeGroupKey, location.pathname]);
 
   const toggleCollapsed = () => {
+    if (isNarrow) {
+      setMobileExpanded((prev) => !prev);
+      return;
+    }
     setCollapsed((prev) => {
       const next = !prev;
       localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next));
@@ -68,16 +94,24 @@ export const AppSidebar = () => {
   };
 
   return (
-    <aside className={`lsf-app-shell-sidebar${collapsed ? " lsf-app-shell-sidebar_collapsed" : ""}`}>
+    <aside className={`lsf-app-shell-sidebar${effectiveCollapsed ? " lsf-app-shell-sidebar_collapsed" : ""}`}>
       <div className="lsf-app-shell-sidebar__brand">
-        {collapsed ? (
+        {effectiveCollapsed ? (
           <BrandMark className="lsf-app-shell-sidebar__mark" role="img" aria-label="迈智数" />
         ) : (
           <BrandLogo className="lsf-app-shell-sidebar__logo" role="img" aria-label="迈智数" />
         )}
       </div>
-      <nav className="lsf-app-shell-sidebar__nav" aria-label="主导航">
-        {collapsed ? (
+      <nav
+        className="lsf-app-shell-sidebar__nav"
+        aria-label={t("shell.mainNavAria")}
+        onClick={(event) => {
+          if (isNarrow && mobileExpanded && event.target instanceof Element && event.target.closest("a")) {
+            setMobileExpanded(false);
+          }
+        }}
+      >
+        {effectiveCollapsed ? (
           <ul className="lsf-app-shell-sidebar__items">
             {groups.flatMap((group) =>
               group.items.map((item) => {
@@ -88,8 +122,8 @@ export const AppSidebar = () => {
                     <NavLink
                       to={item.path}
                       exact={item.path === "/"}
-                      title={item.label}
-                      aria-label={item.label}
+                      title={t(item.labelKey)}
+                      aria-label={t(item.labelKey)}
                       className={`lsf-app-shell-sidebar__link lsf-app-shell-sidebar__link_icon${
                         active ? " lsf-app-shell-sidebar__link_active" : ""
                       }`}
@@ -120,7 +154,7 @@ export const AppSidebar = () => {
                     data-external
                   >
                     <span className="lsf-app-shell-sidebar__icon">{Icon && <Icon />}</span>
-                    <span className="lsf-app-shell-sidebar__label">{item.label}</span>
+                    <span className="lsf-app-shell-sidebar__label">{t(item.labelKey)}</span>
                   </NavLink>
                 </div>
               );
@@ -144,7 +178,7 @@ export const AppSidebar = () => {
                     />
                   }
                 >
-                  <span className="lsf-app-shell-sidebar__label">{group.label}</span>
+                  <span className="lsf-app-shell-sidebar__label">{t(group.labelKey)}</span>
                 </Button>
                 {expanded && (
                   <ul className="lsf-app-shell-sidebar__subitems">
@@ -162,7 +196,7 @@ export const AppSidebar = () => {
                             data-external
                           >
                             <span className="lsf-app-shell-sidebar__icon">{Icon && <Icon />}</span>
-                            <span className="lsf-app-shell-sidebar__label">{item.label}</span>
+                            <span className="lsf-app-shell-sidebar__label">{t(item.labelKey)}</span>
                           </NavLink>
                         </li>
                       );
@@ -181,11 +215,11 @@ export const AppSidebar = () => {
           size="small"
           className="lsf-app-shell-sidebar__collapse-button"
           onClick={toggleCollapsed}
-          aria-label={collapsed ? "展开菜单" : "收起菜单"}
-          tooltip={collapsed ? "展开菜单" : undefined}
-          leading={collapsed ? <IconExpand /> : <IconCollapse />}
+          aria-label={t(effectiveCollapsed ? "shell.expandMenu" : "shell.collapseMenu")}
+          tooltip={effectiveCollapsed ? t("shell.expandMenu") : undefined}
+          leading={effectiveCollapsed ? <IconExpand /> : <IconCollapse />}
         >
-          {collapsed ? null : <span className="lsf-app-shell-sidebar__label">收起菜单</span>}
+          {effectiveCollapsed ? null : <span className="lsf-app-shell-sidebar__label">{t("shell.collapseMenu")}</span>}
         </Button>
       </div>
     </aside>

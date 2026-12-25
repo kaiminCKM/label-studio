@@ -30,10 +30,10 @@ web/                          前端 Monorepo（bun workspaces）
   libs/editor/                标注编辑器（LSF）
   libs/datamanager/           数据管理器
   libs/ui/ libs/core/ libs/app-common/ libs/storybook/ libs/frontend-test/
-openspec/                     OpenSpec 规格与变更（config.yaml schema: spec-driven）
+openspec/                     OpenSpec 规格与变更（config.yaml schema: review-gated）
 .cursor/rules/                工程规则（设计、React、TS、Tailwind、异步迁移、存储提供方、Cypress）
-.cursor/skills/ .cursor/commands/  OpenSpec 工作流技能与命令（Cursor）
-.codebuddy/commands/opsx/ .codebuddy/skills/openspec-*  OpenSpec 工作流命令与技能（CodeBuddy）
+.agents/skills/               OpenSpec 工作流技能（项目级事实来源，skillsScope: project）
+.codebuddy/skills/            CodeBuddy 技能目录（含 openspec-* 副本与项目自定义技能）
 docs/                         文档
 ```
 
@@ -77,9 +77,9 @@ bun run test:e2e           # Cypress 端到端测试
 
 ## 5. OpenSpec 工作流
 
-- 配置：`openspec/config.yaml`（`schema: spec-driven`），规格位于 `openspec/specs/`，变更位于 `openspec/changes/`。
-- 命令：`.cursor/commands/opsx-propose.md`、`opsx-apply.md`、`opsx-archive.md`、`opsx-explore.md`、`opsx-sync.md`、`opsx-update.md`；对应技能在 `.cursor/skills/openspec-*`。
-- CodeBuddy 侧命令在 `.codebuddy/commands/opsx/*.md`（`/opsx:propose`、`/opsx:apply`、`/opsx:archive`、`/opsx:explore`、`/opsx:sync`、`/opsx:update`），技能在 `.codebuddy/skills/openspec-*`；由 `openspec init --tools codebuddy` 首次生成、`openspec update` 同步。
+- 配置：`openspec/config.yaml`（`schema: review-gated`，`skillsScope: project`），规格位于 `openspec/specs/`，变更位于 `openspec/changes/`。
+- 技能：`.agents/skills/openspec` 与 `.agents/skills/openspec-*`（7 个：路由 + explore / propose / apply / update / sync-specs / archive-change），CodeBuddy 侧在 `.codebuddy/skills/openspec*` 保留副本；由 `openspec init --tools codebuddy --scope project` 首次生成、`openspec update` 同步，不生成 slash 命令。
+- 触发方式：通过技能名调用（`openspec-explore`、`openspec-propose`、`openspec-apply-change`、`openspec-archive-change` 等），其他 OpenSpec 问题走 `openspec` 路由技能。
 - CLI 调用：默认直接执行 `openspec <子命令>`；命令不存在时改用 `npx -y @fission-ai/openspec@latest <子命令>`。
 - 变更脚手架必须由 `openspec new change` 生成，不手写 `openspec/changes/<name>/` 目录。
 - propose 阶段只产出 proposal / specs / design / tasks，不改业务代码；实现需显式进入 apply 工作流。

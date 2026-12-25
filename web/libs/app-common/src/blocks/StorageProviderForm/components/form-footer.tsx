@@ -1,3 +1,4 @@
+import { useT } from "@humansignal/core";
 import { Button } from "@humansignal/ui";
 import type { StepKind } from "../schemas";
 import type { StorageTarget } from "../values";
@@ -34,6 +35,7 @@ export const FormFooter = ({
   onPrevious,
   onIntent,
 }: FormFooterProps) => {
+  const t = useT();
   const busy = running !== null;
   const savesAndSyncs = target !== "export";
   const forward: WizardIntent = isLastStep ? (savesAndSyncs ? "saveSync" : "save") : "next";
@@ -44,7 +46,7 @@ export const FormFooter = ({
   return (
     <div className="flex items-center justify-between">
       <Button type="button" variant="neutral" look="outlined" onClick={onPrevious} disabled={isFirstStep || busy}>
-        Previous
+        {t("settings.storageForm.previous")}
       </Button>
 
       <div className="flex items-center gap-tight">
@@ -58,7 +60,7 @@ export const FormFooter = ({
             look="outlined"
             variant={connectionChecked ? "positive" : "primary"}
           >
-            {connectionChecked ? "Connection Verified" : "Test Connection"}
+            {t(connectionChecked ? "settings.storageForm.connectionVerified" : "settings.storageForm.testConnection")}
           </Button>
         )}
 
@@ -70,7 +72,7 @@ export const FormFooter = ({
             onClick={() => onIntent("preview")}
             look="outlined"
           >
-            {previewLoaded ? "✓ Preview Loaded" : "Load Preview"}
+            {t(previewLoaded ? "settings.storageForm.previewLoaded" : "settings.storageForm.loadPreview")}
           </Button>
         )}
 
@@ -82,13 +84,19 @@ export const FormFooter = ({
           look={isLastStep && savesAndSyncs ? "outlined" : undefined}
           tooltip={
             needsConnection
-              ? "Test connection before continuing"
+              ? t("settings.storageForm.testBeforeContinue")
               : providerUnavailable
-                ? "This provider is not available in the current version"
+                ? t("settings.storageForm.providerUnavailable")
                 : undefined
           }
         >
-          {isLastStep ? (savesAndSyncs ? "Save & Sync" : "Save") : "Next"}
+          {t(
+            isLastStep
+              ? savesAndSyncs
+                ? "settings.storageForm.saveAndSync"
+                : "settings.storageForm.save"
+              : "settings.storageForm.next",
+          )}
         </Button>
 
         {isLastStep && savesAndSyncs && (
@@ -98,7 +106,7 @@ export const FormFooter = ({
             waiting={running === "save"}
             disabled={busy && running !== "save"}
           >
-            Save
+            {t("settings.storageForm.save")}
           </Button>
         )}
       </div>

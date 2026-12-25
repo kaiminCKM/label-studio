@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { type t, useT } from "@humansignal/core";
 import { Button, ModalWindow } from "@humansignal/ui";
 import {
   Form,
@@ -9,20 +10,20 @@ import {
   FormToggle,
   requiredText,
   secret,
-  settingsSaved,
   useAppForm,
   useFormValue,
 } from "@humansignal/app-common/forms";
 
-const schema = z.object({
-  title: requiredText("Enter a name"),
-  url: requiredText("Enter the backend URL"),
-  auth_method: z.enum(["NONE", "BASIC_AUTH"]),
-  basic_auth_user: z.string().nullish(),
-  basic_auth_pass: secret(),
-  extra_params: z.string().nullish(),
-  is_interactive: z.boolean(),
-});
+const getSchema = (translate: typeof t) =>
+  z.object({
+    title: requiredText(translate("settings.model.form.enterName")),
+    url: requiredText(translate("settings.model.form.enterBackendUrl")),
+    auth_method: z.enum(["NONE", "BASIC_AUTH"]),
+    basic_auth_user: z.string().nullish(),
+    basic_auth_pass: secret(),
+    extra_params: z.string().nullish(),
+    is_interactive: z.boolean(),
+  });
 
 type Backend = Partial<Omit<z.input<typeof schema>, "extra_params">> & {
   id: number;
@@ -54,15 +55,11 @@ type CustomBackendDialogProps = {
 
 const CUSTOM_BACKEND_FORM_ID = "ml-backend-form";
 
-const AUTH_METHODS = [
-  { label: "No Authentication", value: "NONE" },
-  { label: "Basic Authentication", value: "BASIC_AUTH" },
-];
-
 /** Connect Model and Edit Model: the backend form in a dialog, with Cancel and Validate and Save in its footer. */
 const CustomBackendDialog = ({ open, action, backend, project, onSubmit, onClose }: CustomBackendDialogProps) => {
+  const t = useT();
   const form = useAppForm({
-    schema,
+    schema: getSchema(t),
     defaultValues: {
       title: backend?.title ?? "",
       url: backend?.url ?? "",
@@ -85,9 +82,11 @@ const CustomBackendDialog = ({ open, action, backend, project, onSubmit, onClose
     // The API answers 200 with `error_message` when it saved nothing because the backend did not validate.
     failureMessage: (response) => {
       const error = (response as { error_message?: string } | null)?.error_message;
-      return error ? `Failed to ${backend ? "save" : "add new"} ML backend. ${error}` : null;
+      return error
+        ? t(backend ? "settings.model.form.failureSave" : "settings.model.form.failureAdd", { error })
+        : null;
     },
-    ...settingsSaved,
+    savedMessage: t("settings.common.savedMessage"),
     onSuccess: onSubmit,
   });
   const authMethod = useFormValue(form, "auth_method");
@@ -96,55 +95,64 @@ const CustomBackendDialog = ({ open, action, backend, project, onSubmit, onClose
     <ModalWindow
       open={open}
       onOpenChange={(next) => !next && onClose()}
-      title={`${backend ? "Edit" : "Connect"} Model`}
+      title={t(backend ? "settings.model.form.editTitle" : "settings.model.form.connectTitle")}
       size="medium"
       closeOnScrimClick={false}
       dataTestId="ml-settings-modal"
       footer={
         <div className="flex justify-end gap-tight">
           <Button type="button" variant="neutral" look="outlined" onClick={onClose}>
-            Cancel
+            {t("settings.model.form.cancel")}
           </Button>
           {/* Validating the connection again with nothing changed is a real use, as before: never disabled. */}
           <Button type="submit" form={CUSTOM_BACKEND_FORM_ID} waiting={form.isSubmitting}>
-            Validate and Save
+            {t("settings.model.form.validateAndSave")}
           </Button>
         </div>
       }
     >
       <Form form={form} id={CUSTOM_BACKEND_FORM_ID}>
-        <FormInput form={form} name="title" label="Name" placeholder="Enter a name" required />
-        <FormInput form={form} name="url" label="Backend URL" required />
+        <FormInput
+          form={form}
+          name="title"
+          label={t("settings.model.form.name")}
+          placeholder={t("settings.model.form.enterName")}
+          required
+        />
+        <FormInput form={form} name="url" label={t("settings.model.form.backendUrl")} required />
 
         <div className="grid grid-cols-2 gap-base">
-          <FormSelect form={form} name="auth_method" label="Select authentication method" options={AUTH_METHODS} />
+          <FormSelect
+            form={form}
+            name="auth_method"
+            label={t("settings.model.form.authMethod")}
+            options={[
+              { label: t("settings.model.form.authNone"), value: "NONE" },
+              { label: t("settings.model.form.authBasic"), value: "BASIC_AUTH" },
+            ]}
+          />
         </div>
 
         {authMethod === "BASIC_AUTH" && (
           <div className="grid grid-cols-2 gap-base">
-            <FormInput form={form} name="basic_auth_user" label="Basic auth user" />
+            <FormInput form={form} name="basic_auth_user" label={t("settings.model.form.basicUser")} />
             <FormInput
               form={form}
               name="basic_auth_pass"
-              label="Basic auth pass"
+              label={t("settings.model.form.basicPass")}
               type="password"
               storedSecret={Boolean(backend?.basic_auth_pass_is_set)}
             />
           </div>
         )}
 
-        <FormTextArea
-          form={form}
-          name="extra_params"
-          label="Any extra params to pass during model connection"
-          rows={5}
-        />
+        <FormTextArea form={form} name="extra_params" label={t("settings.model.form.extraParams")} rows={5} />
 
         <FormToggle
           form={form}
           name="is_interactive"
-          label="Interactive preannotations"
-          description="If enabled some labeling tools will send requests to the ML Backend interactively during the annotation process."
+          label={t("settings.model.form.interactive")}
+          description={t("settings.model.form.interactiveDesc")}
         />
 
         <FormMessage />

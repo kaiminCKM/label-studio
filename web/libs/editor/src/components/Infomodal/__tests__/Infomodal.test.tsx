@@ -1,5 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, mock } from "bun:test";
+import { setLocale } from "@humansignal/core";
+
+setLocale("en-US");
 
 const { InfoModalRoot } = await import("../InfoModalRoot");
 const { showConfirmModal, showInfoModal } = await import("../infomodal-dispatch");

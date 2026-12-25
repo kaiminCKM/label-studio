@@ -1,12 +1,12 @@
 import { buttonVariant, Space } from "@humansignal/ui";
-import { useUpdatePageTitle } from "@humansignal/core";
+import { t, useUpdatePageTitle } from "@humansignal/core";
 import { cn } from "apps/labelstudio/src/utils/bem";
 import { Link } from "react-router-dom";
 import type { Page } from "../../types/Page";
 import { EmptyList } from "./@components/EmptyList";
 
 export const ModelsPage: Page = () => {
-  useUpdatePageTitle("Models");
+  useUpdatePageTitle(t("organization.models.title"));
 
   return (
     <div className={cn("prompter").toClassName()}>
@@ -15,15 +15,15 @@ export const ModelsPage: Page = () => {
   );
 };
 
-ModelsPage.title = () => "Models";
-ModelsPage.titleRaw = "Models";
+ModelsPage.title = () => t("organization.models.title");
+ModelsPage.titleRaw = t("organization.models.title");
 ModelsPage.path = "/models";
 
 ModelsPage.context = () => {
   return (
     <Space size="small">
       <Link to="/prompt/settings" className={buttonVariant({ size: "small" })}>
-        Create Model
+        {t("organization.models.create")}
       </Link>
     </Space>
   );

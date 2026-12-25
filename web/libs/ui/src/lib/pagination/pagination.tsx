@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import clsx from "clsx";
+import { useT } from "@humansignal/core";
 import { CaretLeftIcon, CaretLineLeftIcon, CaretLineRightIcon, CaretRightIcon } from "@humansignal/icons";
 import { Button, ButtonGroup } from "../button/button";
 import { Input } from "../input/input";
@@ -83,6 +84,7 @@ export const Pagination: FC<PaginationProps> = ({
   onPageChange,
   onPageSizeChange,
 }) => {
+  const t = useT();
   // What the user is typing in the page field; null while the field shows "N of M".
   const [draft, setDraft] = useState<string | null>(null);
   const editing = draft !== null;
@@ -186,9 +188,9 @@ export const Pagination: FC<PaginationProps> = ({
   const pageSizeSelectOptions = useMemo(() => {
     return pageSizeOptions.map((option) => ({
       value: option,
-      label: `${option} per page`,
+      label: t("ui.perPage", { count: option }),
     }));
-  }, [pageSizeOptions]);
+  }, [pageSizeOptions, t]);
 
   const currentPageSizeOption = useMemo(() => {
     return pageSizeSelectOptions.find((opt) => opt.value === pageSize) || pageSizeSelectOptions[0];
@@ -224,8 +226,8 @@ export const Pagination: FC<PaginationProps> = ({
               size={size}
               onClick={handleFirstPage}
               disabled={disabled || isFirst}
-              aria-label="First page"
-              tooltip="First page"
+              aria-label={t("ui.firstPage")}
+              tooltip={t("ui.firstPage")}
               data-testid="pagination-first"
               icon={<CaretLineLeftIcon {...iconProps} />}
             />
@@ -236,8 +238,8 @@ export const Pagination: FC<PaginationProps> = ({
             size={size}
             onClick={handlePreviousPage}
             disabled={disabled || isFirst}
-            aria-label="Previous page"
-            tooltip="Previous page"
+            aria-label={t("ui.previousPage")}
+            tooltip={t("ui.previousPage")}
             data-testid="pagination-previous"
             icon={<CaretLeftIcon {...iconProps} />}
           />
@@ -251,7 +253,7 @@ export const Pagination: FC<PaginationProps> = ({
               style={editing ? undefined : { width: `${String(currentPage).length}ch` }}
               inputMode="numeric"
               autoComplete="off"
-              aria-label="Page number"
+              aria-label={t("ui.pageNumber")}
               data-testid="pagination-page-input"
               value={draft ?? String(currentPage)}
               readOnly={!allowInput}
@@ -261,7 +263,11 @@ export const Pagination: FC<PaginationProps> = ({
               onKeyDown={handleInputKeyDown}
               onFocus={handleInputFocus}
               onBlur={handleInputBlur}
-              trailing={editing ? undefined : <span className={styles["page-total"]}>of {maxPages}</span>}
+              trailing={
+                editing ? undefined : (
+                  <span className={styles["page-total"]}>{t("ui.pageOf", { pages: maxPages })}</span>
+                )
+              }
             />
           </label>
           <Button
@@ -270,8 +276,8 @@ export const Pagination: FC<PaginationProps> = ({
             size={size}
             onClick={handleNextPage}
             disabled={disabled || isLast}
-            aria-label="Next page"
-            tooltip="Next page"
+            aria-label={t("ui.nextPage")}
+            tooltip={t("ui.nextPage")}
             data-testid="pagination-next"
             icon={<CaretRightIcon {...iconProps} />}
           />
@@ -282,8 +288,8 @@ export const Pagination: FC<PaginationProps> = ({
               size={size}
               onClick={handleLastPage}
               disabled={disabled || isLast}
-              aria-label="Last page"
-              tooltip="Last page"
+              aria-label={t("ui.lastPage")}
+              tooltip={t("ui.lastPage")}
               data-testid="pagination-last"
               icon={<CaretLineRightIcon {...iconProps} />}
             />

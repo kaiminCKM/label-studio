@@ -1,4 +1,5 @@
 import { isAlive, types } from "mobx-state-tree";
+import { t } from "@humansignal/core";
 
 import BaseTool, { DEFAULT_DIMENSIONS } from "./Base";
 import ToolMixin from "../mixins/Tool";
@@ -38,7 +39,7 @@ const _Tool = types
       },
 
       get viewTooltip() {
-        return "Polygon region";
+        return t("editor.toolbar.toolRegionPolygon");
       },
       get iconComponent() {
         return self.dynamic ? NodeViews.PolygonRegionModel.altIcon : NodeViews.PolygonRegionModel.icon;

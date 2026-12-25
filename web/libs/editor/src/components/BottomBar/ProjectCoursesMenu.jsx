@@ -1,10 +1,9 @@
 import { cloneElement, useState } from "react";
 import { DropdownTrigger, Tooltip, Typography } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import { Menu } from "../../common/Menu/Menu";
 import { CourseListBadge } from "./CourseListBadge";
 import styles from "./project-courses-menu.module.css";
-
-const PROJECT_COURSES_TOOLTIP = "View Project Course(s)";
 
 /**
  * @typedef {{ id: number, title: string, color?: string | null }} OnDemandCourseItem
@@ -17,16 +16,23 @@ const PROJECT_COURSES_TOOLTIP = "View Project Course(s)";
  * }} props
  */
 function ProjectCoursesMenuContent({ courses, onSelectCourse }) {
+  const t = useT();
+
   if (courses.length === 0) {
     return (
       <Typography variant="body" size="medium" className="text-neutral-content-subtle p-tight">
-        No courses are available to open on demand for this project.
+        {t("editor.toolbar.noProjectCourses")}
       </Typography>
     );
   }
 
   return (
-    <Menu closeDropdownOnItemClick className={styles.projectCoursesMenu} role="menu" aria-label="Project courses">
+    <Menu
+      closeDropdownOnItemClick
+      className={styles.projectCoursesMenu}
+      role="menu"
+      aria-label={t("editor.toolbar.projectCourses")}
+    >
       {courses.map((course) => (
         <Menu.Item
           key={course.id}
@@ -51,6 +57,7 @@ function ProjectCoursesMenuContent({ courses, onSelectCourse }) {
  * }} props
  */
 export function ProjectCoursesMenu({ courses, onSelectCourse, children }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
 
   const trigger = cloneElement(children, {
@@ -58,7 +65,7 @@ export function ProjectCoursesMenu({ courses, onSelectCourse, children }) {
   });
 
   return (
-    <Tooltip title={PROJECT_COURSES_TOOLTIP} disabled={open}>
+    <Tooltip title={t("editor.toolbar.viewProjectCoursesTooltip")} disabled={open}>
       <span className="inline-flex aspect-square">
         <DropdownTrigger
           alignment="top-center"

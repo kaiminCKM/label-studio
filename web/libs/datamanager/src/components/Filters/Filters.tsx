@@ -12,6 +12,7 @@ import {
   SidebarSimpleIcon,
 } from "@humansignal/icons";
 import { useRecentFilters } from "../../hooks/useRecentFilters";
+import { useT } from "@humansignal/core";
 import { type StoreView, useFiltersForm } from "./filters-form";
 import "./Filters.prefix.css";
 
@@ -41,6 +42,7 @@ export const FilterLines = observer(
     disabledTooltip,
     commitRef,
   }: FilterLinesProps) => {
+    const t = useT();
     const { form, commit } = useFiltersForm(view as StoreView);
     if (commitRef) commitRef.current = commit;
     const { rows } = useFormRows(form, "filters");
@@ -76,7 +78,7 @@ export const FilterLines = observer(
             })
           ) : (
             <Typography as="div" variant="body" size="small" className={cn("filters").elem("empty").toClassName()}>
-              No filters applied
+              {t("datamanager.filter.noFilters")}
             </Typography>
           )}
         </div>
@@ -95,6 +97,7 @@ const injector = inject(({ store }: any) => ({
 }));
 
 export const Filters = injector(({ store, views, currentView, filters, projectId }: any) => {
+  const t = useT();
   const { sidebarEnabled } = views;
   const isLocked = currentView?.isLockedByManager;
   const lockedTooltip = currentView?.lockedUpdateMessage;
@@ -133,7 +136,7 @@ export const Filters = injector(({ store, views, currentView, filters, projectId
     try {
       text = await navigator.clipboard.readText();
     } catch {
-      showToast("Cannot read clipboard. Please allow clipboard access and try again.");
+      showToast(t("datamanager.filter.cannotReadClipboard"));
       return;
     }
 
@@ -141,12 +144,12 @@ export const Filters = injector(({ store, views, currentView, filters, projectId
     try {
       snapshot = JSON.parse(text);
     } catch {
-      showToast("Clipboard does not contain valid JSON.");
+      showToast(t("datamanager.filter.invalidJson"));
       return;
     }
 
     if (!snapshot || typeof snapshot !== "object" || !Array.isArray(snapshot.items)) {
-      showToast('Invalid filter format. Expected { "conjunction": "and"|"or", "items": [...] }');
+      showToast(t("datamanager.filter.invalidFormat"));
       return;
     }
 
@@ -155,7 +158,7 @@ export const Filters = injector(({ store, views, currentView, filters, projectId
 
     const result = currentView.importFilters(snapshot);
     if (result === false) {
-      showToast("No matching filter columns found in this project. Filters may be from a different project.");
+      showToast(t("datamanager.filter.noMatchingColumns"));
       return;
     }
 
@@ -198,7 +201,7 @@ export const Filters = injector(({ store, views, currentView, filters, projectId
           className="p-tighter [&_em]:size-500"
           leading={<PlusIcon size={FILTER_CHROME_ICON_SIZE} className="shrink-0" aria-hidden="true" />}
         >
-          Add {filters.length ? "Another Filter" : "Filter"}
+          {filters.length ? t("datamanager.filter.addAnother") : t("datamanager.filter.add")}
         </Button>
 
         <div className={cn("filters").elem("actions-right").toClassName()}>
@@ -206,9 +209,9 @@ export const Filters = injector(({ store, views, currentView, filters, projectId
             <Button
               size="small"
               look="ghost"
-              tooltip={copyFeedback ? "Copied!" : "Copy filters as JSON (SDK)"}
+              tooltip={copyFeedback ? t("common.copied") : t("datamanager.filter.copyAsJson")}
               onClick={handleCopyFilters}
-              aria-label="Copy filters as JSON for SDK"
+              aria-label={t("datamanager.filter.copyAria")}
               leading={<CopySimpleIcon size={FILTER_CHROME_ICON_SIZE} aria-hidden="true" />}
               data-testid="filters-copy"
             />
@@ -218,9 +221,15 @@ export const Filters = injector(({ store, views, currentView, filters, projectId
             size="small"
             look="ghost"
             disabled={isLocked}
-            tooltip={isLocked ? lockedTooltip : pasteFeedback ? "Pasted!" : "Paste filters from JSON"}
+            tooltip={
+              isLocked
+                ? lockedTooltip
+                : pasteFeedback
+                  ? t("datamanager.filter.pasted")
+                  : t("datamanager.filter.pasteFromJson")
+            }
             onClick={handlePasteFilters}
-            aria-label="Paste filters from JSON"
+            aria-label={t("datamanager.filter.pasteFromJson")}
             leading={<ClipboardTextIcon size={FILTER_CHROME_ICON_SIZE} aria-hidden="true" />}
             data-testid="filters-paste"
           />
@@ -230,9 +239,9 @@ export const Filters = injector(({ store, views, currentView, filters, projectId
               size="small"
               look="ghost"
               disabled={isLocked}
-              tooltip={isLocked ? lockedTooltip : "Undo paste — restore previous filters"}
+              tooltip={isLocked ? lockedTooltip : t("datamanager.filter.undoPasteTooltip")}
               onClick={handleUndoPaste}
-              aria-label="Undo paste"
+              aria-label={t("datamanager.filter.undoPaste")}
               leading={<ArrowCounterClockwiseIcon size={FILTER_CHROME_ICON_SIZE} aria-hidden="true" />}
               data-testid="filters-undo-paste"
             />
@@ -242,9 +251,9 @@ export const Filters = injector(({ store, views, currentView, filters, projectId
             <Button
               look="ghost"
               size="small"
-              tooltip="Pin filters to sidebar"
+              tooltip={t("datamanager.filter.pinSidebar")}
               onClick={() => views.expandFilters()}
-              aria-label="Pin filters to sidebar"
+              aria-label={t("datamanager.filter.pinSidebar")}
               leading={<SidebarSimpleIcon size={FILTER_CHROME_ICON_SIZE} className="rotate-180" aria-hidden="true" />}
               data-testid="filters-pin-sidebar"
             />

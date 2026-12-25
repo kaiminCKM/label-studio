@@ -1,6 +1,7 @@
+import { t } from "@humansignal/core";
 import { Message } from "@humansignal/ui";
 import { FormInput, FormNumberInput, FormSelect, FormTextArea, FormToggle } from "../../../forms";
-import type { FieldDefinition } from "../types/common";
+import { resolveText, type FieldDefinition } from "../types/common";
 import { isFieldRequired } from "../types/provider";
 import { isDisabledByDependency, type StorageForm, type StorageValues } from "../values";
 
@@ -19,8 +20,8 @@ export const FieldRenderer = ({ form, field, values, isEditMode = false }: Field
   const common = {
     form,
     name: field.name,
-    label: field.label,
-    description: field.description,
+    label: resolveText(field.label),
+    description: resolveText(field.description),
     required,
     disabled,
   };
@@ -34,14 +35,16 @@ export const FieldRenderer = ({ form, field, values, isEditMode = false }: Field
         <FormInput
           {...common}
           type={field.type}
-          placeholder={field.placeholder}
+          placeholder={resolveText(field.placeholder)}
           autoComplete={field.autoComplete}
           // The API never sends a secret back: a stored one shows as saved until the user chooses to replace it.
           storedSecret={isEditMode && Boolean(field.accessKey)}
         />
       );
     case "textarea":
-      return <FormTextArea {...common} placeholder={field.placeholder} autoComplete={field.autoComplete} />;
+      return (
+        <FormTextArea {...common} placeholder={resolveText(field.placeholder)} autoComplete={field.autoComplete} />
+      );
     case "number":
       return (
         <FormNumberInput
@@ -49,17 +52,27 @@ export const FieldRenderer = ({ form, field, values, isEditMode = false }: Field
           min={field.min}
           max={field.max}
           step={field.step}
-          placeholder={field.placeholder}
+          placeholder={resolveText(field.placeholder)}
           stepper="none"
         />
       );
     case "counter":
       return <FormNumberInput {...common} min={field.min ?? 0} max={field.max} step={field.step ?? 1} />;
     case "select":
-      return <FormSelect {...common} options={field.options ?? []} placeholder={field.placeholder} />;
+      return (
+        <FormSelect
+          {...common}
+          options={(field.options ?? []).map((option) => ({ ...option, label: resolveText(option.label) ?? "" }))}
+          placeholder={resolveText(field.placeholder)}
+        />
+      );
     case "toggle":
       return <FormToggle {...common} />;
     default:
-      return <Message variant="negative">Unknown field type: {String(field.type)}</Message>;
+      return (
+        <Message variant="negative">
+          {t("settings.storageForm.error.unknownFieldType", { type: String(field.type) })}
+        </Message>
+      );
   }
 };

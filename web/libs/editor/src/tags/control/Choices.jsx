@@ -3,6 +3,7 @@ import { types } from "mobx-state-tree";
 
 import RequiredMixin from "../../mixins/Required";
 import PerRegionMixin from "../../mixins/PerRegion";
+import { t } from "@humansignal/core";
 import InfoModal from "../../components/Infomodal/Infomodal";
 import Registry from "../../core/Registry";
 import SelectedModelMixin from "../../mixins/SelectedModel";
@@ -194,7 +195,7 @@ const Model = types
     },
 
     requiredModal() {
-      InfoModal.warning(self.requiredmessage || `Checkbox "${self.name}" is required.`);
+      InfoModal.warning(self.requiredmessage || t("editor.errors.checkboxRequired", { name: self.name }));
     },
 
     // this is not labels, unselect affects result, so don't unselect on random reason
@@ -246,9 +247,7 @@ const Model = types
       beforeSend() {
         if (self.choice !== "multiple" && self.checkResultLength() > 1)
           Infomodal.warning(
-            `The number of options selected (${self.checkResultLength()}) exceed the maximum allowed (1). To proceed, first unselect excess options for:\r\n • Choices (${
-              self.name
-            })`,
+            t("editor.errors.choicesMaxSelected", { count: self.checkResultLength(), name: self.name }),
           );
       },
     };

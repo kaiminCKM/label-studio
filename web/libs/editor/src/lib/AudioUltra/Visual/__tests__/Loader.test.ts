@@ -1,10 +1,12 @@
 /**
  * Unit tests for Loader (lib/AudioUltra/Visual/Loader.ts)
  */
+import { setLocale } from "@humansignal/core";
 import { Loader } from "../Loader";
 
 describe("Loader", () => {
   beforeEach(() => {
+    setLocale("en-US");
     if (!customElements.get("loading-progress-bar")) {
       customElements.define("loading-progress-bar", Loader);
     }

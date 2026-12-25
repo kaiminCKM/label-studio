@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { ClipboardTextIcon, InfoIcon, WarningIcon } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { Button, Message, ModalWindow, type ModalWindowProps, Tooltip, Typography } from "@humansignal/ui";
 import sanitizeHtml from "sanitize-html";
 import styles from "./form.module.css";
@@ -102,6 +103,8 @@ type FormActionsBaseProps = {
   /** Content at the far left of the bar: a summary or another control. */
   start?: ReactNode;
   saveLabel?: string;
+  savingLabel?: string;
+  savedLabel?: string;
   /**
    * Save sends the values even when nothing changed: for a form that creates something from its defaults, runs an
    * action, or keeps changes outside its fields. Otherwise Save with nothing changed sends nothing and a toast says so.
@@ -132,6 +135,8 @@ export function FormActions({
   children,
   start,
   saveLabel = "Save",
+  savingLabel = "Saving...",
+  savedLabel = "Saved",
   allowUnchanged = false,
   disabled = false,
   disabledReason,
@@ -180,7 +185,7 @@ export function FormActions({
           aria-label={ariaLabel}
           {...outside}
         >
-          {status === "saving" ? "Saving..." : status === "saved" ? "Saved" : saveLabel}
+          {status === "saving" ? savingLabel : status === "saved" ? savedLabel : saveLabel}
         </Button>
       </div>
     </div>
@@ -281,6 +286,7 @@ export function FormSection({
   id,
   className,
 }: FormSectionProps) {
+  const t = useT();
   return (
     <section id={id} className={`${styles.section} ${nested ? styles.nested : styles.stack} ${className ?? ""}`}>
       <div className="flex items-start justify-between gap-base">
@@ -289,7 +295,7 @@ export function FormSection({
             {title}
             {info && (
               <Tooltip title={info}>
-                <span className={styles.info} role="img" aria-label="More information">
+                <span className={styles.info} role="img" aria-label={t("ui.moreInformation")}>
                   <InfoIcon size={16} />
                 </span>
               </Tooltip>

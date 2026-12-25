@@ -13,6 +13,7 @@ import { useCallback, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { FunnelSimpleIcon } from "@humansignal/icons";
 import { Button, EmptyState } from "@humansignal/ui";
 import { cnb as cn } from "../utils/bem";
+import { useT } from "../i18n";
 import { usePersistentJSONState, usePersistentState } from "../hooks/usePersistentState";
 import { AnnotationsListFilter } from "./AnnotationsListFilter";
 import {
@@ -81,6 +82,7 @@ export function AnnotationsSidebar({
   onToggleViewAll,
   onFirstResultOnFilter,
 }: AnnotationsSidebarProps) {
+  const t = useT();
   const filterStorageKey = annotationsListStorageKey("annotations-list-filter", projectId);
   const sortStorageKey = annotationsListStorageKey("annotations-list-sort", projectId);
 
@@ -214,8 +216,8 @@ export function AnnotationsSidebar({
               size="small"
               variant="neutral"
               icon={<FunnelSimpleIcon size={20} aria-hidden="true" />}
-              title="No matching results"
-              description="Nothing matches your search or filters. The selected result stays visible."
+              title={t("editor.actions.noMatchingResults")}
+              description={t("editor.toolbar.noMatchingResultsDescription")}
               actions={
                 <Button
                   type="button"
@@ -225,7 +227,7 @@ export function AnnotationsSidebar({
                   onClick={handleClearFilters}
                   data-testid="annotations-sidebar-filter-clear"
                 >
-                  Clear Filters
+                  {t("editor.toolbar.clearFilters")}
                 </Button>
               }
               className={cn("annotations-sidebar").elem("listEmpty").toClassName()}
@@ -237,7 +239,7 @@ export function AnnotationsSidebar({
       <div
         role="separator"
         aria-orientation="vertical"
-        aria-label="Resize annotations panel"
+        aria-label={t("editor.toolbar.resizeAnnotationsPanel")}
         tabIndex={0}
         className={cn("annotations-sidebar").elem("resizer").toClassName()}
         onPointerDown={handleResizePointerDown}

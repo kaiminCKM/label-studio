@@ -11,6 +11,7 @@ import {
   IconTimelineRegion,
 } from "@humansignal/icons";
 import { Button } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import { type FC, useCallback, useContext, useEffect, useMemo } from "react";
 import { Dropdown } from "@humansignal/ui";
 // eslint-disable-next-line
@@ -45,6 +46,7 @@ const mediaStartTimeSupportedTags = [
 
 export const ViewControls: FC<ViewControlsProps> = observer(
   ({ ordering, regions, orderingDirection, onOrderingChange, onGroupingChange }) => {
+    const t = useT();
     const grouping = regions.group;
     const context = useContext(SidePanelsContext);
 
@@ -67,78 +69,84 @@ export const ViewControls: FC<ViewControlsProps> = observer(
       }
     }, [ordering, mediaTimeSupport, onOrderingChange]);
 
-    const getGroupingLabels = useCallback((value: GroupingOptions): LabelInfo => {
-      switch (value) {
-        case "manual":
-          return {
-            label: (
-              <>
-                <IconList /> Group Manually
-              </>
-            ),
-            selectedLabel: "Manual",
-            icon: <IconList width={16} height={16} />,
-            tooltip: "Manually Grouped",
-          };
-        case "label":
-          return {
-            label: (
-              <>
-                <IconBoundingBox /> Group by Label
-              </>
-            ),
-            selectedLabel: "By Label",
-            icon: <IconBoundingBox width={16} height={16} />,
-            tooltip: "Grouped by Label",
-          };
-        case "type":
-          return {
-            label: (
-              <>
-                <IconCursor /> Group by Tool
-              </>
-            ),
-            selectedLabel: "By Tool",
-            icon: <IconCursor width={16} height={16} />,
-            tooltip: "Grouped by Tool",
-          };
-      }
-    }, []);
+    const getGroupingLabels = useCallback(
+      (value: GroupingOptions): LabelInfo => {
+        switch (value) {
+          case "manual":
+            return {
+              label: (
+                <>
+                  <IconList /> {t("editor.toolbar.groupManually")}
+                </>
+              ),
+              selectedLabel: t("editor.toolbar.manual"),
+              icon: <IconList width={16} height={16} />,
+              tooltip: t("editor.toolbar.manuallyGrouped"),
+            };
+          case "label":
+            return {
+              label: (
+                <>
+                  <IconBoundingBox /> {t("editor.toolbar.groupByLabel")}
+                </>
+              ),
+              selectedLabel: t("editor.toolbar.byLabel"),
+              icon: <IconBoundingBox width={16} height={16} />,
+              tooltip: t("editor.toolbar.groupedByLabel"),
+            };
+          case "type":
+            return {
+              label: (
+                <>
+                  <IconCursor /> {t("editor.toolbar.groupByTool")}
+                </>
+              ),
+              selectedLabel: t("editor.toolbar.byTool"),
+              icon: <IconCursor width={16} height={16} />,
+              tooltip: t("editor.toolbar.groupedByTool"),
+            };
+        }
+      },
+      [t],
+    );
 
-    const getOrderingLabels = useCallback((value: OrderingOptions): LabelInfo => {
-      switch (value) {
-        case "date":
-          return {
-            label: (
-              <>
-                <IconClockTimeFourOutline /> Order by Time
-              </>
-            ),
-            selectedLabel: "By Time",
-            icon: <IconClockTimeFourOutline width={16} height={16} />,
-          };
-        case "score":
-          return {
-            label: (
-              <>
-                <AnnotationPredictionIcon className="text-accent-fig-base" /> Order by Score
-              </>
-            ),
-            selectedLabel: "By Score",
-            icon: <AnnotationPredictionIcon size={16} className="text-accent-fig-base" />,
-          };
-        case "mediaStartTime":
-          return {
-            label: (
-              <>
-                <IconTimelineRegion /> Order by Media Start Time
-              </>
-            ),
-            selectedLabel: "By Media Start Time",
-            icon: <IconTimelineRegion width={16} height={16} />,
-          };
-      }
-    }, []);
+    const getOrderingLabels = useCallback(
+      (value: OrderingOptions): LabelInfo => {
+        switch (value) {
+          case "date":
+            return {
+              label: (
+                <>
+                  <IconClockTimeFourOutline /> {t("editor.toolbar.orderByTime")}
+                </>
+              ),
+              selectedLabel: t("editor.toolbar.byTime"),
+              icon: <IconClockTimeFourOutline width={16} height={16} />,
+            };
+          case "score":
+            return {
+              label: (
+                <>
+                  <AnnotationPredictionIcon className="text-accent-fig-base" /> {t("editor.toolbar.orderByScore")}
+                </>
+              ),
+              selectedLabel: t("editor.toolbar.byScore"),
+              icon: <AnnotationPredictionIcon size={16} className="text-accent-fig-base" />,
+            };
+          case "mediaStartTime":
+            return {
+              label: (
+                <>
+                  <IconTimelineRegion /> {t("editor.toolbar.orderByMediaStartTime")}
+                </>
+              ),
+              selectedLabel: t("editor.toolbar.byMediaStartTime"),
+              icon: <IconTimelineRegion width={16} height={16} />,
+            };
+        }
+      },
+      [t],
+    );
 
     const renderOrderingDirectionIcon = orderingDirection === "asc" ? <IconSortUp /> : <IconSortDown />;
 
@@ -200,7 +208,7 @@ const Grouping = <T extends string>({
 }: GroupingProps<T>) => {
   const readableValue = useMemo(() => {
     return readableValueForKey(value);
-  }, [value]);
+  }, [value, readableValueForKey]);
 
   const optionsList: [T, LabelInfo][] = useMemo(() => {
     return options.map((key) => [key, readableValueForKey(key)]);
@@ -288,6 +296,7 @@ interface ToggleRegionsVisibilityButton {
 }
 
 const ToggleRegionsVisibilityButton = observer<FC<ToggleRegionsVisibilityButton>>(({ regions }) => {
+  const t = useT();
   const toggleRegionsVisibility = useCallback(
     (e) => {
       e.preventDefault();
@@ -312,8 +321,8 @@ const ToggleRegionsVisibilityButton = observer<FC<ToggleRegionsVisibilityButton>
       look="ghost"
       disabled={isDisabled}
       onClick={toggleRegionsVisibility}
-      aria-label={isAllHidden ? "Show all regions" : "Hide all regions"}
-      tooltip={isAllHidden ? "Show all regions" : "Hide all regions"}
+      aria-label={isAllHidden ? t("editor.toolbar.showAllRegions") : t("editor.toolbar.hideAllRegions")}
+      tooltip={isAllHidden ? t("editor.toolbar.showAllRegions") : t("editor.toolbar.hideAllRegions")}
     >
       {isAllHidden ? (
         <IconOutlinerEyeClosed width={16} height={16} />

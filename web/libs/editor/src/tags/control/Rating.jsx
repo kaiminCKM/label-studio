@@ -6,6 +6,7 @@ import { ReadOnlyControlMixin } from "../../mixins/ReadOnlyMixin";
 
 import RequiredMixin from "../../mixins/Required";
 import PerRegionMixin from "../../mixins/PerRegion";
+import { t } from "@humansignal/core";
 import InfoModal from "../../components/Infomodal/Infomodal";
 import Registry from "../../core/Registry";
 import { guidGenerator } from "../../core/Helpers";
@@ -75,7 +76,7 @@ const Model = types
   }))
   .actions((self) => ({
     getSelectedString() {
-      return `${self.rating} star`;
+      return t("editor.actions.starValue", { value: self.rating });
     },
 
     needsUpdate() {
@@ -95,7 +96,7 @@ const Model = types
     },
 
     requiredModal() {
-      InfoModal.warning(self.requiredmessage || `Rating "${self.name}" is required.`);
+      InfoModal.warning(self.requiredmessage || t("editor.errors.ratingRequired", { name: self.name }));
     },
 
     increaseValue() {

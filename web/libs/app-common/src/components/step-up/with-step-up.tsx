@@ -1,4 +1,4 @@
-import { type StepUpChallenge, stepUpChallengeOf, stepUpChallengeOfResponse } from "@humansignal/core";
+import { type StepUpChallenge, stepUpChallengeOf, stepUpChallengeOfResponse, t, useT } from "@humansignal/core";
 import { sameOriginFetch } from "@humansignal/core/lib/api-proxy/same-origin-fetch";
 import { Button, ModalWindow, Typography } from "@humansignal/ui";
 import { z } from "zod";
@@ -35,7 +35,7 @@ export function reauthenticateHref(reauthenticateUrl: string, location: Location
   return `${url.pathname}${url.search}`;
 }
 
-const passwordSchema = z.object({ current_password: requiredText("Enter your password") });
+const passwordSchema = () => z.object({ current_password: requiredText(t("ui.enterPassword")) });
 
 /** Checks the password. A refusal comes back as a failed result, so the form shows it on the field or below it. */
 async function verifyPassword({ current_password }: z.infer<typeof passwordSchema>) {
@@ -48,7 +48,7 @@ async function verifyPassword({ current_password }: z.infer<typeof passwordSchem
   const body = await response.json().catch(() => ({}));
   return {
     $meta: { ok: false, status: response.status },
-    response: { detail: "Could not confirm your password", ...body },
+    response: { detail: t("ui.couldNotConfirmPassword"), ...body },
   };
 }
 
@@ -58,17 +58,21 @@ type StepUpDialogProps = {
   onDone: (confirmed: boolean) => void;
 };
 
-const CancelButton = ({ onDone }: { onDone: (confirmed: boolean) => void }) => (
-  <Button type="button" look="outlined" variant="neutral" onClick={() => onDone(false)} data-testid="step-up-cancel">
-    Cancel
-  </Button>
-);
+const CancelButton = ({ onDone }: { onDone: (confirmed: boolean) => void }) => {
+  const t = useT();
+
+  return (
+    <Button type="button" look="outlined" variant="neutral" onClick={() => onDone(false)} data-testid="step-up-cancel">
+      {t("ui.cancel")}
+    </Button>
+  );
+};
 
 const windowProps = (onDone: (confirmed: boolean) => void) => ({
   open: true,
   placement: "center" as const,
   size: "small" as const,
-  title: "Confirm it's you",
+  title: "",
   // A password manager draws its icon and menu over the field, outside the dialog: neither focus moving there
   // nor a click on them may close it. Cancel, the close button and Escape still do.
   closeOnFocusOutside: false,
@@ -83,29 +87,35 @@ const Prompt = ({ action, hint }: { action: string; hint: string }) => (
 );
 
 /** SSO users confirm by signing in again with their identity provider, then come back to this page. */
-const SignInAgain = ({ action, challenge, onDone }: StepUpDialogProps) => (
-  <ModalWindow
-    {...windowProps(onDone)}
-    footer={
-      <div className="flex justify-end gap-tight">
-        <CancelButton onDone={onDone} />
-        <Button
-          onClick={() => window.location.assign(reauthenticateHref(challenge.reauthenticate_url))}
-          data-testid="step-up-confirm"
-        >
-          Sign In Again
-        </Button>
-      </div>
-    }
-  >
-    <Prompt action={action} hint="Sign in again to continue. You will come back to this page." />
-  </ModalWindow>
-);
+const SignInAgain = ({ action, challenge, onDone }: StepUpDialogProps) => {
+  const t = useT();
+
+  return (
+    <ModalWindow
+      {...windowProps(onDone)}
+      title={t("ui.confirmItIsYou")}
+      footer={
+        <div className="flex justify-end gap-tight">
+          <CancelButton onDone={onDone} />
+          <Button
+            onClick={() => window.location.assign(reauthenticateHref(challenge.reauthenticate_url))}
+            data-testid="step-up-confirm"
+          >
+            {t("ui.signInAgain")}
+          </Button>
+        </div>
+      }
+    >
+      <Prompt action={action} hint={t("ui.signInAgainHint")} />
+    </ModalWindow>
+  );
+};
 
 /** Password users confirm in place. */
 const ConfirmPassword = ({ action, onDone }: Omit<StepUpDialogProps, "challenge">) => {
+  const tr = useT();
   const form = useAppForm({
-    schema: passwordSchema,
+    schema: passwordSchema(),
     defaultValues: { current_password: "" },
     onSubmit: verifyPassword,
     onSuccess: () => onDone(true),
@@ -115,19 +125,25 @@ const ConfirmPassword = ({ action, onDone }: Omit<StepUpDialogProps, "challenge"
     <FormModal
       form={form}
       {...windowProps(onDone)}
+      title={tr("ui.confirmItIsYou")}
       gap="base"
       actions={
-        <FormActions saveLabel="Confirm" data-testid="step-up-confirm">
+        <FormActions
+          saveLabel={tr("ui.confirm")}
+          savingLabel={tr("common.saving")}
+          savedLabel={tr("common.saved")}
+          data-testid="step-up-confirm"
+        >
           <CancelButton onDone={onDone} />
         </FormActions>
       }
     >
-      <Prompt action={action} hint="Enter your password to continue." />
+      <Prompt action={action} hint={tr("ui.enterPasswordHint")} />
       <FormInput
         form={form}
         name="current_password"
         type="password"
-        label="Password"
+        label={tr("ui.password")}
         autoComplete="current-password"
         autoFocus
         data-testid="step-up-password"

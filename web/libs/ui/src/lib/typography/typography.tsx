@@ -1,4 +1,5 @@
 import type React from "react";
+import { useT } from "@humansignal/core";
 import { forwardRef, useState, useEffect, useRef } from "react";
 import { cnm } from "../../utils/utils";
 import styles from "./typography.module.css";
@@ -74,13 +75,16 @@ const Typography = forwardRef<HTMLElement, TypographyProps>(
       style,
       truncateLines,
       expandable = true,
-      expandLabel = "Show more",
-      collapseLabel = "Show less",
+      expandLabel,
+      collapseLabel,
       expandToggleClassName,
       ...rest
     },
     ref,
   ) => {
+    const t = useT();
+    const resolvedExpandLabel = expandLabel ?? t("ui.showMore");
+    const resolvedCollapseLabel = collapseLabel ?? t("ui.showLess");
     const variantConfig = config[variant];
     const tagMap = variantConfig?.tag;
     const tag = tagMap && size in tagMap ? tagMap[size as keyof typeof tagMap] : DEFAULT_TAG;
@@ -163,7 +167,7 @@ const Typography = forwardRef<HTMLElement, TypographyProps>(
             )}
             aria-expanded={isExpanded}
           >
-            {isExpanded ? collapseLabel : expandLabel}
+            {isExpanded ? resolvedCollapseLabel : resolvedExpandLabel}
           </button>
         )}
       </>

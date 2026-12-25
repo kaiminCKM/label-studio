@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { forwardRef, type HTMLAttributes, type ReactNode, type RefObject, useEffect, useState } from "react";
 import { CaretDownIcon } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { Button, type ButtonProps } from "../button/button";
 import { Popover } from "../popover/popover";
 import styles from "./editor-toolbar.module.css";
@@ -27,26 +28,14 @@ export interface EditorToolbarProps extends HTMLAttributes<HTMLDivElement> {
  * Keeps mode menus, quick actions, and popover triggers on one stable row without stacking disclosures.
  */
 export const EditorToolbar = forwardRef<HTMLDivElement, EditorToolbarProps>(
-  (
-    {
-      start,
-      center,
-      end,
-      children,
-      surface = "surface",
-      border = "bottom",
-      ariaLabel = "Editor toolbar",
-      className,
-      ...props
-    },
-    ref,
-  ) => {
+  ({ start, center, end, children, surface = "surface", border = "bottom", ariaLabel, className, ...props }, ref) => {
+    const t = useT();
     const hasSlots = start !== undefined || center !== undefined || end !== undefined;
     return (
       <div
         ref={ref}
         role="toolbar"
-        aria-label={ariaLabel}
+        aria-label={ariaLabel ?? t("ui.editorToolbarAria")}
         data-surface={surface}
         data-border={border}
         className={clsx(styles.toolbar, className)}

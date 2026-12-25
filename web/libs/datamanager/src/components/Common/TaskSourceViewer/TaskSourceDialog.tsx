@@ -1,5 +1,6 @@
 import { type ReactNode, useRef, useState } from "react";
 import { ModalWindow, Typography } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import { type TaskLoadOptions, TaskSourceViewer } from "./TaskSourceViewer";
 
 /** The task to show in the source dialog: the row's task data and how to load the full task. */
@@ -22,7 +23,8 @@ export const TaskSourceDialog = ({
   const [toggle, setToggle] = useState<ReactNode>(null);
   const shown = useRef(source);
   if (source) shown.current = source;
-  const title = `Source for task ${shown.current?.task?.id ?? ""}`;
+  const t = useT();
+  const title = t("datamanager.source.title", { id: shown.current?.task?.id ?? "" });
 
   return (
     <ModalWindow

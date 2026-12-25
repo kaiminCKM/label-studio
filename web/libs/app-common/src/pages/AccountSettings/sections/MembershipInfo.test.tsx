@@ -1,3 +1,4 @@
+import { setLocale } from "@humansignal/core";
 import * as auth from "@humansignal/core/providers/AuthProvider";
 import * as core from "@humansignal/core";
 import { render, screen, waitFor } from "@testing-library/react";
@@ -12,6 +13,8 @@ beforeEach(() => {
 });
 
 import { MembershipInfo } from "./MembershipInfo";
+
+beforeEach(() => setLocale("en-US"));
 
 const createTestQueryClient = () =>
   new QueryClient({

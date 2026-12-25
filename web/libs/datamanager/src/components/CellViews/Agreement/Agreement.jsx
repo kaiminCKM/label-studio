@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button, Popover, Tooltip } from "@humansignal/ui";
 import { IconInfoOutline } from "@humansignal/icons";
 import { isActive, FF_UTC_428_CONSENSUS_CONTROL_TAG_AGREEMENT } from "@humansignal/core/lib/utils/feature-flags";
+import { formatNumber as formatLocalizedNumber, useT } from "@humansignal/core";
 import {
   buildAgreementCalculationPlainSummary,
   normalizeAgreementSelected,
@@ -21,16 +22,8 @@ export const agreementScoreTextColor = (percentage) => {
   return "text-positive-content";
 };
 
-const formatNumber = (num) => {
-  const number = Number(num);
-
-  if (num % 1 === 0) {
-    return number;
-  }
-  return number.toFixed(2);
-};
-
 export const Agreement = (cell) => {
+  const tr = useT();
   const { value, original: task } = cell;
   const sdk = useSDK();
   const [content, setContent] = useState(null);
@@ -70,15 +63,15 @@ export const Agreement = (cell) => {
     : undefined;
 
   const score = consensusSkipped ? (
-    <Tooltip
-      title={`Consensus is not computed for tasks with more than ${consensusCap} annotations and predictions combined`}
-    >
+    <Tooltip title={tr("datamanager.agreement.consensusCap", { cap: consensusCap })}>
       <span className="inline-flex items-center text-neutral-content-subtler">
         <IconInfoOutline />
       </span>
     </Tooltip>
   ) : (
-    <span className={agreementScoreTextColor(value)}>{isDefined(value) ? `${formatNumber(value)}%` : ""}</span>
+    <span className={agreementScoreTextColor(value)}>
+      {isDefined(value) ? `${formatLocalizedNumber(Number(value), { maximumFractionDigits: 2 })}%` : ""}
+    </span>
   );
 
   return (
@@ -90,9 +83,8 @@ export const Agreement = (cell) => {
 
 Agreement.userSelectable = false;
 
-const AGREEMENT_HEADER_DEFAULT_TOOLTIP = "Adjust calculation and display of all agreement columns";
-
 Agreement.HeaderCell = ({ agreementFilters, onSave, children, disabled = false, disabledTooltip }) => {
+  const tr = useT();
   const sdk = useSDK();
   const AgreementSettingsSummary = sdk?.AgreementSettingsSummary ?? null;
 
@@ -115,7 +107,7 @@ Agreement.HeaderCell = ({ agreementFilters, onSave, children, disabled = false, 
     ? disabledTooltip
     : showCustomSummary && customTooltipTitle
       ? customTooltipTitle
-      : AGREEMENT_HEADER_DEFAULT_TOOLTIP;
+      : tr("datamanager.agreement.headerTooltip");
 
   return (
     <Tooltip

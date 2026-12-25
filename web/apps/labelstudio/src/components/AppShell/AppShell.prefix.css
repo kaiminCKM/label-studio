@@ -303,3 +303,29 @@
   flex: 1;
   padding: var(--spacing-wider);
 }
+
+@media (max-width: 767px) {
+  .app-shell-topbar {
+    gap: var(--spacing-tight);
+    padding: var(--spacing-tight) var(--spacing-base);
+  }
+
+  .app-shell-topbar__right {
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  .app-shell-topbar__context {
+    min-width: 0;
+  }
+
+  .app-shell-sidebar_collapsed {
+    overflow-x: hidden;
+  }
+
+  .app-shell-sidebar:not(.app-shell-sidebar_collapsed) {
+    position: fixed;
+    left: 0;
+    z-index: 200;
+  }
+}

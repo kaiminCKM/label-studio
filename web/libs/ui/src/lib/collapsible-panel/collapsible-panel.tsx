@@ -1,4 +1,5 @@
 import { CaretDownIcon } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { type ReactNode, useState } from "react";
 import { cn } from "../../utils/utils";
 import { Button } from "../button/button";
@@ -64,6 +65,7 @@ export const CollapsiblePanel = ({
   dataTestId,
   toggleLabel = "panel",
 }: CollapsiblePanelProps) => {
+  const t = useT();
   const [internalExpanded, setInternalExpanded] = useState(defaultExpanded);
 
   // Use controlled state if provided, otherwise use internal state
@@ -137,7 +139,9 @@ export const CollapsiblePanel = ({
             disableToggle && "opacity-40 cursor-not-allowed pointer-events-none",
           )}
           disabled={disableToggle}
-          aria-label={`${isExpanded ? "Collapse" : "Expand"} ${toggleLabel}`}
+          aria-label={
+            isExpanded ? t("ui.collapseNamed", { label: toggleLabel }) : t("ui.expandNamed", { label: toggleLabel })
+          }
           aria-expanded={isExpanded}
           data-testid="collapsible-panel-toggle"
         >

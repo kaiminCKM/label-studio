@@ -1,3 +1,4 @@
+import { useT } from "@humansignal/core";
 import { Badge } from "../badge/badge";
 import { Typography } from "../typography/typography";
 import type { TaxonomySelectionItem, TaxonomySelectionListProps } from "./types";
@@ -7,6 +8,7 @@ interface TaxonomySelectionBadgeProps extends Pick<TaxonomySelectionListProps, "
 }
 
 export function TaxonomySelectionBadge({ item, onRemove }: TaxonomySelectionBadgeProps) {
+  const t = useT();
   return (
     <Badge
       variant="grape"
@@ -15,7 +17,7 @@ export function TaxonomySelectionBadge({ item, onRemove }: TaxonomySelectionBadg
       shape="square"
       className="htx-taxonomy-selection-item max-w-full min-w-0 shrink"
       maxWidth={220}
-      closeLabel={`Remove ${item.label}`}
+      closeLabel={t("ui.removeNamed", { label: item.label })}
       onClose={onRemove ? () => onRemove(item.value) : undefined}
     >
       <Typography

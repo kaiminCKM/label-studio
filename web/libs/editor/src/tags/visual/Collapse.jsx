@@ -7,7 +7,7 @@ import Types from "../../core/Types";
 import Tree from "../../core/Tree";
 import { AnnotationMixin } from "../../mixins/AnnotationMixin";
 import ProcessAttrsMixin from "../../mixins/ProcessAttrs";
-import { isStarterCloudPlan } from "@humansignal/core";
+import { isStarterCloudPlan, useT } from "@humansignal/core";
 import { guidGenerator } from "../../utils/unique";
 
 const { Panel } = Collapse;
@@ -136,6 +136,7 @@ const Model = types
 const CollapseModel = types.compose("CollapseModel", AnnotationMixin, Model, ProcessAttrsMixin);
 
 const HtxCollapse = observer(({ item }) => {
+  const translate = useT();
   const isBulkMode = !isStarterCloudPlan() && item.store.hasInterface("annotation:bulk");
   const visibleChildren = item.children.filter((i) => i.type === "panel" && (!isBulkMode || i.isIndependent));
 
@@ -154,7 +155,11 @@ const HtxCollapse = observer(({ item }) => {
   return (
     <Collapse bordered={item.bordered} accordion={item.accordion} defaultActiveKey={finalActiveKeys}>
       {visibleChildren.map((c, index) => (
-        <Panel key={`panel-${c.value}`} header={c._value || c.value || `Panel ${index + 1}`} forceRender>
+        <Panel
+          key={`panel-${c.value}`}
+          header={c._value || c.value || translate("editor.actions.panelFallback", { index: index + 1 })}
+          forceRender
+        >
           {Tree.renderChildren(c, item.annotation)}
         </Panel>
       ))}

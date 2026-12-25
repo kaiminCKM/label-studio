@@ -11,6 +11,7 @@ import { ColumnPicker, ColumnPickerOptionContent, RECENT_COLUMN_PREFIX } from ".
 import { REVIEW_INDICATOR_CHILD_ALIASES } from "../../../stores/Tabs/tab_filter";
 import { findChildFilterType } from "../../../stores/Tabs/child_filter_types";
 import type { FiltersForm } from "../filters-form";
+import { t as translate, useT } from "@humansignal/core";
 
 const RECENTS_AUTOSAVE_DELAY_MS = 500;
 /** Chrome action icons in the Filters pane (remove, add child, pin/unpin). */
@@ -19,7 +20,8 @@ export const FILTER_CHROME_ICON_SIZE = 20;
 export const isFilterEditingDisabled = (field: any) => field?.disabled || field?.filter_available === false;
 
 /** Title-case label for the shared view conjunction ("and" | "or"). */
-export const formatConjunctionLabel = (conjunction: string) => (conjunction === "or" ? "Or" : "And");
+export const formatConjunctionLabel = (conjunction: string) =>
+  conjunction === "or" ? translate("datamanager.filter.or") : translate("datamanager.filter.and");
 
 export const UnavailableFilterNotice = ({ reason }: { reason: string }) => (
   <Typography
@@ -35,9 +37,11 @@ export const UnavailableFilterNotice = ({ reason }: { reason: string }) => (
 
 /** Child filters hold on the same review, annotation or prediction as their parent filter, not on any one of the task. */
 export const childFilterScopeHint = (field: any) => {
-  if (field?.isReviewsFilterColumn) return "Applies to the same review as the filter above";
+  if (field?.isReviewsFilterColumn) return translate("datamanager.filter.appliesSameReview");
   if (field?.isAnnotationResultsFilterColumn) {
-    return `Applies to the same ${field.id.includes("predictions_") ? "prediction" : "annotation"} as the filter above`;
+    return field.id.includes("predictions_")
+      ? translate("datamanager.filter.appliesSamePrediction")
+      : translate("datamanager.filter.appliesSameAnnotation");
   }
   return null;
 };
@@ -53,6 +57,7 @@ const ConjunctionLabel = ({ children }: { children: React.ReactNode }) => (
  * Rows 2+: static text matching the conjunction — avoids a disabled Select that looks broken.
  */
 const Conjunction = ({ index, form, disabled }: { index: number; form: FiltersForm; disabled: boolean }) => {
+  const t = useT();
   const conjunction = useFormValue(form, "conjunction");
 
   if (index > 1) {
@@ -64,8 +69,8 @@ const Conjunction = ({ index, form, disabled }: { index: number; form: FiltersFo
       {({ value, onChange }) => (
         <FilterDropdown
           items={[
-            { value: "and", label: "And" },
-            { value: "or", label: "Or" },
+            { value: "and", label: t("datamanager.filter.and") },
+            { value: "or", label: t("datamanager.filter.or") },
           ]}
           disabled={disabled}
           value={value}
@@ -96,6 +101,7 @@ const FilterColumnPicker = observer(
     onOpen,
     onClose,
   }: any) => {
+    const t = useT();
     const handleChange = (id: string) => {
       // The column reshapes the row (condition, value, child filters): the store changes it, the form follows.
       commit();
@@ -125,7 +131,7 @@ const FilterColumnPicker = observer(
             recentEntries={recentEntries}
             value={value ?? null}
             onChange={handleChange}
-            placeholder={filter.field?.title || "Column"}
+            placeholder={filter.field?.title || t("datamanager.filter.column")}
             size="small"
             disabled={disabled || isFilterEditingDisabled(filter.field)}
             onOpen={onOpen}
@@ -203,6 +209,7 @@ export const FilterLine = observer(
     disabled = false,
     disabledTooltip,
   }: FilterLineProps) => {
+    const t = useT();
     const path = `filters.${index}` as const;
     const childFilters: any[] = filter.child_filters;
     // The child rows the form holds; each is drawn with its filter in the store, found by key.
@@ -271,7 +278,7 @@ export const FilterLine = observer(
       >
         <div className={cn("filterLine").elem("column").mix("conjunction").toClassName()}>
           {index === 0 ? (
-            <ConjunctionLabel>Where</ConjunctionLabel>
+            <ConjunctionLabel>{t("datamanager.filter.where")}</ConjunctionLabel>
           ) : (
             <Conjunction index={index} form={form} disabled={disabled} />
           )}
@@ -316,7 +323,7 @@ export const FilterLine = observer(
               event.stopPropagation();
               filter.delete();
             }}
-            aria-label="Remove filter"
+            aria-label={t("datamanager.filter.remove")}
             data-testid="filter-line-remove"
             icon={<XIcon size={FILTER_CHROME_ICON_SIZE} aria-hidden="true" />}
           />
@@ -350,7 +357,7 @@ export const FilterLine = observer(
                       className={cn("filterLine").elem("column").mix("conjunction").toClassName()}
                       data-testid="filter-line-child-conjunction"
                     >
-                      <ConjunctionLabel>And</ConjunctionLabel>
+                      <ConjunctionLabel>{t("datamanager.filter.and")}</ConjunctionLabel>
                     </div>
                   </Tooltip>
 
@@ -396,7 +403,7 @@ export const FilterLine = observer(
                         event.stopPropagation();
                         view.removeChildFilter(filter, childFilter);
                       }}
-                      aria-label="Remove child filter"
+                      aria-label={t("datamanager.filter.removeChild")}
                       data-testid="filter-line-remove-child"
                       icon={<XIcon size={FILTER_CHROME_ICON_SIZE} aria-hidden="true" />}
                     />
@@ -420,7 +427,7 @@ export const FilterLine = observer(
                   className="text-neutral-content-subtle [&_em]:size-500"
                   leading={<PlusIcon size={FILTER_CHROME_ICON_SIZE} className="shrink-0" aria-hidden="true" />}
                 >
-                  Add Child Filter
+                  {t("datamanager.filter.addChild")}
                 </Button>
               </div>
             )}

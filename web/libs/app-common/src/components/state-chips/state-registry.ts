@@ -16,6 +16,7 @@
  */
 
 import type { BadgeVariant } from "@humansignal/ui";
+import { t } from "@humansignal/core";
 
 /**
  * Semantic state categories that define the meaning and visual representation of states.
@@ -348,8 +349,15 @@ export function getStateVariant(state: string): BadgeVariant {
  * @param state - State constant (e.g., 'ANNOTATION_IN_PROGRESS')
  * @returns Formatted name (e.g., 'Annotating')
  */
+const STATE_LABEL_KEYS: Record<string, string> = {
+  CREATED: "ui.state.initial",
+  ANNOTATION_IN_PROGRESS: "ui.state.annotating",
+  COMPLETED: "ui.state.done",
+};
+
 export function formatStateName(state: string): string {
-  return stateRegistry.getLabel(state);
+  const key = STATE_LABEL_KEYS[state];
+  return key ? t(key) : stateRegistry.getLabel(state);
 }
 
 /**
@@ -359,7 +367,26 @@ export function formatStateName(state: string): string {
  * @param entityType - Type of entity (task, annotation, project, annotationreview)
  * @returns Tooltip description text
  */
+const STATE_TOOLTIP_KEYS: Record<string, Partial<Record<EntityType, string>>> = {
+  CREATED: {
+    task: "ui.state.initialTask",
+    annotation: "ui.state.initialAnnotation",
+    project: "ui.state.initialProject",
+  },
+  ANNOTATION_IN_PROGRESS: {
+    task: "ui.state.annotatingTask",
+    project: "ui.state.annotatingProject",
+  },
+  COMPLETED: {
+    task: "ui.state.doneTask",
+    annotation: "ui.state.doneAnnotation",
+    project: "ui.state.doneProject",
+  },
+};
+
 export function getStateDescription(state: string, entityType: EntityType = "task"): string {
+  const key = STATE_TOOLTIP_KEYS[state]?.[entityType];
+  if (key) return t(key);
   return stateRegistry.getTooltip(state, entityType);
 }
 

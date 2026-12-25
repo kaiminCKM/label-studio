@@ -5,6 +5,7 @@
  * defined in ./types.ts.
  */
 
+import { formatNumber, t } from "@humansignal/core";
 import type {
   AggregationResult,
   AgreementMethod,
@@ -211,7 +212,7 @@ export function buildDimensionInfoList(agreementResult: TaskAgreementResult): Di
 
   return dimension_results.map((dr) => {
     const meta: DimensionMeta = dimension_meta[dr.dimension_id] ?? {
-      name: `Dimension ${dr.dimension_id}`,
+      name: t("editor.panels.dimensionNumber", { id: formatNumber(dr.dimension_id) }),
       control_tag: "unknown",
       metric_type: "unknown",
       is_categorical: false,
@@ -264,7 +265,7 @@ export function buildDimensionScores(agreementResult: TaskAgreementResult, metho
       const meta = dimension_meta[dimId];
       return {
         dimensionId: dimId,
-        name: meta?.name ?? `Dimension ${dimId}`,
+        name: meta?.name ?? t("editor.panels.dimensionNumber", { id: formatNumber(dimId) }),
         controlTag: meta?.control_tag ?? "unknown",
         metricType: meta?.metric_type ?? "unknown",
         score,

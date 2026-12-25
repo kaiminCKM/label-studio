@@ -1,11 +1,12 @@
 import { useRef, useState } from "react";
 import { IconCollapseSmall, IconExpandSmall, IconOutlinerDrag } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { useDrag } from "../../../hooks/useDrag";
 import { cn } from "../../../utils/bem";
 import { DEFAULT_PANEL_HEIGHT } from "../constants";
 import "./Tabs.prefix.css";
 import { type BaseProps, Side, type TabProps } from "./types";
-import { determineDroppableArea, determineLeftOrRight, HOST_VIEW_NAME } from "./utils";
+import { determineDroppableArea, determineLeftOrRight, getPanelViewTitle, HOST_VIEW_NAME } from "./utils";
 import { Button } from "../../../common/Button/Button";
 
 const classAddedTabs: (Element | undefined)[] = [];
@@ -39,6 +40,7 @@ const Tab = ({
   name,
   rootRef,
   tabTitle: tabText,
+  displayTitle,
   tabIndex,
   panelKey,
   viewLength,
@@ -53,7 +55,7 @@ const Tab = ({
   setActiveTab,
   checkSnap,
   badge,
-}: TabProps) => {
+}: TabProps & { displayTitle?: string }) => {
   const tabRef = useRef<HTMLDivElement>();
   const ghostTabRef = useRef<HTMLDivElement>();
   const dragging = useRef(false);
@@ -167,7 +169,7 @@ const Tab = ({
         .toClassName()}
     >
       {!locked && <IconOutlinerDrag className={cn("panel-tabs").elem("icon").toClassName()} />}
-      {tabText}
+      {displayTitle ?? tabText}
       {badge && <span className={cn("panel-tabs").elem("badge").toClassName()} aria-hidden="true" />}
     </div>
   );
@@ -207,6 +209,7 @@ export const Tabs = (
     panelHeight?: number;
   },
 ) => {
+  const t = useT();
   const ActiveComponent = props.locked
     ? props.panelViews[props.breakPointActiveTab].component
     : props.panelViews?.find((view) => view.active)?.component;
@@ -242,6 +245,7 @@ export const Tabs = (
                   tabIndex={index}
                   active={view.active}
                   tabTitle={view.title}
+                  displayTitle={getPanelViewTitle(view)}
                   panelWidth={props.width}
                   viewLength={props.panelViews.length}
                   locked={props.locked}
@@ -283,7 +287,9 @@ export const Tabs = (
                 cursor: "pointer",
               }}
               onClick={() => props.setBottomCollapsed?.(!props.bottomCollapsed)}
-              title={props.bottomCollapsed ? "Expand Bottom Panel" : "Collapse Bottom Panel"}
+              title={
+                props.bottomCollapsed ? t("editor.toolbar.expandBottomPanel") : t("editor.toolbar.collapseBottomPanel")
+              }
             >
               {props.bottomCollapsed ? <IconExpandSmall /> : <IconCollapseSmall />}
             </Button>

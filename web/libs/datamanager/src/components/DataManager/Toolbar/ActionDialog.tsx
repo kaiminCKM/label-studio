@@ -13,6 +13,7 @@ import {
   visibleServerValues,
 } from "@humansignal/app-common/forms";
 import { cn } from "../../../utils/bem";
+import { useT } from "@humansignal/core";
 
 const ACTION_FORM_ID = "dm-action-form";
 
@@ -73,6 +74,7 @@ export const ActionDialog = ({
   okText,
   onClose,
 }: ActionDialogProps) => {
+  const t = useT();
   const [groups, setGroups] = useState<ServerFieldGroup[] | null>(() => asGroups(describedForm));
   const [loading, setLoading] = useState(!describedForm);
 
@@ -127,10 +129,10 @@ export const ActionDialog = ({
             look="outlined"
             variant="neutral"
             autoFocus
-            aria-label="Cancel"
+            aria-label={t("common.cancel")}
             data-testid="dialog-cancel-button"
           >
-            Cancel
+            {t("common.cancel")}
           </Button>
           <OkButton form={form as never} groups={groups} okText={okText} destructive={destructive} />
         </div>
@@ -188,7 +190,12 @@ const OkButton = ({
 }) => {
   const column = useFormValue(form, "column_name" as never) as unknown;
   const columns = useMemo(() => existingColumns(groups), [groups]);
-  const label = column ? (columns.has(String(column)) ? "Update Column" : "Add Column") : okText;
+  const t = useT();
+  const label = column
+    ? columns.has(String(column))
+      ? t("datamanager.actions.updateColumn")
+      : t("datamanager.actions.addColumn")
+    : okText;
 
   return (
     <Button

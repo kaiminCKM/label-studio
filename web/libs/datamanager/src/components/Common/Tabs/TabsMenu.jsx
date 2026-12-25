@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import { Menu } from "../Menu/Menu";
+import { t, useT } from "@humansignal/core";
 
-const lockedActionTooltip = (action) => `Unlock this tab before ${action}`;
+const lockedActionTooltip = (action) => t("datamanager.tabs.unlockBefore", { action });
 
 export const TabsMenu = ({
   onClick,
@@ -12,39 +13,40 @@ export const TabsMenu = ({
   locked = false,
   virtual = false,
 }) => {
+  const tr = useT();
   const items = useMemo(
     () => [
       {
         key: "edit",
-        title: "Rename",
+        title: t("datamanager.tabs.rename"),
         visible: editable && !virtual,
         disabled: locked,
-        tooltip: locked ? lockedActionTooltip("renaming") : undefined,
+        tooltip: locked ? lockedActionTooltip(t("datamanager.tabs.actionRenaming")) : undefined,
         action: () => onClick("edit"),
       },
       {
         key: "duplicate",
-        title: "Duplicate",
+        title: t("datamanager.tabs.duplicate"),
         visible: !virtual && clonable,
         action: () => onClick("duplicate"),
         willLeave: true,
       },
       {
         key: "lock",
-        title: locked ? "Unlock" : "Lock",
+        title: locked ? t("datamanager.tabs.unlock") : t("datamanager.tabs.lock"),
         visible: lockable && !virtual,
         action: () => onClick("lock"),
         willLeave: true,
       },
       {
         key: "save",
-        title: "Save",
+        title: t("datamanager.tabs.save"),
         visible: virtual,
         action: () => onClick("save"),
         willLeave: true,
       },
     ],
-    [editable, clonable, lockable, locked, virtual, onClick],
+    [editable, clonable, lockable, locked, virtual, onClick, tr],
   );
 
   const showDivider = useMemo(() => closable && items.some(({ visible }) => visible), [closable, items]);
@@ -71,10 +73,10 @@ export const TabsMenu = ({
           <Menu.Item
             onClick={() => !locked && onClick("close")}
             disabled={locked}
-            tooltip={locked ? lockedActionTooltip("closing") : undefined}
+            tooltip={locked ? lockedActionTooltip(t("datamanager.tabs.actionClosing")) : undefined}
             data-leave
           >
-            Close
+            {t("datamanager.tabs.close")}
           </Menu.Item>
         </>
       ) : null}

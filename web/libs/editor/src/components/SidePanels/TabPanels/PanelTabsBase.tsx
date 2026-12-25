@@ -9,6 +9,7 @@ import {
   useEffect,
 } from "react";
 import { cn } from "../../../utils/bem";
+import { useT } from "@humansignal/core";
 import {
   IconChevronLeft,
   IconChevronRight,
@@ -20,7 +21,7 @@ import { useDrag } from "../../../hooks/useDrag";
 import { clamp, isDefined } from "../../../utils/utilities";
 import { DEFAULT_PANEL_HEIGHT, DEFAULT_PANEL_MIN_HEIGHT, DEFAULT_PANEL_WIDTH, PANEL_HEADER_HEIGHT } from "../constants";
 import { type BaseProps as OrigBaseProps, Side } from "./types";
-import { resizers } from "./utils";
+import { getPanelViewTitle, resizers } from "./utils";
 import "./PanelTabsBase.prefix.css";
 import React from "react";
 import { emitLabelSidebarToggled } from "../../../utils/labelingTelemetry";
@@ -76,6 +77,7 @@ export const PanelTabsBase: FC<BasePropsWithChildren> = ({
   currentEntity,
   ...props
 }) => {
+  const t = useT();
   const headerRef = useRef<HTMLDivElement>();
   const panelRef = useRef<HTMLDivElement>();
   const resizerRef = useRef<HTMLDivElement>();
@@ -96,7 +98,9 @@ export const PanelTabsBase: FC<BasePropsWithChildren> = ({
   const isParentOfCollapsedPanel = attachedKeys && attachedKeys[0] === key;
   const isChildOfGroup = attachedKeys && attachedKeys.includes(key) && attachedKeys[0] !== key;
   const collapsedHeader = !(collapsed && !isParentOfCollapsedPanel);
-  const tooltipText = visible && !collapsed ? "Collapse" : "Expand";
+  const isExpanded = visible && !collapsed;
+  const tooltipText = isExpanded ? t("editor.toolbar.collapse") : t("editor.toolbar.expand");
+  const groupTooltipText = isExpanded ? t("editor.toolbar.collapseGroup") : t("editor.toolbar.expandGroup");
   const settings = props.currentEntity?.store?.settings || props.currentEntity?.settings;
   const [bottomCollapsed, setBottomCollapsed] = useState(() => {
     if (isBottomPanel && settings?.defaultCollapsedBottomPanel) return true;
@@ -431,7 +435,7 @@ export const PanelTabsBase: FC<BasePropsWithChildren> = ({
                 )}
                 {!visible && !collapsed && (
                   <div className={cn("tabs-panel").elem("title").toClassName()}>
-                    {panelViews.map((view) => view.title).join(" ")}
+                    {panelViews.map((view) => getPanelViewTitle(view)).join(" ")}
                   </div>
                 )}
               </div>
@@ -440,7 +444,7 @@ export const PanelTabsBase: FC<BasePropsWithChildren> = ({
                   <div
                     className={cn("tabs-panel").elem("toggle").mod({ detached, collapsed, alignment }).toClassName()}
                     onClick={handleGroupPanelToggle}
-                    data-tooltip={`${tooltipText} Group`}
+                    data-tooltip={groupTooltipText}
                   >
                     {Side.left === alignment ? <IconChevronLeft /> : <IconChevronRight />}
                   </div>

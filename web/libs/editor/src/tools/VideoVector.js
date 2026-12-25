@@ -5,7 +5,7 @@ import ToolMixin from "../mixins/Tool";
 import { MultipleClicksDrawingTool } from "../mixins/DrawingTool";
 import { NodeViews } from "../components/Node/Node";
 import { observe } from "mobx";
-import { ff } from "@humansignal/core";
+import { ff, t } from "@humansignal/core";
 
 /** Max time (ms) between two clicks to treat as double-click */
 const DOUBLE_CLICK_MAX_MS = 300;
@@ -49,7 +49,7 @@ const _Tool = types
       },
 
       get viewTooltip() {
-        return "Video vector region";
+        return t("editor.toolbar.toolRegionVideoVector");
       },
 
       get iconComponent() {

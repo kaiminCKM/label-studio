@@ -2,6 +2,7 @@ import { inject, observer } from "mobx-react";
 
 import { IconCheck, IconCross } from "@humansignal/icons";
 import { Button, Toggle } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import { Space } from "../../common/Space/Space";
 import { cn } from "../../utils/bem";
 
@@ -21,6 +22,8 @@ const injector = inject(({ store }) => {
 
 export const AutoAcceptToggle = injector(
   observer(({ store, annotation, suggestions }) => {
+    const t = useT();
+
     if (!store.autoAnnotation) return null;
 
     const withSuggestions = annotation.hasSuggestionsSupport && !store.forceAutoAcceptSuggestions;
@@ -34,7 +37,7 @@ export const AutoAcceptToggle = injector(
               {suggestions.size > 0 ? (
                 <Space size="small">
                   <div className={cn("auto-accept").elem("info").toClassName()}>
-                    {suggestions.size} suggestion{suggestions.size > 0 && "s"}
+                    {t("editor.toolbar.suggestionCount", { count: suggestions.size })}
                   </div>
                   <Button
                     className={cn("auto-accept").elem("action").mod({ type: "reject" }).toClassName()}
@@ -55,7 +58,7 @@ export const AutoAcceptToggle = injector(
                 <Toggle
                   checked={store.autoAcceptSuggestions}
                   onChange={(e) => store.setAutoAcceptSuggestions(e.target.checked)}
-                  label="Auto-Accept Suggestions"
+                  label={t("editor.toolbar.autoAcceptSuggestions")}
                   data-testid="bottombar-auto-accept-toggle"
                 />
               )}

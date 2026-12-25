@@ -362,8 +362,9 @@ class ExportMixin:
         file_path = f'{self.project.id}/{file_name}'  # finally file will be in settings.DELAYED_EXPORT_DIR/self.project.id/file_name
         file_ = File(file, name=file_path)
         self.file.save(file_path, file_)
+        self.file_size = self.file.size
         self.md5 = md5
-        self.save(update_fields=['file', 'md5', 'counters'])
+        self.save(update_fields=['file', 'file_size', 'md5', 'counters'])
 
     def export_to_file(self, task_filter_options=None, annotation_filter_options=None, serialization_options=None):
         logger.debug(

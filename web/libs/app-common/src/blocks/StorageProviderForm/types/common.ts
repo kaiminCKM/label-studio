@@ -4,6 +4,11 @@ import type { z } from "zod";
 // Field types that can be rendered
 export type FieldType = "text" | "password" | "number" | "select" | "toggle" | "counter" | "textarea" | "hidden";
 
+export type LocalizedText = string | (() => string);
+
+export const resolveText = (value: LocalizedText | undefined): string | undefined =>
+  typeof value === "function" ? value() : value;
+
 export interface VisibleWhen {
   field: string; // Name of the field that depends on for visibility
   value: string | string[] | ((dependencyValue: any, formData: Record<string, any>) => boolean); // Value(s) or function to check if field should be visible
@@ -13,14 +18,14 @@ export interface VisibleWhen {
 export interface FieldDefinition {
   name: string;
   type: FieldType;
-  label: string;
-  description?: string;
-  placeholder?: string;
+  label: LocalizedText;
+  description?: LocalizedText;
+  placeholder?: LocalizedText;
   required?: boolean;
   schema: z.ZodType;
   hidden?: boolean;
   defaultValue?: unknown;
-  options?: Array<{ value: string | boolean | number; label: string }>; // For select fields
+  options?: Array<{ value: string | boolean | number; label: LocalizedText }>; // For select fields
   min?: number; // For number/counter fields
   max?: number; // For number/counter fields
   step?: number; // For number/counter fields
@@ -57,14 +62,14 @@ export interface LayoutRow {
    */
   spans?: number[];
   /** Consecutive rows with the same group sit under that title: "Location", "Credentials". */
-  group?: string;
+  group?: LocalizedText;
 }
 
 // Provider configuration interface
 export interface ProviderConfig {
   name: string;
-  title: string;
-  description: string;
+  title: LocalizedText;
+  description: LocalizedText;
   fields: (FieldDefinition | MessageDefinition)[];
   layout: LayoutRow[];
   icon?: FC<any>;

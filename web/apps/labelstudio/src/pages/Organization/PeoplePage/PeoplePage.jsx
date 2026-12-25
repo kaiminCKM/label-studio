@@ -1,6 +1,6 @@
 import { Button, ModalWindow } from "@humansignal/ui";
 import { useCallback, useMemo, useState } from "react";
-import { useUpdatePageTitle } from "@humansignal/core";
+import { t, useT, useUpdatePageTitle } from "@humansignal/core";
 import { HeidiTips } from "../../../components/HeidiTips/HeidiTips";
 import { Space } from "../../../components/Space/Space";
 import { cn } from "../../../utils/bem";
@@ -14,11 +14,12 @@ import { InviteLink } from "./InviteLink";
 import { SelectedUser } from "./SelectedUser";
 
 export const PeoplePage = () => {
+  const tr = useT();
   const [tokenSettingsOpen, setTokenSettingsOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
   const [invitationOpen, setInvitationOpen] = useState(false);
 
-  useUpdatePageTitle("People");
+  useUpdatePageTitle(t("organization.people.title"));
 
   const selectUser = useCallback(
     (user) => {
@@ -46,16 +47,20 @@ export const PeoplePage = () => {
 
           <Space>
             {isFF(FF_AUTH_TOKENS) && (
-              <Button look="outlined" onClick={showApiTokenSettingsModal} aria-label="Show API token settings">
-                API Tokens Settings
+              <Button
+                look="outlined"
+                onClick={showApiTokenSettingsModal}
+                aria-label={tr("organization.people.showApiTokensAria")}
+              >
+                {tr("organization.people.apiTokensSettings")}
               </Button>
             )}
             <Button
               leading={<IconPlus className="!h-4" />}
               onClick={() => setInvitationOpen(true)}
-              aria-label="Invite new member"
+              aria-label={tr("organization.people.inviteNewMemberAria")}
             >
-              Add Members
+              {tr("organization.people.addMembers")}
             </Button>
           </Space>
         </Space>
@@ -83,17 +88,20 @@ export const PeoplePage = () => {
       <ModalWindow
         open={tokenSettingsOpen}
         onOpenChange={setTokenSettingsOpen}
-        title="API Token Settings"
+        title={tr("organization.people.apiTokensSettings")}
         size="small"
         dataTestId="api-token-settings-modal"
       >
         {tokenSettingsOpen && (
-          <TokenSettingsModal savedMessage="API Token settings saved" onSaved={() => setTokenSettingsOpen(false)} />
+          <TokenSettingsModal
+            savedMessage={tr("organization.people.apiTokenSettingsSaved")}
+            onSaved={() => setTokenSettingsOpen(false)}
+          />
         )}
       </ModalWindow>
     </div>
   );
 };
 
-PeoplePage.title = "People";
+PeoplePage.title = () => t("organization.people.title");
 PeoplePage.path = "/";

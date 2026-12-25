@@ -1,22 +1,13 @@
 import { settingsAtom, TOKEN_SETTINGS_KEY } from "@humansignal/app-common/pages/AccountSettings/atoms";
 import type { AuthTokenSettings } from "@humansignal/app-common/pages/AccountSettings/types";
-import { stepUpChallengeOf, useAPI } from "@humansignal/core";
+import { stepUpChallengeOf, type t, useAPI, useT } from "@humansignal/core";
 import { Message, Spinner } from "@humansignal/ui";
 import { useAtomValue } from "jotai";
 import { queryClientAtom } from "jotai-tanstack-query";
 import { useMemo } from "react";
 import { z } from "zod";
 import { useStepUp } from "../../components/step-up/step-up-provider";
-import {
-  Form,
-  FormActions,
-  FormMessage,
-  FormNumberInput,
-  FormToggle,
-  settingsSaved,
-  useAppForm,
-  useFormValue,
-} from "../../forms";
+import { Form, FormActions, FormMessage, FormNumberInput, FormToggle, useAppForm, useFormValue } from "../../forms";
 
 /** The server caps a personal access token's lifetime at this many days. */
 const MAX_TTL = 366;
@@ -24,7 +15,7 @@ const MIN_TTL = 10;
 const DEFAULT_TTL = 30;
 
 /** With the time-to-live on screen, a token that expires needs a number of days within the allowed range. */
-const tokenSettingsSchema = (showTTL: boolean) =>
+const tokenSettingsSchema = (showTTL: boolean, translate: typeof t) =>
   z
     .object({
       api_tokens_enabled: z.boolean(),
@@ -36,10 +27,10 @@ const tokenSettingsSchema = (showTTL: boolean) =>
       if (!showTTL || !values.api_tokens_enabled) return;
       const days = values.api_token_ttl_days;
       const issue = (message: string) => ctx.addIssue({ code: "custom", path: ["api_token_ttl_days"], message });
-      if (days === null) issue("Enter the number of days");
-      else if (!Number.isInteger(days)) issue("Enter a whole number of days");
-      else if (days < MIN_TTL) issue(`Time-to-live must be at least ${MIN_TTL} days`);
-      else if (days > MAX_TTL) issue(`Time-to-live cannot exceed ${MAX_TTL} days`);
+      if (days === null) issue(translate("account.tokenSettings.enterDays"));
+      else if (!Number.isInteger(days)) issue(translate("account.tokenSettings.wholeNumber"));
+      else if (days < MIN_TTL) issue(translate("account.tokenSettings.minTtl", { min: MIN_TTL }));
+      else if (days > MAX_TTL) issue(translate("account.tokenSettings.maxTtl", { max: MAX_TTL }));
     });
 
 /** A request error (4xx) comes back to the form, and with it a step-up challenge; a server fault keeps the dialog. */
@@ -53,6 +44,7 @@ type TokenSettingsModalProps = {
 };
 
 export const TokenSettingsModal = ({ showTTL, onSaved, savedMessage }: TokenSettingsModalProps) => {
+  const tr = useT();
   const settings = useAtomValue(settingsAtom);
   if (settings.isLoading) {
     return (
@@ -62,7 +54,7 @@ export const TokenSettingsModal = ({ showTTL, onSaved, savedMessage }: TokenSett
     );
   }
   if (!settings.isSuccess || settings.isError || "error" in settings.data) {
-    return <Message variant="negative">Error loading settings.</Message>;
+    return <Message variant="negative">{tr("account.tokenSettings.loadError")}</Message>;
   }
   return (
     <TokenSettingsModalView
@@ -86,10 +78,11 @@ export function TokenSettingsModalView({
   onSaved?: () => void;
   savedMessage?: string;
 }) {
+  const tr = useT();
   const api = useAPI();
   const queryClient = useAtomValue(queryClientAtom);
   const withStepUp = useStepUp();
-  const schema = useMemo(() => tokenSettingsSchema(showTTL), [showTTL]);
+  const schema = useMemo(() => tokenSettingsSchema(showTTL, tr), [showTTL, tr]);
   const values = useMemo(
     () => ({
       api_tokens_enabled: settings.api_tokens_enabled ?? true,
@@ -103,11 +96,10 @@ export function TokenSettingsModalView({
   const form = useAppForm({
     schema,
     values,
-    ...settingsSaved,
-    ...(savedMessage ? { savedMessage } : {}),
+    savedMessage: savedMessage ?? tr("common.settingsSaved"),
     // Token settings are step-up protected: the request may ask the user to confirm their identity first.
     onSubmit: async ({ api_token_ttl_days, ...toggles }) => {
-      const result = await withStepUp("Change API token settings", () =>
+      const result = await withStepUp(tr("account.tokenSettings.changeStepUp"), () =>
         api.callApi("accessTokenUpdateSettings", {
           body: showTTL ? { ...toggles, api_token_ttl_days } : toggles,
           errorFilter: isRequestError,
@@ -130,21 +122,21 @@ export function TokenSettingsModalView({
       <FormToggle
         form={form}
         name="api_tokens_enabled"
-        label="Personal Access Tokens"
-        description="Enable increased token authentication security"
+        label={tr("account.tokenSettings.personalTokens")}
+        description={tr("account.tokenSettings.personalTokensDesc")}
       />
       <FormToggle
         form={form}
         name="legacy_api_tokens_enabled"
-        label="Legacy Tokens"
-        description="Enable legacy access tokens, these do not expire"
+        label={tr("account.tokenSettings.legacyTokens")}
+        description={tr("account.tokenSettings.legacyTokensDesc")}
       />
       {showTTL && (
         <FormNumberInput
           form={form}
           name="api_token_ttl_days"
-          label="Time-to-Live (Personal Access Token only)"
-          description="The number of days, after creation, that the token will be valid for. After this time period a user will need to create a new access token"
+          label={tr("account.tokenSettings.ttl")}
+          description={tr("account.tokenSettings.ttlDesc")}
           layout="horizontal"
           min={MIN_TTL}
           max={MAX_TTL}
@@ -153,7 +145,11 @@ export function TokenSettingsModalView({
         />
       )}
       <FormMessage />
-      <FormActions saveLabel="Save Changes" />
+      <FormActions
+        saveLabel={tr("account.tokenSettings.saveChanges")}
+        savingLabel={tr("common.saving")}
+        savedLabel={tr("common.saved")}
+      />
     </Form>
   );
 }

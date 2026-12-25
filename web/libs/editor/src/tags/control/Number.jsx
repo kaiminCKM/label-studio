@@ -1,6 +1,7 @@
 import { inject, observer } from "mobx-react";
 import { types } from "mobx-state-tree";
 
+import { t } from "@humansignal/core";
 import InfoModal from "../../components/Infomodal/Infomodal";
 import { guidGenerator } from "../../core/Helpers";
 import Registry from "../../core/Registry";
@@ -81,10 +82,10 @@ const Model = types
         const errors = [];
 
         if (isDefined(self.min) && value < self.min) {
-          errors.push(`Value must be greater than or equal to ${self.min}`);
+          errors.push(t("editor.errors.numberMin", { min: self.min }));
         }
         if (isDefined(self.max) && value > self.max) {
-          errors.push(`Value must be less than or equal to ${self.max}`);
+          errors.push(t("editor.errors.numberMax", { max: self.max }));
         }
         if (isDefined(self.step)) {
           const step = Number.parseFloat(self.step);
@@ -99,17 +100,19 @@ const Model = types
             const lower = Math.floor(diff / step) * step + basis;
             const upper = lower + step;
             const decimals = step.toString().split(".")[1]?.length || 0;
-            errors.push(`The two nearest valid values are ${lower.toFixed(decimals)} and ${upper.toFixed(decimals)}`);
+            errors.push(
+              t("editor.errors.numberStep", { lower: lower.toFixed(decimals), upper: upper.toFixed(decimals) }),
+            );
           }
         }
         if (errors.length) {
-          InfoModal.warning(`Number "${value}" is not valid: ${errors.join(", ")}.`);
+          InfoModal.warning(t("editor.errors.invalidNumber", { value, errors: errors.join(", ") }));
           return false;
         }
         return true;
       },
       getSelectedString() {
-        return `${self.number} star`;
+        return t("editor.actions.starValue", { value: self.number });
       },
 
       needsUpdate() {
@@ -167,7 +170,7 @@ const Model = types
       },
 
       requiredModal() {
-        InfoModal.warning(self.requiredmessage || `Number "${self.name}" is required.`);
+        InfoModal.warning(self.requiredmessage || t("editor.errors.numberRequired", { name: self.name }));
       },
 
       increaseValue() {

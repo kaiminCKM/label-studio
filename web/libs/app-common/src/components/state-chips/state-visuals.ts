@@ -99,6 +99,17 @@ export const DEFAULT_STATE_VISUAL: StateVisualConfig = {
 /**
  * Get visual configuration for a state based on its formatted label
  */
+const LOCALIZED_STATE_ALIASES: Record<string, string> = {
+  初始: "Initial",
+  创建: "Created",
+  标注中: "Annotating",
+  进行中: "In Progress",
+  已完成: "Done",
+  完成: "Completed",
+  审核中: "In Review",
+  需要审核: "Needs Review",
+};
+
 export function getStateVisuals(stateLabel: string): StateVisualConfig {
-  return STATE_VISUALS[stateLabel] || DEFAULT_STATE_VISUAL;
+  return STATE_VISUALS[stateLabel] || STATE_VISUALS[LOCALIZED_STATE_ALIASES[stateLabel]] || DEFAULT_STATE_VISUAL;
 }

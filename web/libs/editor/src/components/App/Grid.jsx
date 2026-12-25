@@ -14,6 +14,7 @@ import { EntityTab } from "../AnnotationTabs/AnnotationTabs";
 import { Annotation } from "./Annotation";
 import { useAnnotationFetcher } from "../../hooks/useAnnotationQuery";
 import { applyAnnotationHydrationFromApi } from "@humansignal/core/lib/utils/annotationLazyHydration";
+import { useT } from "@humansignal/core";
 import { emitAnnotationTabSelected } from "../../utils/labelingTelemetry";
 
 // FIT-720: Virtualization constants for Compare view
@@ -23,6 +24,7 @@ const PANEL_GAP = 30; // Gap between panels (matches $gap in Grid.module.css)
 // FIT-720: Virtualized annotation panel with lazy hydration (exported for tests)
 export const VirtualizedAnnotationPanel = observer(
   ({ annotation, root, style, onSelect, isHydrating, hydratedIdsRef }) => {
+    const t = useT();
     // Check if annotation has regions - either from original load (versions.result) or from hydration (areas)
     const versionsResult = annotation.versions?.result;
     const hasVersionsResult = Array.isArray(versionsResult) && versionsResult.length > 0;
@@ -47,7 +49,10 @@ export const VirtualizedAnnotationPanel = observer(
           />
           {!wasHydrated && (isStub || isHydrating) ? (
             <div className="min-h-0 flex-1 flex flex-col bg-[var(--color-neutral-surface)]">
-              <Spinner fill label={isHydrating ? "Loading annotation" : "Waiting to load"} />
+              <Spinner
+                fill
+                label={isHydrating ? t("editor.actions.loadingAnnotation") : t("editor.actions.waitingToLoad")}
+              />
             </div>
           ) : (
             <Annotation root={root} annotation={annotation} />
@@ -60,6 +65,7 @@ export const VirtualizedAnnotationPanel = observer(
 
 // FIT-720: Virtualized Grid component
 const VirtualizedGrid = observer(({ store, annotations, root, includePredictions = false }) => {
+  const t = useT();
   const listRef = useRef(null);
   const [hydratingIds, setHydratingIds] = useState(new Set());
   const [containerWidth, setContainerWidth] = useState(0);
@@ -364,7 +370,7 @@ const VirtualizedGrid = observer(({ store, annotations, root, includePredictions
             look="ghost"
             onClick={scrollLeft}
             className={styles.left}
-            aria-label="Move left"
+            aria-label={t("editor.actions.moveLeft")}
             disabled={isLeftDisabled}
           >
             <LeftCircleOutlined />
@@ -374,7 +380,7 @@ const VirtualizedGrid = observer(({ store, annotations, root, includePredictions
             look="ghost"
             onClick={scrollRight}
             className={styles.right}
-            aria-label="Move right"
+            aria-label={t("editor.actions.moveRight")}
             disabled={isRightDisabled}
           >
             <RightCircleOutlined />

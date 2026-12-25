@@ -1,3 +1,4 @@
+import { type t, useT } from "@humansignal/core";
 import { ListPlusIcon, PlusIcon, TrashIcon } from "@humansignal/icons";
 import { Button, Card, Checkbox, ConfirmDialog, EmptyState, Typography } from "@humansignal/ui";
 import { useMemo, useState } from "react";
@@ -11,7 +12,6 @@ import {
   FormMessage,
   FormSection,
   FormToggle,
-  settingsSaved,
   url,
   useAppForm,
   useFormRows,
@@ -20,14 +20,15 @@ import {
 import { useAPI } from "../../providers/ApiProvider";
 import { useProject } from "../../providers/ProjectProvider";
 
-const schema = z.object({
-  url: url("Enter a valid URL"),
-  is_active: z.boolean(),
-  send_payload: z.boolean(),
-  send_for_all_actions: z.boolean(),
-  headers: z.array(z.object({ key: z.string(), value: z.string() })),
-  actions: z.array(z.string()),
-});
+const getSchema = (translate: typeof t) =>
+  z.object({
+    url: url(translate("settings.webhooks.enterValidUrl")),
+    is_active: z.boolean(),
+    send_payload: z.boolean(),
+    send_for_all_actions: z.boolean(),
+    headers: z.array(z.object({ key: z.string(), value: z.string() })),
+    actions: z.array(z.string()),
+  });
 type Values = z.input<typeof schema>;
 
 type Webhook = Omit<Values, "headers"> & { id: number; headers: Record<string, string> };
@@ -86,6 +87,7 @@ const toValues = (webhook: Webhook | null): Values =>
     : NEW_WEBHOOK;
 
 const WebhookDetail = ({ webhook, webhooksInfo, fetchWebhooks, onBack, onSelectActive }: WebhookDetailProps) => {
+  const t = useT();
   const api = useAPI();
   const { project } = useProject();
   // An organization webhook has no project: the page then runs with an empty project object.
@@ -95,7 +97,7 @@ const WebhookDetail = ({ webhook, webhooksInfo, fetchWebhooks, onBack, onSelectA
 
   const form = useAppForm({
     onUnchanged: onBack,
-    schema,
+    schema: getSchema(t),
     values,
     action: webhook === null ? "createWebhook" : "updateWebhook",
     params: { pk: webhook?.id },
@@ -104,7 +106,7 @@ const WebhookDetail = ({ webhook, webhooksInfo, fetchWebhooks, onBack, onSelectA
       project: projectId,
       headers: Object.fromEntries(data.headers.filter((header) => header.key !== "").map((h) => [h.key, h.value])),
     }),
-    ...settingsSaved,
+    savedMessage: t("settings.common.savedMessage"),
     onSuccess: async () => {
       await fetchWebhooks();
       onSelectActive(null);
@@ -123,7 +125,7 @@ const WebhookDetail = ({ webhook, webhooksInfo, fetchWebhooks, onBack, onSelectA
       leading={<PlusIcon size={16} weight="bold" />}
       onClick={() => headers.add({ key: "", value: "" })}
     >
-      Add Header
+      {t("settings.webhooks.addHeader")}
     </Button>
   );
 
@@ -147,29 +149,34 @@ const WebhookDetail = ({ webhook, webhooksInfo, fetchWebhooks, onBack, onSelectA
           onClick={() => onSelectActive(null)}
           className="cursor-pointer text-neutral-content-subtler hover:text-neutral-content-subtle"
         >
-          Webhooks
+          {t("settings.webhooks.title")}
         </Typography>
         <Typography variant="headline" size="medium" className="text-neutral-content-subtler">
-          / {webhook === null ? "New Webhook" : "Edit Webhook"}
+          / {t(webhook === null ? "settings.webhooks.newWebhook" : "settings.webhooks.editWebhook")}
         </Typography>
       </header>
       <Card className="mt-base">
         <Card.Content>
           <Form form={form}>
             <div className="grid grid-cols-[1fr_135px] items-start gap-tight">
-              <FormInput form={form} name="url" label="Payload URL" placeholder="URL" />
+              <FormInput
+                form={form}
+                name="url"
+                label={t("settings.webhooks.payloadUrl")}
+                placeholder={t("settings.webhooks.urlPlaceholder")}
+              />
               <div className={`${formControlCell} justify-end`}>
-                <FormToggle form={form} name="is_active" label="Is Active" />
+                <FormToggle form={form} name="is_active" label={t("settings.webhooks.isActive")} />
               </div>
             </div>
 
-            <FormSection title="Headers">
+            <FormSection title={t("settings.webhooks.headers")}>
               {headers.rows.length === 0 && (
                 <EmptyState
                   size="small"
                   icon={<ListPlusIcon />}
-                  title="No headers"
-                  description="Headers are sent with every request to the payload URL, for example an authorization token."
+                  title={t("settings.webhooks.noHeaders")}
+                  description={t("settings.webhooks.noHeadersDesc")}
                   actions={addHeaderButton}
                 />
               )}
@@ -178,14 +185,14 @@ const WebhookDetail = ({ webhook, webhooksInfo, fetchWebhooks, onBack, onSelectA
                   <FormInput
                     form={form}
                     name={`headers.${row.index}.key`}
-                    placeholder="header"
-                    aria-label={`Header ${row.index + 1} name`}
+                    placeholder={t("settings.webhooks.headerNamePlaceholder")}
+                    aria-label={t("settings.webhooks.headerNameAria", { index: row.index + 1 })}
                   />
                   <FormInput
                     form={form}
                     name={`headers.${row.index}.value`}
-                    placeholder="value"
-                    aria-label={`Header ${row.index + 1} value`}
+                    placeholder={t("settings.webhooks.headerValuePlaceholder")}
+                    aria-label={t("settings.webhooks.headerValueAria", { index: row.index + 1 })}
                   />
                   <Button
                     type="button"
@@ -193,22 +200,22 @@ const WebhookDetail = ({ webhook, webhooksInfo, fetchWebhooks, onBack, onSelectA
                     look="ghost"
                     leading={<TrashIcon size={16} weight="bold" />}
                     onClick={() => headers.remove(row.index)}
-                    tooltip="Remove Header"
-                    aria-label="Remove Header"
+                    tooltip={t("settings.webhooks.removeHeader")}
+                    aria-label={t("settings.webhooks.removeHeader")}
                   />
                 </div>
               ))}
               {headers.rows.length > 0 && <div>{addHeaderButton}</div>}
             </FormSection>
 
-            <FormSection title="Payload">
-              <FormToggle form={form} name="send_payload" label="Send payload" />
-              <FormToggle form={form} name="send_for_all_actions" label="Send for all actions" />
+            <FormSection title={t("settings.webhooks.payload")}>
+              <FormToggle form={form} name="send_payload" label={t("settings.webhooks.sendPayload")} />
+              <FormToggle form={form} name="send_for_all_actions" label={t("settings.webhooks.sendForAllActions")} />
             </FormSection>
 
             {!sendForAllActions && (
-              <FormSection nested title="Send Payload For">
-                <FormCheckboxGroup form={form} name="actions" aria-label="Send Payload For">
+              <FormSection nested title={t("settings.webhooks.sendPayloadFor")}>
+                <FormCheckboxGroup form={form} name="actions" aria-label={t("settings.webhooks.sendPayloadFor")}>
                   <div className="grid grid-cols-2 gap-x-wide">
                     {actionColumns(webhooksInfo).map((column) => (
                       <div key={column[0]?.[0] ?? "empty"} className="flex flex-col gap-base">
@@ -228,7 +235,9 @@ const WebhookDetail = ({ webhook, webhooksInfo, fetchWebhooks, onBack, onSelectA
 
             <FormMessage />
             <FormActions
-              saveLabel={webhook === null ? "Add Webhook" : "Save Changes"}
+              saveLabel={t(webhook === null ? "settings.webhooks.addWebhook" : "settings.webhooks.saveChanges")}
+              savingLabel={t("settings.common.saving")}
+              savedLabel={t("settings.common.saved")}
               allowUnchanged={webhook === null}
               start={
                 webhook !== null && (
@@ -236,10 +245,10 @@ const WebhookDetail = ({ webhook, webhooksInfo, fetchWebhooks, onBack, onSelectA
                     type="button"
                     variant="negative"
                     look="outlined"
-                    aria-label="Delete webhook"
+                    aria-label={t("settings.webhooks.deleteWebhookAria")}
                     onClick={() => setConfirmDeleteOpen(true)}
                   >
-                    Delete Webhook
+                    {t("settings.webhooks.deleteWebhook")}
                   </Button>
                 )
               }
@@ -250,9 +259,9 @@ const WebhookDetail = ({ webhook, webhooksInfo, fetchWebhooks, onBack, onSelectA
                 type="button"
                 data-leave
                 onClick={onBack}
-                aria-label="Cancel webhook edit"
+                aria-label={t("settings.webhooks.cancelAria")}
               >
-                Cancel
+                {t("settings.webhooks.cancel")}
               </Button>
             </FormActions>
           </Form>
@@ -261,13 +270,13 @@ const WebhookDetail = ({ webhook, webhooksInfo, fetchWebhooks, onBack, onSelectA
       <ConfirmDialog
         open={confirmDeleteOpen}
         onOpenChange={setConfirmDeleteOpen}
-        title="Delete"
-        okText="Delete Webhook"
+        title={t("settings.webhooks.deleteTitle")}
+        okText={t("settings.webhooks.deleteWebhook")}
         buttonLook="negative"
         onOk={onDelete}
         dataTestId="webhook-delete-modal"
       >
-        Are you sure you want to delete the webhook? This action cannot be undone.
+        {t("settings.webhooks.deleteConfirm")}
       </ConfirmDialog>
     </>
   );

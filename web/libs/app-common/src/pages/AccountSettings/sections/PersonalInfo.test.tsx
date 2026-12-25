@@ -1,3 +1,4 @@
+import { setLocale } from "@humansignal/core";
 import * as auth from "@humansignal/core/providers/AuthProvider";
 import * as ui from "@humansignal/ui";
 import { act, fireEvent, render as renderBare, screen, waitFor } from "@testing-library/react";
@@ -44,6 +45,8 @@ const render = (ui: ReactElement) =>
   renderBare(<ApiContext.Provider value={{ callApi: mock() } as any}>{ui}</ApiContext.Provider>);
 
 import { ProfileDirtyProvider, useDiscardProfileDrafts, useProfileFormsDirty } from "../ProfileDirtyContext";
+
+beforeEach(() => setLocale("en-US"));
 
 const DirtyReadout = () => {
   const anyDirty = useProfileFormsDirty();

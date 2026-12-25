@@ -1,5 +1,6 @@
 import { render, fireEvent } from "@testing-library/react";
 import { Provider } from "mobx-react";
+import { setLocale } from "@humansignal/core";
 import { SkipButton } from "../buttons";
 import * as uiModule from "@humansignal/ui";
 import * as iconsModule from "@humansignal/icons";
@@ -41,6 +42,7 @@ describe("SkipButton", () => {
   });
 
   beforeEach(() => {
+    setLocale("en-US");
     mock.clearAllMocks();
     spyOn(uiModule, "Button").mockImplementation(({ children, disabled, tooltip, onClick, ...props }: any) => (
       <button {...props} data-testid="skip-button" disabled={disabled} title={tooltip} onClick={onClick}>

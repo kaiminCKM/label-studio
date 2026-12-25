@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { t } from "@humansignal/core";
 import { debounce } from "@humansignal/core/lib/utils/debounce";
 
 export const RootSymbol = Symbol("$$root");
@@ -447,7 +448,7 @@ export const MultiTreeSelectProvider = ({
     if (searchIndexed && !allNodeIdsRef.current.length) {
       allNodeIdsRef.current = getChildrenIds({
         id: RootSymbol.toString(),
-        label: "All",
+        label: t("ui.all"),
         searchBy: ["All"],
         children: dataRef.current,
       });

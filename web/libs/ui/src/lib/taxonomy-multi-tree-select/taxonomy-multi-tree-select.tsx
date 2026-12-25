@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from "react";
+import { useT } from "@humansignal/core";
 import { cnm } from "../../utils/utils";
 import { Badge } from "../badge/badge";
 import { PlusIcon } from "@humansignal/icons";
@@ -21,7 +22,7 @@ export const TaxonomyMultiTreeSelect = ({
   value,
   onChange,
   chipLayout = "inline",
-  addLabel = "Add",
+  addLabel,
   withLevel = false,
   levelOptions = [],
   accentTaxonomyKey,
@@ -34,6 +35,7 @@ export const TaxonomyMultiTreeSelect = ({
   onLevelChange,
   onAccentChange,
 }: TaxonomyMultiTreeSelectProps) => {
+  const t = useT();
   const selectedCodes = useMemo(() => new Set(value.map((selection) => selection.code)), [value]);
   const reachedMaxItems = typeof maxItems === "number" && value.length >= maxItems;
   const optionsByValue = useMemo(() => new Map(options.map((option) => [option.value, option])), [options]);
@@ -65,10 +67,10 @@ export const TaxonomyMultiTreeSelect = ({
     <div className={styles.triggerContent}>
       {showAddPill ? (
         <Badge variant="neutral" size="large" icon={<PlusIcon />} className={styles.addPill} aria-hidden="true">
-          {addLabel}
+          {addLabel ?? t("common.add")}
         </Badge>
       ) : (
-        <span className={styles.triggerPlaceholder}>Select</span>
+        <span className={styles.triggerPlaceholder}>{t("ui.selectShort")}</span>
       )}
     </div>
   );
@@ -81,10 +83,10 @@ export const TaxonomyMultiTreeSelect = ({
         selected={selectedTreeIds}
         onChange={handleChange}
         disableAllOption
-        customPlaceholder="Select"
+        customPlaceholder={t("ui.selectShort")}
         preventAutoChildSelection
         inline
-        searchPlaceholder="Search"
+        searchPlaceholder={t("ui.search")}
         triggerTestId={controlId ? `${controlId}-taxonomy` : undefined}
         dropdownClassName={styles.dropdown}
         selectionTrigger={selectionTrigger}
@@ -98,7 +100,7 @@ export const TaxonomyMultiTreeSelect = ({
             className={styles.selectedCount}
             data-testid={controlId ? `${controlId}-selected-count` : undefined}
           >
-            {value.length} selected
+            {t("ui.selectedCount", { count: value.length })}
           </Typography>
           <div
             className={cnm(

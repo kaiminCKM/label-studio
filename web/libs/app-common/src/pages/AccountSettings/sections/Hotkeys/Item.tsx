@@ -6,6 +6,8 @@ import { Button, Tooltip } from "@humansignal/ui";
 import { Toggle as UiToggle } from "@humansignal/ui";
 import { KeyboardKey } from "./Key";
 import { IconClose } from "@humansignal/icons";
+import { getLocalizedHotkeyDescription, getLocalizedHotkeyLabel } from "./utils";
+import { useT } from "@humansignal/core";
 
 // Type definitions
 interface Hotkey {
@@ -36,6 +38,7 @@ interface HotkeyItemProps {
  * @returns {React.ReactElement} The HotkeyItem component
  */
 export const HotkeyItem = ({ hotkey, onEdit, isEditing, onSave, onCancel, onToggle }: HotkeyItemProps) => {
+  const t = useT();
   const [editedKey, setEditedKey] = useState<string>(hotkey.key);
   const [keyRecordingMode, setKeyRecordingMode] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
@@ -131,7 +134,7 @@ export const HotkeyItem = ({ hotkey, onEdit, isEditing, onSave, onCancel, onTogg
   if (isEditing) {
     return (
       <div className="py-tight space-y-tight border-b border-border last:border-0">
-        <div className="font-medium">{hotkey.label}</div>
+        <div className="font-medium">{getLocalizedHotkeyLabel(hotkey)}</div>
         <div className="flex gap-tight">
           {/* Key recording input area */}
           <Button
@@ -144,21 +147,21 @@ export const HotkeyItem = ({ hotkey, onEdit, isEditing, onSave, onCancel, onTogg
             )}
             onClick={startRecordingKeys}
             onKeyDown={handleKeyPress}
-            aria-label="Click to record keyboard shortcut"
+            aria-label={t("account.hotkeys.recordAria")}
           >
             {keyRecordingMode ? (
-              <span className="text-primary-content font-medium animate-pulse">Press keys now...</span>
+              <span className="text-primary-content font-medium animate-pulse">{t("account.hotkeys.pressKeys")}</span>
             ) : editedKey ? (
               <KeyboardKey>{editedKey}</KeyboardKey>
             ) : (
-              <span className="text-neutral-content-subtler">Click to set shortcut</span>
+              <span className="text-neutral-content-subtler">{t("account.hotkeys.clickToSet")}</span>
             )}
           </Button>
 
           {/* Action buttons */}
           <div className="flex flex-row gap-tight">
             <Button variant="primary" onClick={handleSave} disabled={!editedKey || !!error}>
-              Apply
+              {t("common.apply")}
             </Button>
             <Button variant="neutral" icon={<IconClose />} onClick={handleCancel} />
           </div>
@@ -181,18 +184,22 @@ export const HotkeyItem = ({ hotkey, onEdit, isEditing, onSave, onCancel, onTogg
         <UiToggle
           checked={hotkey.active}
           onChange={handleToggle}
-          aria-label={`${hotkey.active ? "Disable" : "Enable"} ${hotkey.label}`}
+          aria-label={
+            hotkey.active
+              ? t("account.hotkeys.disableAria", { label: getLocalizedHotkeyLabel(hotkey) })
+              : t("account.hotkeys.enableAria", { label: getLocalizedHotkeyLabel(hotkey) })
+          }
         />
       </div>
 
       {/* Label and description */}
       <div className="flex-1 mr-base">
-        <div className="font-medium">{hotkey.label}</div>
-        <div className="text-sm text-neutral-content-subtler">{hotkey.description}</div>
+        <div className="font-medium">{getLocalizedHotkeyLabel(hotkey)}</div>
+        <div className="text-sm text-neutral-content-subtler">{getLocalizedHotkeyDescription(hotkey)}</div>
       </div>
 
       {/* Current hotkey display (clickable to edit) */}
-      <Tooltip title="Click to edit hotkey">
+      <Tooltip title={t("account.hotkeys.editTooltip")}>
         <div
           className="flex items-center gap-tight cursor-pointer hover:opacity-80 hover:bg-primary-emphasis-subtle px-base py-base rounded-small"
           onClick={handleEdit}

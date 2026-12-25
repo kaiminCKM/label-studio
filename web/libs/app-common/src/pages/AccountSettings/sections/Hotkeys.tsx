@@ -18,6 +18,7 @@ import {
 import { useLocation } from "react-router-dom";
 import { LeaveBlocker, type LeaveBlockerCallbacks } from "apps/labelstudio/src/components/LeaveBlocker/LeaveBlocker";
 import { Skeleton } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 
 import { HotkeySection } from "./Hotkeys/Section";
 import { ImportDialog } from "./Hotkeys/Import";
@@ -30,6 +31,8 @@ import {
   type ImportData,
   clearDynamicHotkeySections,
   getHotkeySections,
+  getLocalizedHotkeyLabel,
+  getLocalizedHotkeySectionTitle,
   subscribeDynamicHotkeys,
 } from "./Hotkeys/utils";
 import styles from "../AccountSettings.module.css";
@@ -50,6 +53,7 @@ export const useHotkeySections = (scope?: HotkeyScope | null): Section[] => {
 };
 
 export const HotkeysManager = () => {
+  const t = useT();
   const [pendingConfirm, setPendingConfirm] = useState<ConfirmDialogContent | null>(null);
   const location = useLocation();
   const [isDirty, setIsDirty] = useState(false);
@@ -64,19 +68,23 @@ export const HotkeysManager = () => {
     setResolution(nextResolution);
   }, []);
 
-  const handleDirtyNavigation = useCallback(({ continueCallback, cancelCallback }: LeaveBlockerCallbacks) => {
-    setPendingConfirm({
-      title: "Discard unsaved hotkey changes?",
-      children: "Changing hotkey scope will discard your unsaved changes.",
-      okText: "Discard Changes",
-      buttonLook: "negative",
-      onOk: () => {
-        setIsDirty(false);
-        continueCallback?.();
-      },
-      onCancel: cancelCallback,
-    });
-  }, []);
+  const handleDirtyNavigation = useCallback(
+    ({ continueCallback, cancelCallback }: LeaveBlockerCallbacks) => {
+      setPendingConfirm({
+        title: t("account.hotkeys.confirmDiscard"),
+        children: t("account.hotkeys.confirmDiscardBody"),
+        okText: t("account.hotkeys.discardChanges"),
+        cancelText: t("common.cancel"),
+        buttonLook: "negative",
+        onOk: () => {
+          setIsDirty(false);
+          continueCallback?.();
+        },
+        onCancel: cancelCallback,
+      });
+    },
+    [t],
+  );
 
   const scope: HotkeyScope | null =
     resolution.status === "account"
@@ -91,16 +99,13 @@ export const HotkeysManager = () => {
         <div className="flex flex-col gap-tight">
           <CardTitle>
             <div className="flex items-center gap-tight">
-              <span>Hotkeys</span>
+              <span>{t("account.section.hotkeys")}</span>
               <Badge variant="beta" look="solid" shape="rounded">
                 Beta
               </Badge>
             </div>
           </CardTitle>
-          <CardDescription>
-            Customize your keyboard shortcuts to speed up your workflow. Click on any hotkey below to assign a new key
-            combination that works best for you.
-          </CardDescription>
+          <CardDescription>{t("account.hotkeys.description")}</CardDescription>
         </div>
       </CardHeader>
       <CardContent>
@@ -110,10 +115,10 @@ export const HotkeysManager = () => {
           {resolution.status === "project" && (
             <div className="flex flex-col gap-tighter">
               <Typography variant="headline" size="small">
-                Project override for {resolution.projectTitle}
+                {t("account.hotkeys.projectOverride", { project: resolution.projectTitle })}
               </Typography>
               <Typography variant="body" className="text-neutral-content-subtle">
-                Only shortcuts that differ from your account defaults apply while you work in this project.
+                {t("account.hotkeys.projectOverrideDesc")}
               </Typography>
             </div>
           )}
@@ -143,6 +148,7 @@ interface PropsScopedHotkeysContent {
 }
 
 const ScopedHotkeysContent = ({ scope, onDirtyChange }: PropsScopedHotkeysContent) => {
+  const t = useT();
   const typedHotkeySections = useHotkeySections(scope);
   const toast = useToast();
   const [importDialogOpen, setImportDialogOpen] = useState(false);
@@ -214,7 +220,7 @@ const ScopedHotkeysContent = ({ scope, onDirtyChange }: PropsScopedHotkeysConten
 
   const getSectionTitle = (sectionId: string): string => {
     const section = typedHotkeySections.find((s: Section) => s.id === sectionId);
-    return section ? section.title : sectionId;
+    return section ? getLocalizedHotkeySectionTitle(section) : sectionId;
   };
 
   const updateHotkeyKey = (hotkeyId: string, newKey: string) => {
@@ -294,12 +300,17 @@ const ScopedHotkeysContent = ({ scope, onDirtyChange }: PropsScopedHotkeysConten
         setDirtyState(newDirtyState);
 
         const sectionName =
-          sectionId === "settings" ? "Settings" : typedHotkeySections.find((s: Section) => s.id === sectionId)?.title;
+          sectionId === "settings"
+            ? t("account.hotkeys.settings")
+            : (() => {
+                const section = typedHotkeySections.find((s: Section) => s.id === sectionId);
+                return section ? getLocalizedHotkeySectionTitle(section) : undefined;
+              })();
 
         if (toast) {
           toast.show({
             message: getSaveSuccessMessage(
-              sectionName ?? "Hotkeys",
+              sectionName ?? t("account.section.hotkeys"),
               scope.kind === "project" ? scope.projectId : undefined,
             ),
             type: ToastType.info,
@@ -307,7 +318,7 @@ const ScopedHotkeysContent = ({ scope, onDirtyChange }: PropsScopedHotkeysConten
         }
       } else if (toast) {
         toast.show({
-          message: `Failed to save: ${result.error || "Unknown error"}`,
+          message: t("account.hotkeys.saveFailed", { error: result.error || t("common.unknownError") }),
           type: ToastType.error,
         });
       }
@@ -315,7 +326,7 @@ const ScopedHotkeysContent = ({ scope, onDirtyChange }: PropsScopedHotkeysConten
       if (toast) {
         const errorMessage = error instanceof Error ? error.message : "Unknown error";
         toast.show({
-          message: `Error saving: ${errorMessage}`,
+          message: t("account.hotkeys.errorSaving", { error: errorMessage }),
           type: ToastType.error,
         });
       }
@@ -337,21 +348,21 @@ const ScopedHotkeysContent = ({ scope, onDirtyChange }: PropsScopedHotkeysConten
           onClick={() => setImportDialogOpen(true)}
           disabled={isLoading || isReadOnly}
         >
-          Import
+          {t("account.hotkeys.importButton")}
         </Button>
         <Button variant="neutral" look="outlined" onClick={handleExportHotkeys} disabled={isLoading || isReadOnly}>
-          Export
+          {t("account.hotkeys.exportButton")}
         </Button>
         <Button variant="negative" look="outlined" onClick={handleScopedReset} disabled={isLoading || isReadOnly}>
-          Reset to Defaults
+          {t("account.hotkeys.resetToDefaults")}
         </Button>
       </div>
 
       <ImportDialog open={importDialogOpen} onOpenChange={setImportDialogOpen} onImport={handleScopedImport} />
 
       {hasProjectAccessError && (
-        <Message variant="negative" title="Project unavailable">
-          You no longer have access to this project
+        <Message variant="negative" title={t("account.hotkeys.projectUnavailable")}>
+          {t("account.hotkeys.projectUnavailableDesc")}
         </Message>
       )}
       <fieldset
@@ -403,8 +414,9 @@ const ScopedHotkeysContent = ({ scope, onDirtyChange }: PropsScopedHotkeysConten
         onOpenChange={(open) => {
           if (!open) handleCancelDuplicate();
         }}
-        title="Duplicate hotkey"
-        okText="Allow Duplicate"
+        title={t("account.hotkeys.duplicate")}
+        okText={t("account.hotkeys.allowDuplicate")}
+        cancelText={t("common.cancel")}
         onOk={handleConfirmDuplicate}
         onCancel={handleCancelDuplicate}
         allowClose
@@ -412,7 +424,7 @@ const ScopedHotkeysContent = ({ scope, onDirtyChange }: PropsScopedHotkeysConten
       >
         <div className="flex flex-col gap-base">
           <Typography variant="body" size="medium" className="m-0 text-neutral-content">
-            The hotkey combination "<strong>{duplicateConfirmDialog.newKey}</strong>" is already being used by:
+            {t("account.hotkeys.duplicateMessage", { key: duplicateConfirmDialog.newKey })}
           </Typography>
           <div className="max-h-60 overflow-y-auto">
             <div className="flex flex-col gap-base">
@@ -423,7 +435,7 @@ const ScopedHotkeysContent = ({ scope, onDirtyChange }: PropsScopedHotkeysConten
                 >
                   <div className="flex-1 min-w-0">
                     <div className="font-medium overflow-hidden text-ellipsis whitespace-nowrap">
-                      {conflictHotkey.label}
+                      {getLocalizedHotkeyLabel(conflictHotkey)}
                     </div>
                     <div className="text-small text-neutral-content-subtler">
                       {getSectionTitle(conflictHotkey.section)}
@@ -437,7 +449,7 @@ const ScopedHotkeysContent = ({ scope, onDirtyChange }: PropsScopedHotkeysConten
             </div>
           </div>
           <Message variant="warning" size="small">
-            Having duplicate hotkeys may cause conflicts and unexpected behavior. Are you sure you want to proceed?
+            {t("account.hotkeys.duplicateWarning")}
           </Message>
         </div>
       </ConfirmDialog>

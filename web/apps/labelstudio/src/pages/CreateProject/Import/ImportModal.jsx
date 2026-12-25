@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { useHistory } from "react-router";
 import { Button, ModalWindow, Typography } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import { Space } from "../../../components/Space/Space";
 import { useAPI } from "../../../providers/ApiProvider";
 import { ProjectProvider, useProject } from "../../../providers/ProjectProvider";
@@ -10,6 +11,7 @@ import { ImportPage } from "./Import";
 import { useImportPage } from "./useImportPage";
 
 export const Inner = () => {
+  const t = useT();
   const history = useHistory();
   const location = useFixedLocation();
   const refresh = useRefresh();
@@ -61,7 +63,7 @@ export const Inner = () => {
     <ModalWindow
       open
       onOpenChange={(open) => !open && backToDM()}
-      title="Import data"
+      title={t("projects.import.modalTitle")}
       hideHeader
       size="fullscreen"
       // Focus the dialog itself, not its first button (Delete / Cancel), so Enter does nothing on open.
@@ -72,7 +74,7 @@ export const Inner = () => {
     >
       <div className="flex items-center justify-between gap-base border-b border-neutral-border px-wide py-base">
         <Typography variant="title" size="large" aria-hidden>
-          Import Data
+          {t("projects.import.modalTitle")}
         </Typography>
 
         <Space>
@@ -82,18 +84,18 @@ export const Inner = () => {
             look="outlined"
             waiting={waiting}
             onClick={onCancel}
-            aria-label="Cancel import"
+            aria-label={t("projects.import.cancelAria")}
           >
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button
             size="small"
             onClick={onFinish}
             waiting={waiting || uploading}
             disabled={uploadDisabled}
-            aria-label="Finish import"
+            aria-label={t("projects.import.finishAria")}
           >
-            Import
+            {t("projects.import.importButton")}
           </Button>
         </Space>
       </div>

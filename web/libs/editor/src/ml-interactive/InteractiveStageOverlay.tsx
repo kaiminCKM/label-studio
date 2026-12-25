@@ -20,6 +20,7 @@ import Konva from "konva";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Spinner } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 
 import { makeInteractiveController } from "./controller";
 import { acceptInteractiveMask } from "./actions";
@@ -40,6 +41,7 @@ interface InteractiveStageOverlayProps {
 }
 
 export const InteractiveStageOverlay = observer(({ control, binding, labelSource }: InteractiveStageOverlayProps) => {
+  const t = useT();
   // A stable controller wrapping the MST control. Must be stable (same
   // object across renders) so the primitives' effect deps don't churn;
   // mobx getters on the wrapper are what provide reactivity.
@@ -377,7 +379,9 @@ export const InteractiveStageOverlay = observer(({ control, binding, labelSource
           }}
         >
           <Spinner size="small" />
-          <span>{controller.isTracking ? "Tracking…" : "Processing…"}</span>
+          <span>
+            {controller.isTracking ? t("editor.panels.statusTrackingEllipsis") : t("editor.panels.statusProcessing")}
+          </span>
         </div>
       )}
 
@@ -419,8 +423,8 @@ export const InteractiveStageOverlay = observer(({ control, binding, labelSource
             type="button"
             key={i}
             data-sa-point="true"
-            aria-label={p.positive ? "Remove positive prompt" : "Remove negative prompt"}
-            title="Click to remove"
+            aria-label={p.positive ? t("editor.panels.removePositivePrompt") : t("editor.panels.removeNegativePrompt")}
+            title={t("editor.panels.clickToRemove")}
             onMouseDown={(e) => {
               // Left-click only — right-click should fall through to the
               // browser's default context menu rather than removing the

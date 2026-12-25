@@ -1,5 +1,6 @@
 import { observer } from "mobx-react";
 import { type FC, useCallback, useEffect, useMemo, useState } from "react";
+import { useT } from "@humansignal/core";
 import { cn } from "../../../utils/bem";
 import { PanelBase, type PanelProps } from "../PanelBase";
 import { OutlinerTree } from "./OutlinerTree";
@@ -27,6 +28,7 @@ const OutlinerFFClasses: string[] = [];
 OutlinerFFClasses.push("ff_hide_all_regions");
 
 const OutlinerPanelComponent: FC<OutlinerPanelProps> = ({ regions, ...props }) => {
+  const t = useT();
   const [group, setGroup] = useState<GroupingOptions>(regions.group);
   const onOrderingChange = useCallback(
     (value: OrderingOptions) => {
@@ -57,7 +59,7 @@ const OutlinerPanelComponent: FC<OutlinerPanelProps> = ({ regions, ...props }) =
   regions.setGrouping(group);
 
   return (
-    <PanelBase {...props} name="outliner" mix={OutlinerFFClasses} title="Outliner">
+    <PanelBase {...props} name="outliner" mix={OutlinerFFClasses} title={t("editor.panels.outliner")}>
       <ViewControls
         ordering={regions.sort}
         regions={regions}
@@ -110,24 +112,33 @@ const OutlinerStandAlone: FC<OutlinerPanelProps> = ({ regions }) => {
   );
 };
 
-const OutlinerEmptyState = () => (
-  <EmptyState
-    icon={<IconLsLabeling width={24} height={24} />}
-    header="Labeled regions will appear here"
-    description={
-      <>
-        <span>
-          Start labeling and track your results
-          <br />
-          using this panel
-        </span>
-      </>
-    }
-    learnMore={{ href: getDocsUrl("guide/labeling"), text: "Learn more", testId: "regions-panel-learn-more" }}
-  />
-);
+const OutlinerEmptyState = () => {
+  const t = useT();
+
+  return (
+    <EmptyState
+      icon={<IconLsLabeling width={24} height={24} />}
+      header={t("editor.toolbar.labeledRegionsEmptyTitle")}
+      description={
+        <>
+          <span>
+            {t("editor.toolbar.emptyRegionHintLine1")}
+            <br />
+            {t("editor.toolbar.emptyRegionHintLine2")}
+          </span>
+        </>
+      }
+      learnMore={{
+        href: getDocsUrl("guide/labeling"),
+        text: t("editor.toolbar.learnMore"),
+        testId: "regions-panel-learn-more",
+      }}
+    />
+  );
+};
 
 const OutlinerTreeComponent: FC<OutlinerTreeComponentProps> = observer(({ regions }) => {
+  const t = useT();
   const allRegionsHidden = regions?.regions?.length > 0 && regions?.filter?.length === 0;
   const hasClassifications = regions?.classificationAreas?.length > 0;
   const hasContent = regions?.regions?.length > 0 || hasClassifications;
@@ -143,9 +154,11 @@ const OutlinerTreeComponent: FC<OutlinerTreeComponentProps> = observer(({ region
       {allRegionsHidden && !hasClassifications ? (
         <div className={cn("filters-info").toClassName()}>
           <IconInfo width={21} height={20} />
-          <div className={cn("filters-info").elem("filters-title").toClassName()}>All regions hidden</div>
+          <div className={cn("filters-info").elem("filters-title").toClassName()}>
+            {t("editor.toolbar.allRegionsHidden")}
+          </div>
           <div className={cn("filters-info").elem("filters-description").toClassName()}>
-            Adjust or remove the filters to view
+            {t("editor.toolbar.adjustFiltersToView")}
           </div>
         </div>
       ) : hasContent ? (
@@ -157,10 +170,10 @@ const OutlinerTreeComponent: FC<OutlinerTreeComponentProps> = observer(({ region
                 <div className={cn("filters-info").toClassName()}>
                   <IconInfo width={21} height={20} />
                   <div className={cn("filters-info").elem("filters-title").toClassName()}>
-                    There {hiddenRegions === 1 ? "is" : "are"} {hiddenRegions} hidden region{hiddenRegions > 1 && "s"}
+                    {t("editor.toolbar.hiddenRegions", { count: hiddenRegions })}
                   </div>
                   <div className={cn("filters-info").elem("filters-description").toClassName()}>
-                    Adjust or remove filters to view
+                    {t("editor.toolbar.adjustFiltersToViewShort")}
                   </div>
                 </div>
               )

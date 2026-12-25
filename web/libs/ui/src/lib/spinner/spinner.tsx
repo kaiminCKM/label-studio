@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { useT } from "@humansignal/core";
 import styles from "./spinner.module.css";
 import { cn } from "@humansignal/shad/utils";
 
@@ -32,13 +33,15 @@ export type SpinnerProps = SpinnerBaseProps &
       }
   );
 
-export const Spinner = ({ className, size = "medium", fill = false, label = "Loading", showLabel }: SpinnerProps) => {
+export const Spinner = ({ className, size = "medium", fill = false, label, showLabel }: SpinnerProps) => {
+  const t = useT();
+  const resolvedLabel = label ?? t("ui.loadingLabel");
   const style = { "--spinner-size": `${SPINNER_SIZES[size] ?? SPINNER_SIZES.medium}px` } as CSSProperties;
 
   return (
     <div
       role="status"
-      aria-label={label}
+      aria-label={resolvedLabel}
       data-testid="spinner"
       className={cn(styles.spinner, fill && styles.fill, className)}
       style={style}
@@ -53,7 +56,7 @@ export const Spinner = ({ className, size = "medium", fill = false, label = "Loa
       </div>
       {showLabel && size === "small" ? (
         <span className={styles.label} aria-hidden="true">
-          {label}
+          {resolvedLabel}
         </span>
       ) : null}
     </div>

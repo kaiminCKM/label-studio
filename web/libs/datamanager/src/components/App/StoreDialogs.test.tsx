@@ -1,3 +1,4 @@
+import { setLocale } from "@humansignal/core";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { action, observable } from "mobx";
 import * as ReactDomClient from "react-dom/client";
@@ -24,6 +25,8 @@ const createStore = () => {
   );
   return store;
 };
+
+beforeEach(() => setLocale("en-US"));
 
 describe("StoreDialogs", () => {
   it("renders nothing until the store asks", () => {

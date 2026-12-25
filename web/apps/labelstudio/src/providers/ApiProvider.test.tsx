@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import * as sameOriginFetchModule from "@humansignal/core/lib/api-proxy/same-origin-fetch";
 import { useStepUp } from "@humansignal/app-common/components/step-up/step-up-provider";
 import * as uiModule from "@humansignal/ui";
-import type { ApiContextType } from "@humansignal/core";
+import { setLocale, type ApiContextType } from "@humansignal/core";
 import { ApiProvider, useAPI } from "./ApiProvider";
 
 const serverError = (detail: string, status = 500, response: Record<string, unknown> = {}) => {
@@ -33,6 +33,7 @@ describe("ApiProvider", () => {
     });
 
   beforeEach(() => {
+    setLocale("en-US");
     showToast = mock();
     spyOn(uiModule, "useToast").mockReturnValue({ show: showToast } as never);
   });

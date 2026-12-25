@@ -11,6 +11,7 @@
 
 import type { ConfirmDialogContent } from "@humansignal/ui";
 import { IconWarning } from "@humansignal/icons";
+import { t, useT } from "@humansignal/core";
 import { sameOriginFetch } from "@humansignal/core/lib/api-proxy/same-origin-fetch";
 import type { AnnotatorInfo, DimensionInfo, GroundTruthCell, RawResult, SummaryAnnotation } from "./types";
 import type { GroundTruthSummary } from "./use-ground-truth";
@@ -136,18 +137,22 @@ interface DialogBodyProps {
   reviewerName: string;
 }
 
-const DialogBody = ({ reviewerName }: DialogBodyProps) => (
-  <div className="text-label-small text-neutral-content-subtle space-y-tighter">
-    <p className="flex items-center gap-tight">
-      <IconWarning width={16} height={16} className="text-warning-content flex-shrink-0" />A new annotation will be
-      created and marked as ground truth.
-    </p>
-    <div className="flex items-center gap-tight">
-      <span className="font-semibold text-neutral-content">Annotator:</span>
-      <span>{reviewerName}</span>
+const DialogBody = ({ reviewerName }: DialogBodyProps) => {
+  const translate = useT();
+
+  return (
+    <div className="text-label-small text-neutral-content-subtle space-y-tighter">
+      <p className="flex items-center gap-tight">
+        <IconWarning width={16} height={16} className="text-warning-content flex-shrink-0" />
+        {translate("editor.panels.gtCreateNote")}
+      </p>
+      <div className="flex items-center gap-tight">
+        <span className="font-semibold text-neutral-content">{translate("editor.panels.annotatorLabel")}</span>
+        <span>{reviewerName}</span>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 // ---------------------------------------------------------------------------
 // The confirmation, rendered by the caller with ConfirmDialog
@@ -184,7 +189,7 @@ export function commitGroundTruthConfirmation({
       }
     : null;
 
-  const reviewerName = reviewer?.displayName ?? "Unknown";
+  const reviewerName = reviewer?.displayName ?? t("editor.panels.unknown");
 
   const buildPayload = (): GroundTruthPayload => ({
     taskId,
@@ -198,10 +203,10 @@ export function commitGroundTruthConfirmation({
   });
 
   return {
-    title: "Create Ground Truth",
+    title: t("editor.panels.createGroundTruth"),
     children: <DialogBody reviewerName={reviewerName} />,
-    okText: "Confirm",
-    cancelText: "Cancel",
+    okText: t("common.confirm"),
+    cancelText: t("common.cancel"),
     onOk: () => {
       onCommit(buildPayload());
     },

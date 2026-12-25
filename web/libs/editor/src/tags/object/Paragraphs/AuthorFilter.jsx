@@ -4,12 +4,14 @@ import { Select } from "@humansignal/ui";
 import ColorScheme from "pleasejs";
 import Utils from "../../../utils";
 import styles from "./Paragraphs.module.css";
+import { useT } from "@humansignal/core";
 
 const AuthorTag = ({ name, selected }) => {
+  const t = useT();
   const itemStyle = { border: `2px solid ${Utils.Colors.convertToRGBA(ColorScheme.make_color({ seed: name })[0])}` };
 
   if (name === "all") {
-    return <>Show all authors</>;
+    return <>{t("editor.actions.showAllAuthors")}</>;
   }
 
   return (
@@ -35,7 +37,11 @@ const _renderMultipleSelected = (selected) => {
 };
 
 export const AuthorFilter = observer(({ item, onChange }) => {
-  const placeholder = useMemo(() => <span className={styles.authorFilter__placeholder}>Show all authors</span>, []);
+  const t = useT();
+  const placeholder = useMemo(
+    () => <span className={styles.authorFilter__placeholder}>{t("editor.actions.showAllAuthors")}</span>,
+    [t],
+  );
   const initialValue = "all";
   const options = useMemo(() => {
     const authorOptions = item._value

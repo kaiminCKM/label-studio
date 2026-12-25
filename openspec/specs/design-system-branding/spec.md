@@ -137,13 +137,13 @@
 
 - **GIVEN** 本地开发环境可运行主应用
 - **WHEN** 截取品牌与通用组件示例
-- **THEN** `docs/roadmap/screenshots/` 下存在至少 6 张 `T02-设计系统-*.png` 文件，覆盖 logo、指标卡、筛选栏、表格、标签、弹窗六类组件级示例
+- **THEN** `docs/roadmaps/maizhishu/screenshots/` 下存在至少 6 张 `T02-设计系统-*.png` 文件，覆盖 logo、指标卡、筛选栏、表格、标签、弹窗六类组件级示例
 - **AND** 截图为本地真实运行界面（非 `screenshots/` 原型图），文件名可辨识对应组件类别
 
 #### Scenario: S15 任务文档与变更记录同步
 
 - **GIVEN** 实现与截图完成
 - **WHEN** 检查任务文档与记录文件
-- **THEN** `docs/roadmap/tasks/T02-设计系统与品牌视觉换新.md` 顶部状态标为「已完成」（或实施中按实际状态），并在第 6 节记录实际验证命令结果与截图文件名
+- **THEN** `docs/roadmaps/maizhishu/tasks/T02-设计系统与品牌视觉换新.md` 顶部状态标为「已完成」（或实施中按实际状态），并在第 6 节记录实际验证命令结果与截图文件名
 - **AND** `.codebuddy/changelog.md` 已按五段式登记 `web/libs/ui/src/tokens/**`、`web/design-tokens.json` 等谨慎区改动的影响范围与回滚方式
 - **AND** 新增文件已执行 `git add`（不自动 commit / push）

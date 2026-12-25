@@ -5,11 +5,13 @@ import { Pagination } from "../../../components";
 import { usePage, usePageSize } from "../../../components/Pagination/Pagination";
 import { useAPI } from "../../../providers/ApiProvider";
 import { cn } from "../../../utils/bem";
+import { useT } from "@humansignal/core";
 import { isDefined } from "../../../utils/helpers";
 import "./PeopleList.prefix.css";
 import { CopyableTooltip } from "../../../components/CopyableTooltip/CopyableTooltip";
 
 export const PeopleList = ({ onSelect, selectedUser, defaultSelected }) => {
+  const t = useT();
   const api = useAPI();
   const [usersList, setUsersList] = useState();
   const [currentPage] = usePage("page", 1);
@@ -63,9 +65,15 @@ export const PeopleList = ({ onSelect, selectedUser, defaultSelected }) => {
             <div className={cn("people-list").elem("users").toClassName()}>
               <div className={cn("people-list").elem("header").toClassName()}>
                 <div className={cn("people-list").elem("column").mix("avatar").toClassName()} />
-                <div className={cn("people-list").elem("column").mix("email").toClassName()}>Email</div>
-                <div className={cn("people-list").elem("column").mix("name").toClassName()}>Name</div>
-                <div className={cn("people-list").elem("column").mix("last-activity").toClassName()}>Last Activity</div>
+                <div className={cn("people-list").elem("column").mix("email").toClassName()}>
+                  {t("organization.people.email")}
+                </div>
+                <div className={cn("people-list").elem("column").mix("name").toClassName()}>
+                  {t("organization.people.name")}
+                </div>
+                <div className={cn("people-list").elem("column").mix("last-activity").toClassName()}>
+                  {t("organization.people.lastActivity")}
+                </div>
               </div>
               <div className={cn("people-list").elem("body").toClassName()}>
                 {usersList.map(({ user }) => {

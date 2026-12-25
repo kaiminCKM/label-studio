@@ -1,5 +1,9 @@
+from datetime import timedelta
 from unittest.mock import patch
 
+from data_export.models import ConvertedFormat, Export
+from data_import.models import FileUpload
+from django.core.files.base import ContentFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -9,6 +13,7 @@ from organizations.tests.factories import OrganizationFactory
 from projects.api import ProjectListAPI
 from projects.models import Project, ProjectManager, ProjectQuerySetWithFSM
 from projects.tests.factories import ProjectFactory
+from rbac.tests.helpers import make_member_with_role
 from rest_framework.test import APIClient, APIRequestFactory, APITestCase, force_authenticate
 from tasks.models import Task
 from tasks.tests.factories import AnnotationFactory, PredictionFactory, TaskFactory
@@ -226,6 +231,127 @@ class TestProjectAnnotatorsAPI(APITestCase):
 
         assert response.status_code == 200
         assert [user['id'] for user in response.json()] == [visible.id]
+
+
+class TestProjectDashboardAPI(APITestCase):
+    def setUp(self):
+        self.project = ProjectFactory()
+        self.user = make_member_with_role(self.project.organization, 'manager')
+        self.client.force_authenticate(user=self.user)
+        self.other_project = ProjectFactory()
+
+    def test_task_trend_has_fourteen_utc_buckets_and_ignores_updates(self):
+        now = timezone.now()
+        recent_task = TaskFactory(project=self.project)
+        Task.objects.filter(pk=recent_task.pk).update(
+            created_at=now - timedelta(days=3),
+            updated_at=now - timedelta(days=3),
+        )
+        old_task = TaskFactory(project=self.project)
+        Task.objects.filter(pk=old_task.pk).update(
+            created_at=now - timedelta(days=20),
+            updated_at=now - timedelta(hours=1),
+        )
+        foreign_task = TaskFactory(project=self.other_project)
+        Task.objects.filter(pk=foreign_task.pk).update(created_at=now - timedelta(days=3))
+
+        response = self.client.get(reverse('projects:api:project-dashboard'))
+
+        assert response.status_code == 200
+        trend = response.json()['task_trend']
+        assert len(trend) == 14
+        assert trend[-4]['count'] == 1
+        assert sum(item['count'] for item in trend) == 1
+        assert trend[0]['date'] < trend[-1]['date']
+
+    def test_dashboard_metrics_are_scoped_to_active_organization(self):
+        TaskFactory(project=self.project, is_labeled=True)
+        TaskFactory(project=self.project, is_labeled=False)
+        TaskFactory(project=self.other_project, is_labeled=True)
+
+        response = self.client.get(reverse('projects:api:project-dashboard'))
+
+        assert response.status_code == 200
+        metrics = response.json()['metrics']
+        assert metrics['project_count'] == 1
+        assert metrics['task_count'] == 2
+        assert metrics['completed_task_count'] == 1
+        assert metrics['completion_rate'] == 50.0
+        assert len(response.json()['recent_projects']) == 1
+        assert response.json()['recent_projects'][0]['status'] == '进行中'
+
+    def test_dashboard_rejects_unauthenticated_requests(self):
+        self.client.force_authenticate(user=None)
+
+        response = self.client.get(reverse('projects:api:project-dashboard'))
+
+        assert response.status_code == 401
+        assert 'metrics' not in response.json()
+
+    def test_dashboard_requires_dashboard_view_permission(self):
+        unassigned_user = UserFactory(active_organization=self.project.organization)
+        self.client.force_authenticate(user=unassigned_user)
+
+        response = self.client.get(reverse('projects:api:project-dashboard'))
+
+        assert response.status_code == 403
+        assert 'metrics' not in response.json()
+
+    def test_active_projects_recent_six_status_and_storage_ignore_foreign_organization(self):
+        now = timezone.now()
+        active_recent = ProjectFactory(organization=self.project.organization, title='active recent')
+        active_config_only = ProjectFactory(organization=self.project.organization, title='config updated only')
+        completed = ProjectFactory(organization=self.project.organization, title='completed')
+        projects = [
+            ProjectFactory(organization=self.project.organization, title=f'p{index}')
+            for index in range(5)
+        ]
+        all_projects = [active_recent, active_config_only, completed, *projects]
+        for index, project in enumerate(all_projects, start=1):
+            Project.objects.filter(pk=project.pk).update(created_at=now - timedelta(minutes=index))
+        Project.objects.filter(pk=self.project.pk).update(created_at=now)
+
+        stale = TaskFactory(project=active_config_only, is_labeled=False)
+        Task.objects.filter(pk=stale.pk).update(updated_at=now - timedelta(days=15))
+        recent = TaskFactory(project=active_recent, is_labeled=True)
+        Task.objects.filter(pk=recent.pk).update(updated_at=now - timedelta(days=13), created_at=now - timedelta(days=2))
+        TaskFactory(project=completed, is_labeled=True)
+        TaskFactory(project=self.other_project, is_labeled=True)
+
+        upload = FileUpload.objects.create(user=self.user, project=self.project)
+        upload.file.save('size.txt', ContentFile(b'1234567'), save=True)
+        upload.file_size = 7
+        upload.save(update_fields=['file_size'])
+        foreign_upload = FileUpload.objects.create(user=self.other_project.created_by, project=self.other_project)
+        foreign_upload.file.save('foreign.txt', ContentFile(b'1234567890123'), save=True)
+        foreign_upload.file_size = 13
+        foreign_upload.save(update_fields=['file_size'])
+        export = Export.objects.create(project=self.project, created_by=self.user)
+        Export.objects.filter(pk=export.pk).update(file_size=11, file='export.csv')
+        converted = ConvertedFormat.objects.create(export=export, project=self.project, export_type='CSV')
+        ConvertedFormat.objects.filter(pk=converted.pk).update(file_size=5, file='converted.csv')
+        foreign_export = Export.objects.create(project=self.other_project, created_by=self.other_project.created_by)
+        Export.objects.filter(pk=foreign_export.pk).update(file_size=100, file='foreign-export.csv')
+
+        Project.objects.filter(pk=active_config_only.pk).update(updated_at=now)
+
+        response = self.client.get(reverse('projects:api:project-dashboard'))
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data['metrics']['active_project_count'] == 2
+        assert data['metrics']['storage_bytes'] == 7 + 11 + 5
+        assert data['metrics']['storage_file_count'] == 3
+        recent_projects = data['recent_projects']
+        assert len(recent_projects) == 6
+        assert [item['title'] for item in recent_projects] == [
+            self.project.title, 'active recent', 'config updated only', 'completed', 'p0', 'p1',
+        ]
+        statuses = {item['title']: item['status'] for item in recent_projects}
+        assert statuses['active recent'] == '已完成'
+        assert statuses['config updated only'] == '待标注'
+        assert statuses['completed'] == '已完成'
+        assert all(item['id'] != self.other_project.id for item in recent_projects)
 
 
 class TestProjectOrganizationIsReadOnly(APITestCase):

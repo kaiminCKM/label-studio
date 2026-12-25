@@ -5,6 +5,7 @@ import { isDefined } from "../../../utils/utils";
 import { BracketsCurlyIcon } from "@humansignal/icons";
 import { AutoSizerTable, Button, useContextMenu } from "@humansignal/ui";
 import "./Table.prefix.css";
+import { useT } from "@humansignal/core";
 import { TableCheckboxCell } from "./TableCheckbox";
 import { tableCN, TableContext } from "./TableContext";
 import { TableHead } from "./TableHead/TableHead";
@@ -66,6 +67,7 @@ export const Table = observer(
     ...props
   }) => {
     const tableHead = useRef();
+    const t = useT();
     const sharedColumnOrder = isActive(FF_DM_SHARED_COLUMN_ORDER);
     const projectColumnDefaults = isActive(FF_PROJECT_DM_COLUMN_DEFAULTS);
     const [localColOrder, setLocalColOrder] = useState(() => (sharedColumnOrder ? {} : readPersonalColumnOrder()));
@@ -118,10 +120,12 @@ export const Table = observer(
           indeterminate={selectedItems.isIndeterminate}
           onChange={() => props.onSelectAll()}
           className="select-all"
-          ariaLabel={`${selectedItems.isAllSelected ? "Unselect" : "Select"} all rows`}
+          ariaLabel={t(
+            selectedItems.isAllSelected ? "datamanager.table.unselectAllRows" : "datamanager.table.selectAllRows",
+          )}
         />
       );
-    }, [props.onSelectAll, selectedItems]);
+    }, [props.onSelectAll, selectedItems, t]);
 
     const rowCheckBoxCell = useCallback(
       ({ data: rowData }) => {
@@ -152,11 +156,13 @@ export const Table = observer(
               // Always remember last clicked for shift-click range
               lastClickedId.current = rowData.id;
             }}
-            ariaLabel={`${isChecked ? "Unselect" : "Select"} Task ${rowData.id}`}
+            ariaLabel={t(isChecked ? "datamanager.table.unselectTask" : "datamanager.table.selectTask", {
+              id: rowData.id,
+            })}
           />
         );
       },
-      [props.onSelectRow, selectedItems, data, onRangeSelect],
+      [props.onSelectRow, selectedItems, data, onRangeSelect, t],
     );
 
     const columns = prepareColumns(props.columns, props.hiddenColumns);
@@ -213,7 +219,7 @@ export const Table = observer(
             className="w-6 p-0 text-primary-content hover:text-primary-content-hover"
             onClick={() => setSourceTask({ task: out, onTaskLoad })}
             leading={<BracketsCurlyIcon size={20} className="w-5 h-5 shrink-0" />}
-            tooltip="View Task Source"
+            tooltip={t("datamanager.table.viewTaskSource")}
             data-testid="view-task-source"
           />
         );
@@ -329,15 +335,15 @@ export const Table = observer(
         <div className={cn("table-toolbar").mod({ visible: toolbarVisible }).toClassName()}>
           <FieldsButton
             multiSelect={true}
-            title={"Columns"}
+            title={t("datamanager.table.columns")}
             size="small"
-            tooltip={"Customize Columns"}
+            tooltip={t("datamanager.table.customizeColumns")}
             data-testid="columns-picker-quickview"
           />
           <DensityToggle size="small" onChange={onDensityChange} data-testid="density-toggle-quickview" />
         </div>
       );
-    }, [toolbarVisible, onDensityChange]);
+    }, [toolbarVisible, onDensityChange, t]);
 
     const renderTableHeader = useCallback(
       ({ style }) => (

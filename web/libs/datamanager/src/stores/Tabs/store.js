@@ -7,7 +7,7 @@ import { Tab } from "./tab";
 import { TabColumn } from "./tab_column";
 import { TabFilterType } from "./tab_filter_type";
 import { TabHiddenColumns } from "./tab_hidden_columns";
-import { serializeJsonForUrl, deserializeJsonFromUrl } from "@humansignal/core";
+import { serializeJsonForUrl, deserializeJsonFromUrl, t } from "@humansignal/core";
 import { FF_PROJECT_DM_COLUMN_DEFAULTS, isActive } from "@humansignal/core/lib/utils/feature-flags";
 import { isEmpty } from "../../utils/helpers";
 import { projectDefaultsForNewTab } from "./project_column_defaults";
@@ -106,7 +106,7 @@ const lockedViewResponseMessage = (result) => {
   const detail = result?.response?.detail;
 
   if (status === 409 || code === "view_locked") {
-    return typeof detail === "string" ? detail : "This tab has been locked. Refresh to see the latest tab settings.";
+    return typeof detail === "string" ? detail : t("datamanager.tabs.lockedResponse");
   }
   return null;
 };
@@ -115,9 +115,7 @@ const lockedViewResponseMessage = (result) => {
 export const raceConditionLockToastMessage = (result, canManageLock = true) => {
   const lockedByName = canManageLock ? result.locked_by?.name || result.locked_by?.email : null;
 
-  return lockedByName
-    ? `This tab was locked by ${lockedByName}. Your changes could not be saved.`
-    : "This tab was locked. Your changes could not be saved.";
+  return lockedByName ? t("datamanager.tabs.raceLockedBy", { name: lockedByName }) : t("datamanager.tabs.raceLocked");
 };
 
 const serverViewSnapshot = (view, columns, response) => {
@@ -144,18 +142,16 @@ const createNameCopy = (name) => {
     newName = newName.replace(matcher, (...match) => {
       const num = match[2];
 
-      if (num) return `Copy (${Number(num) + 1})`;
+      if (num) return t("datamanager.tabs.copyNumbered", { number: Number(num) + 1 });
 
-      return "Copy (2)";
+      return t("datamanager.tabs.copyNumbered", { number: 2 });
     });
   } else {
-    newName += " Copy";
+    newName += t("datamanager.tabs.copySuffix");
   }
 
   return newName;
 };
-
-const ORDERING_NOTICE = "This tab is sorted by a column you can't see, so that sort isn't applied.";
 
 function notifyUnavailableOrdering(view) {
   if (!view?.ordering?.length) return;
@@ -169,7 +165,7 @@ function notifyUnavailableOrdering(view) {
   const noticeKey = noticeKeyForView(view);
   if (notices?.has(noticeKey)) return;
   notices?.add(noticeKey);
-  view.root?.SDK?.invoke("toast", { message: ORDERING_NOTICE, type: "info" });
+  view.root?.SDK?.invoke("toast", { message: t("datamanager.tabs.orderingHidden"), type: "info" });
 }
 
 export const TabStore = types
@@ -429,7 +425,7 @@ export const TabStore = types
 
       self.views.push({
         id: 0,
-        title: "Default",
+        title: t("datamanager.tabs.default"),
         hiddenColumns,
         ...(projectDefaults.columnOrder ? { columnOrder: projectDefaults.columnOrder } : {}),
       });
@@ -502,10 +498,7 @@ export const TabStore = types
         view.snapshot = null;
         const detail = result?.response?.detail;
         root.SDK.invoke("toast", {
-          message:
-            typeof detail === "string"
-              ? detail
-              : "This tab could not be saved. Your filters or other changes were not stored.",
+          message: typeof detail === "string" ? detail : t("datamanager.tabs.saveFailed"),
           type: "error",
         });
         return view;
@@ -586,7 +579,7 @@ export const TabStore = types
         view.setLockState(previousLocked);
         const detail = result?.response?.detail;
         root.SDK.invoke("toast", {
-          message: typeof detail === "string" ? detail : "Unable to update the tab lock.",
+          message: typeof detail === "string" ? detail : t("datamanager.tabs.updateLockFailed"),
           type: "error",
         });
         return view;
@@ -618,7 +611,7 @@ export const TabStore = types
         // Revert the local reorder so the UI matches the server state
         const [reinserted] = self.views.splice(destination, 1);
         self.views.splice(source, 0, getSnapshot(reinserted));
-        root.SDK.invoke("toast", { message: "Unable to save tab order.", type: "error" });
+        root.SDK.invoke("toast", { message: t("datamanager.tabs.saveOrderFailed"), type: "error" });
       }
     }),
     duplicateView: flow(function* (view) {

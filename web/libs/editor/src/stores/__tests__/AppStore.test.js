@@ -4,6 +4,9 @@
  */
 import InfoModal from "../../components/Infomodal/Infomodal";
 import keymaster from "keymaster";
+import { setLocale } from "@humansignal/core";
+
+setLocale("en-US");
 if (typeof globalThis.structuredClone === "undefined") {
   globalThis.structuredClone = (obj) => JSON.parse(JSON.stringify(obj));
 }

@@ -2,6 +2,7 @@ import React from "react";
 import * as d3 from "d3";
 import { inject, observer } from "mobx-react";
 import { getEnv, getRoot, getType, types, isAlive, flow } from "mobx-state-tree";
+import { t, useT } from "@humansignal/core";
 import { throttle } from "@humansignal/core/lib/utils/lodash-replacements";
 import { Spinner } from "@humansignal/ui";
 
@@ -23,7 +24,7 @@ import { AnnotationMixin } from "../../mixins/AnnotationMixin";
 import PersistentStateMixin from "../../mixins/PersistentState";
 import { SyncableMixin } from "../../mixins/Syncable";
 import { parseCSV, parseValue, tryToParseJSON } from "../../utils/data";
-import { fixMobxObserve } from "../../utils/utilities";
+import { escapeHtml, fixMobxObserve } from "../../utils/utilities";
 import { Hotkey } from "../../core/Hotkey";
 
 import "./TimeSeries/MultiChannel";
@@ -301,12 +302,14 @@ const Model = types
         // Require a timeformat for non numeric values
       } else if (!self.timeformat && isNaN(data[self.keyColumn][0])) {
         const message = [
-          `Looks like your <b>timeColumn</b> (${self.timecolumn}) contains non-numbers.`,
-          "You have to use <b>timeFormat</b> parameter if your values are datetimes.",
-          `First wrong values: ${data[self.keyColumn].slice(0, 3).join(", ")}`,
-          `<a href="${
-            getEnv(self).messages.URL_TAGS_DOCS
-          }/timeseries.html#Parameters" target="_blank">Read Documentation</a> for details.`,
+          t("editor.errors.timeseriesTimeColumnNonNumbers", { column: escapeHtml(self.timecolumn) }),
+          t("editor.errors.timeseriesTimeFormatRequired"),
+          t("editor.errors.timeseriesFirstWrongValues", {
+            values: escapeHtml(data[self.keyColumn].slice(0, 3).join(", ")),
+          }),
+          t("editor.errors.timeseriesReadDocsLink", {
+            docsUrl: `${getEnv(self).messages.URL_TAGS_DOCS}/timeseries.html#Parameters`,
+          }),
         ];
 
         throw new Error(message.join("<br/>"));
@@ -374,11 +377,11 @@ const Model = types
 
             throw new Error(
               [
-                `<b>timeColumn</b> (${self.timecolumn}) must be incremental and sequentially ordered.`,
-                `First wrong values: ${nonSeqValues.join(", ")}`,
-                `<br/><a href="${
-                  getEnv(self).messages.URL_TAGS_DOCS
-                }/timeseries.html" target="_blank">Read Documentation</a> for details.`,
+                t("editor.errors.timeseriesTimeColumnNonSequential", { column: escapeHtml(self.timecolumn) }),
+                t("editor.errors.timeseriesFirstWrongValues", { values: escapeHtml(nonSeqValues.join(", ")) }),
+                `<br/>${t("editor.errors.timeseriesReadDocsLink", {
+                  docsUrl: `${getEnv(self).messages.URL_TAGS_DOCS}/timeseries.html`,
+                })}`,
               ].join("<br/>"),
             );
           }
@@ -390,25 +393,25 @@ const Model = types
         const failedValues = timestamps.slice(0, 3).filter((t) => t === null || t === 0 || isNaN(t));
         if (failedValues.length >= 2) {
           const message = [
-            `<b>timeColumn</b> (${self.timecolumn}) cannot be parsed.`,
-            `First wrong values: ${data[self.keyColumn].slice(0, 3).join(", ")}`,
+            t("editor.errors.timeseriesTimeColumnUnparsable", { column: escapeHtml(self.timecolumn) }),
+            t("editor.errors.timeseriesFirstWrongValues", {
+              values: escapeHtml(data[self.keyColumn].slice(0, 3).join(", ")),
+            }),
           ];
 
           if (self.timeformat) {
-            message.push(`Your <b>timeFormat</b>: ${self.timeformat}. It should be compatible with these values.`);
+            message.push(t("editor.errors.timeseriesTimeFormatMismatch", { format: escapeHtml(self.timeformat) }));
 
             if (self.timeformat.includes("%f")) {
-              message.push(
-                "<b>Note:</b> %f (microseconds) is not supported by D3. Use %L (milliseconds) instead and convert your data to 3-digit milliseconds.",
-              );
+              message.push(t("editor.errors.timeseriesMicrosecondsNotSupported"));
             }
           } else {
-            message.push("You have to use <b>timeFormat</b> parameter if your values are datetimes.");
+            message.push(t("editor.errors.timeseriesTimeFormatRequired"));
           }
           message.push(
-            `<br/><a href="${
-              getEnv(self).messages.URL_TAGS_DOCS
-            }/timeseries.html#Parameters" target="_blank">Read Documentation</a> for details.`,
+            `<br/>${t("editor.errors.timeseriesReadDocsLink", {
+              docsUrl: `${getEnv(self).messages.URL_TAGS_DOCS}/timeseries.html#Parameters`,
+            })}`,
           );
           throw new Error(message.join("<br/>"));
         }
@@ -742,7 +745,7 @@ const Model = types
       }
 
       if (!self.value) {
-        const message = `Attribute <b>value</b> for <b>${self.name}</b> should be provided when <b>valuetype="url"</b>`;
+        const message = t("editor.errors.timeseriesValueRequired", { name: escapeHtml(self.name) });
 
         store.annotationStore.addErrors([errorBuilder.generalError(message)]);
         return;
@@ -750,7 +753,7 @@ const Model = types
       const url = parseValue(self.value, dataObj);
 
       if (!url || typeof url !== "string") {
-        const message = `Cannot find url in <b>${idFromValue(self.value)}</b> field of your task`;
+        const message = t("editor.errors.timeseriesUrlNotFound", { field: escapeHtml(idFromValue(self.value)) });
 
         store.annotationStore.addErrors([errorBuilder.generalError(message)]);
         return;
@@ -819,7 +822,10 @@ const Model = types
         self.setColumnNames(headers);
         yield self.updateValue(store);
       } catch (e) {
-        const message = `Problems with parsing CSV: ${e?.message || e}<br>URL: ${url}`;
+        const message = t("editor.errors.timeseriesCsvParseError", {
+          error: escapeHtml(String(e?.message || e)),
+          url: escapeHtml(url),
+        });
 
         store.annotationStore.addErrors([errorBuilder.generalError(message)]);
       }
@@ -845,10 +851,7 @@ const Model = types
       const times = data[self.keyColumn];
 
       if (!times) {
-        const message = [
-          `<b>${self.keyColumn}</b> not found in data.`,
-          'Use <b>valueType="url"</b> for data loading or column index for headless csv',
-        ].join(" ");
+        const message = t("editor.errors.timeseriesKeyColumnNotFound", { column: escapeHtml(self.keyColumn) });
 
         store.annotationStore.addErrors([errorBuilder.generalError(message)]);
         return;
@@ -1502,6 +1505,7 @@ const PAN_SMALL = 0.1; // 10% of view width
 const PAN_LARGE = 0.5; // 50% of view width
 
 const HtxTimeSeriesViewRTS = ({ item }) => {
+  const translate = useT();
   const ref = React.createRef();
 
   React.useEffect(() => {
@@ -1527,7 +1531,7 @@ const HtxTimeSeriesViewRTS = ({ item }) => {
   React.useEffect(() => {
     if (!item?.brushRange?.length) return;
 
-    const hotkeys = Hotkey("TimeSeries Navigation", "Time Series Navigation");
+    const hotkeys = Hotkey("TimeSeries Navigation", "editor.actions.hotkeysTimeSeriesNavigation");
 
     hotkeys.addNamed("ts:pan-left", () => item.panView(-PAN_SMALL));
     hotkeys.addNamed("ts:pan-right", () => item.panView(PAN_SMALL));
@@ -1543,7 +1547,7 @@ const HtxTimeSeriesViewRTS = ({ item }) => {
   if (!item?.brushRange?.length || !item.data) {
     return (
       <div className="flex h-[100px] flex-col">
-        <Spinner fill label="Loading time series" />
+        <Spinner fill label={translate("editor.actions.loadingTimeSeries")} />
       </div>
     );
   }

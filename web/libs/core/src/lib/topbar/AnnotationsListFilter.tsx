@@ -25,6 +25,7 @@ import {
 import { Badge, Button, Dropdown, Field, Message, Popover, Tooltip, type DropdownRef } from "@humansignal/ui";
 import { SegmentedControl } from "@humansignal/ui";
 import { cnb as cn } from "../utils/bem";
+import { formatNumber, t as translate, useT } from "../i18n";
 import {
   DEFAULT_ANNOTATIONS_LIST_FILTER,
   DEFAULT_ANNOTATIONS_LIST_STATUS_FILTERS,
@@ -55,24 +56,24 @@ export interface AnnotationsListFilterProps {
   onSortChange: (sort: AnnotationsListSortState) => void;
 }
 
-const BASE_STATUS_ROWS: { field: AnnotationsListStatusField; label: string }[] = [
-  { field: "draft", label: "Draft" },
-  { field: "groundTruth", label: "Ground Truth" },
-  { field: "skipped", label: "Skipped" },
-  { field: "unresolvedComments", label: "Unresolved comments" },
-  { field: "accepted", label: "Accepted" },
-  { field: "rejected", label: "Rejected" },
-  { field: "fixedAndAccepted", label: "Fix + Accepted" },
+const BASE_STATUS_ROWS: { field: AnnotationsListStatusField; labelKey: string }[] = [
+  { field: "draft", labelKey: "editor.toolbar.annotationHistoryDraft" },
+  { field: "groundTruth", labelKey: "editor.toolbar.groundTruth" },
+  { field: "skipped", labelKey: "editor.toolbar.skipped" },
+  { field: "unresolvedComments", labelKey: "editor.toolbar.unresolvedComments" },
+  { field: "accepted", labelKey: "editor.toolbar.annotationHistoryAccepted" },
+  { field: "rejected", labelKey: "editor.toolbar.annotationHistoryRejected" },
+  { field: "fixedAndAccepted", labelKey: "editor.toolbar.filterFixAndAccepted" },
 ];
 
-const STATUS_DISABLED_TOOLTIPS: Partial<Record<AnnotationsListStatusField, string>> = {
-  draft: "Only Annotations can be drafts.",
-  groundTruth: "Only Annotations can be Ground Truth.",
-  skipped: "Only Annotations can be skipped.",
-  unresolvedComments: "Only Annotations can have unresolved comments.",
-  accepted: "Only Annotations can be accepted.",
-  rejected: "Only Annotations can be rejected.",
-  fixedAndAccepted: "Only Annotations can be Fix + Accepted.",
+const STATUS_DISABLED_TOOLTIP_KEYS: Partial<Record<AnnotationsListStatusField, string>> = {
+  draft: "editor.toolbar.statusDraftDisabled",
+  groundTruth: "editor.toolbar.statusGroundTruthDisabled",
+  skipped: "editor.toolbar.statusSkippedDisabled",
+  unresolvedComments: "editor.toolbar.statusUnresolvedCommentsDisabled",
+  accepted: "editor.toolbar.statusAcceptedDisabled",
+  rejected: "editor.toolbar.statusRejectedDisabled",
+  fixedAndAccepted: "editor.toolbar.statusFixAndAcceptedDisabled",
 };
 
 function getVisibleStatusRows(enableReviewStatusFilters: boolean) {
@@ -84,34 +85,36 @@ function isReviewStatusField(field: AnnotationsListStatusField, enableReviewStat
   return !enableReviewStatusFilters && REVIEW_STATUS_FIELDS.includes(field);
 }
 
-const TYPE_FILTER_OPTIONS: { value: AnnotationsListTypeFilter; label: string }[] = [
-  { value: "all", label: "Any" },
-  { value: "annotation", label: "Annotations Only" },
-  { value: "prediction", label: "Predictions Only" },
+const TYPE_FILTER_OPTIONS: { value: AnnotationsListTypeFilter; labelKey: string }[] = [
+  { value: "all", labelKey: "editor.toolbar.filterAny" },
+  { value: "annotation", labelKey: "editor.toolbar.annotationsOnly" },
+  { value: "prediction", labelKey: "editor.toolbar.predictionsOnly" },
 ];
 
-const SORT_OPTIONS: { value: AnnotationsListSortField; label: string }[] = [
-  { value: "createdAt", label: "Created at" },
-  { value: "updatedAt", label: "Updated at" },
-  { value: "name", label: "Name" },
+const SORT_OPTIONS: { value: AnnotationsListSortField; labelKey: string }[] = [
+  { value: "createdAt", labelKey: "editor.toolbar.sortCreatedAt" },
+  { value: "updatedAt", labelKey: "editor.toolbar.sortUpdatedAt" },
+  { value: "name", labelKey: "editor.toolbar.sortName" },
 ];
 
 // ─── Filter tooltip helpers ────────────────────────────────────────────────
 
 function joinList(items: string[]): string {
   if (items.length === 1) return items[0];
-  if (items.length === 2) return `${items[0]} and ${items[1]}`;
-  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+  const separator = translate("editor.toolbar.filterListSeparator");
+  const conjunction = translate("editor.toolbar.filterListConjunction");
+  if (items.length === 2) return `${items[0]}${conjunction}${items[1]}`;
+  return `${items.slice(0, -1).join(separator)}${conjunction}${items[items.length - 1]}`;
 }
 
-const PRE_NOUN_LABELS: Partial<Record<AnnotationsListStatusField, string>> = {
-  draft: "draft",
-  groundTruth: "ground truth",
-  skipped: "skipped",
-  accepted: "accepted",
-  rejected: "rejected",
-  reviewed: "reviewed",
-  fixedAndAccepted: "fix + accepted",
+const PRE_NOUN_LABEL_KEYS: Partial<Record<AnnotationsListStatusField, string>> = {
+  draft: "editor.toolbar.filterAdjDraft",
+  groundTruth: "editor.toolbar.filterAdjGroundTruth",
+  skipped: "editor.toolbar.filterAdjSkipped",
+  accepted: "editor.toolbar.filterAdjAccepted",
+  rejected: "editor.toolbar.filterAdjRejected",
+  reviewed: "editor.toolbar.filterAdjReviewed",
+  fixedAndAccepted: "editor.toolbar.filterAdjFixAndAccepted",
 };
 
 function buildFilterSubject(
@@ -122,13 +125,15 @@ function buildFilterSubject(
   const bothEnabled = capabilities.enableAnnotations && capabilities.enablePredictions;
 
   if (!bothEnabled) {
-    return capabilities.enableAnnotations ? "annotations" : "predictions";
+    return capabilities.enableAnnotations
+      ? translate("editor.toolbar.filterSubjectAnnotations")
+      : translate("editor.toolbar.filterSubjectPredictions");
   }
-  if (type === "annotation") return "annotations only";
-  if (type === "prediction") return "predictions only";
+  if (type === "annotation") return translate("editor.toolbar.filterSubjectAnnotationsOnly");
+  if (type === "prediction") return translate("editor.toolbar.filterSubjectPredictionsOnly");
   // Status filters only apply to annotations, so predictions are implicitly excluded when active
-  if (statusFiltersActive) return "annotations";
-  return "annotations and predictions";
+  if (statusFiltersActive) return translate("editor.toolbar.filterSubjectAnnotations");
+  return translate("editor.toolbar.filterSubjectAnnotationsAndPredictions");
 }
 
 function buildFilterDescription(filter: FilterState, capabilities: AnnotationCapabilities): string {
@@ -140,20 +145,32 @@ function buildFilterDescription(filter: FilterState, capabilities: AnnotationCap
   const notList: string[] = [];
   let unresolvedPhrase: string | null = null;
 
-  for (const [field, label] of Object.entries(PRE_NOUN_LABELS) as [AnnotationsListStatusField, string][]) {
+  for (const [field, labelKey] of Object.entries(PRE_NOUN_LABEL_KEYS) as [AnnotationsListStatusField, string][]) {
     if (isReviewStatusField(field, enableReviewStatusFilters)) continue;
+    const label = translate(labelKey);
     if (statuses[field] === true) preNoun.push(label);
     else if (statuses[field] === false) notList.push(label);
   }
 
-  if (statuses.unresolvedComments === true) unresolvedPhrase = "with unresolved comments";
-  else if (statuses.unresolvedComments === false) unresolvedPhrase = "without unresolved comments";
+  if (statuses.unresolvedComments === true) {
+    unresolvedPhrase = translate("editor.toolbar.filterWithUnresolvedComments");
+  } else if (statuses.unresolvedComments === false) {
+    unresolvedPhrase = translate("editor.toolbar.filterWithoutUnresolvedComments");
+  }
 
   let desc = "";
-  if (preNoun.length > 0) desc += `${joinList(preNoun)} `;
-  desc += subject;
-  if (unresolvedPhrase) desc += ` ${unresolvedPhrase}`;
-  if (notList.length > 0) desc += ` that are not ${joinList(notList)}`;
+  if (preNoun.length > 0) {
+    desc = translate("editor.toolbar.filterDescriptionPrefix", {
+      modifiers: joinList(preNoun),
+      subject,
+    });
+  } else {
+    desc = subject;
+  }
+  if (unresolvedPhrase) desc += translate("editor.toolbar.filterDescriptionUnresolved", { phrase: unresolvedPhrase });
+  if (notList.length > 0) {
+    desc += translate("editor.toolbar.filterDescriptionExcluding", { items: joinList(notList) });
+  }
 
   return desc;
 }
@@ -167,19 +184,22 @@ function buildFilterTooltip(
   const { statuses } = filter;
   const statusFiltersActive = hasActiveStatusFilters(statuses);
   const hasActive = statusFiltersActive || filter.type !== "all";
-  if (!hasActive) return "Filter Results";
+  if (!hasActive) return translate("editor.toolbar.filterResults");
 
   const description = buildFilterDescription(filter, capabilities);
-  let sentence = `Showing ${description}`;
+  let sentence = translate("editor.toolbar.filterTooltipShowing", { description });
 
   if (totalCount > 0) {
-    sentence += ` — ${filteredMatchCount} of ${totalCount} results`;
+    sentence += translate("editor.toolbar.filterTooltipResultsCount", {
+      matched: formatNumber(filteredMatchCount),
+      total: formatNumber(totalCount),
+    });
   }
 
   sentence += ".";
 
   if (capabilities.enablePredictions && filter.type === "all" && statusFiltersActive) {
-    sentence += " Predictions are excluded.";
+    sentence += ` ${translate("editor.toolbar.filterPredictionsExcluded")}`;
   }
 
   return sentence;
@@ -205,18 +225,21 @@ interface TypeFilterControlProps {
 }
 
 function TypeFilterControl({ value, onChange }: TypeFilterControlProps) {
+  const t = useT();
+  const label = t("editor.toolbar.resultType");
+
   return (
-    <Field label="Result type" group className={cn("annotations-list-filter").elem("typeFilter").toClassName()}>
+    <Field label={label} group className={cn("annotations-list-filter").elem("typeFilter").toClassName()}>
       <SegmentedControl
         size="small"
         fullWidth
-        aria-label="Result type"
+        aria-label={label}
         className={cn("annotations-list-filter").elem("typeTabsList").toClassName()}
         selectedOption={value}
         onChange={(next) => onChange(next as AnnotationsListTypeFilter)}
         options={TYPE_FILTER_OPTIONS.map((option) => ({
           value: option.value,
-          label: option.label,
+          label: t(option.labelKey),
           className: cn("annotations-list-filter").elem("typeTab").toClassName(),
           "data-testid": `annotations-list-filter-type-${option.value}`,
         }))}
@@ -236,6 +259,7 @@ interface BooleanFilterControlProps {
 const FILTER_ICON_SIZE = 12;
 
 function BooleanFilterControl({ value, onChange, label, testIdPrefix, disabled = false }: BooleanFilterControlProps) {
+  const t = useT();
   const tabValue = value === true ? "is" : value === false ? "not" : "any";
 
   const handleChange = (next: string) => {
@@ -256,21 +280,21 @@ function BooleanFilterControl({ value, onChange, label, testIdPrefix, disabled =
       options={[
         {
           value: "any",
-          "aria-label": "Any",
+          "aria-label": t("editor.toolbar.filterAny"),
           label: <MinusIcon size={FILTER_ICON_SIZE} aria-hidden="true" weight="bold" />,
           className: tab.mod({ any: true }).toClassName(),
           "data-testid": `${testIdPrefix}-any`,
         },
         {
           value: "is",
-          "aria-label": "Show",
+          "aria-label": t("editor.toolbar.show"),
           label: <CheckIcon size={FILTER_ICON_SIZE} aria-hidden="true" weight="bold" />,
           className: tab.mod({ is: true }).toClassName(),
           "data-testid": `${testIdPrefix}-is`,
         },
         {
           value: "not",
-          "aria-label": "Hide",
+          "aria-label": t("editor.toolbar.hide"),
           label: <XIcon size={FILTER_ICON_SIZE} aria-hidden="true" weight="bold" />,
           className: tab.mod({ not: true }).toClassName(),
           "data-testid": `${testIdPrefix}-not`,
@@ -289,6 +313,7 @@ export function AnnotationsListFilter({
   sort,
   onSortChange,
 }: AnnotationsListFilterProps) {
+  const t = useT();
   const setQuery = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       onChange({ ...filter, query: e.target.value });
@@ -347,13 +372,16 @@ export function AnnotationsListFilter({
     [onSortChange, sort.direction, sort.field],
   );
 
-  const currentSortLabel = SORT_OPTIONS.find((o) => o.value === sort.field)?.label ?? "Created at";
+  const currentSortLabel = t(
+    SORT_OPTIONS.find((o) => o.value === sort.field)?.labelKey ?? "editor.toolbar.sortCreatedAt",
+  );
   const SortDirectionIcon = sort.direction === "asc" ? SortAscendingIcon : SortDescendingIcon;
-  const sortDirectionLabel = sort.direction === "asc" ? "ascending" : "descending";
+  const sortDirectionLabel =
+    sort.direction === "asc" ? t("editor.toolbar.sortAscending") : t("editor.toolbar.sortDescending");
 
   const predictionsExcludedNote =
     capabilities.enablePredictions && filterActive && filter.type === "all" && hasActiveStatusFilters(filter.statuses)
-      ? " Predictions are excluded."
+      ? ` ${t("editor.toolbar.filterPredictionsExcluded")}`
       : "";
 
   return (
@@ -365,11 +393,11 @@ export function AnnotationsListFilter({
             type="text"
             value={filter.query}
             onChange={setQuery}
-            placeholder="Search…"
+            placeholder={t("editor.toolbar.searchPlaceholder")}
             aria-label={
               capabilities.enablePredictions
-                ? "Search annotations and predictions by results, name, email, or ID"
-                : "Search annotations by results, name, email, or ID"
+                ? t("editor.toolbar.searchAnnotationsAndPredictions")
+                : t("editor.toolbar.searchAnnotations")
             }
             data-testid="annotations-list-filter-search"
             className={cn("annotations-list-filter").elem("searchInput").toClassName()}
@@ -381,8 +409,8 @@ export function AnnotationsListFilter({
               look="ghost"
               size="smaller"
               onClick={clearSearch}
-              aria-label="Clear search"
-              tooltip="Clear search"
+              aria-label={t("editor.toolbar.clearSearch")}
+              tooltip={t("editor.toolbar.clearSearch")}
               data-testid="annotations-list-filter-search-clear"
               className={cn("annotations-list-filter").elem("clearBtn").toClassName()}
               leading={<XIcon size={12} />}
@@ -415,7 +443,7 @@ export function AnnotationsListFilter({
                   look="solid"
                   size="small"
                   className={`${cn("annotations-list-filter").elem("filterBadge").toClassName()} !bg-primary-surface !text-primary-surface-content`}
-                  aria-label={`${filterCount} active filter${filterCount !== 1 ? "s" : ""}`}
+                  aria-label={t("editor.toolbar.activeFilterCount", { count: filterCount })}
                 >
                   {filterCount}
                 </Badge>
@@ -428,26 +456,34 @@ export function AnnotationsListFilter({
             sideOffset={4}
             avoidCollisions={false}
             className={cn("annotations-list-filter").elem("filterPopover").toClassName()}
-            aria-label="Filter options"
+            aria-label={t("editor.toolbar.filterOptions")}
             data-testid="annotations-list-filter-popover"
           >
             {showTypeFilter && <TypeFilterControl value={filter.type} onChange={setType} />}
             <div
               className={cn("annotations-list-filter").elem("statuses").toClassName()}
               role="group"
-              aria-label="Filter by status"
+              aria-label={t("editor.toolbar.filterByStatus")}
             >
               <div className={cn("annotations-list-filter").elem("statusHeader").toClassName()} aria-hidden="true">
                 <span className={cn("annotations-list-filter").elem("statusHeaderSpacer").toClassName()} />
                 <div className={cn("annotations-list-filter").elem("statusHeaderCols").toClassName()}>
-                  <span className={cn("annotations-list-filter").elem("statusHeaderCol").toClassName()}>Any</span>
-                  <span className={cn("annotations-list-filter").elem("statusHeaderCol").toClassName()}>Show</span>
-                  <span className={cn("annotations-list-filter").elem("statusHeaderCol").toClassName()}>Hide</span>
+                  <span className={cn("annotations-list-filter").elem("statusHeaderCol").toClassName()}>
+                    {t("editor.toolbar.filterAny")}
+                  </span>
+                  <span className={cn("annotations-list-filter").elem("statusHeaderCol").toClassName()}>
+                    {t("editor.toolbar.show")}
+                  </span>
+                  <span className={cn("annotations-list-filter").elem("statusHeaderCol").toClassName()}>
+                    {t("editor.toolbar.hide")}
+                  </span>
                 </div>
               </div>
               {statusRows.map((row) => {
                 const disabled = baseStatusRowsDisabled;
-                const disabledTooltip = disabled ? STATUS_DISABLED_TOOLTIPS[row.field] : undefined;
+                const disabledTooltipKey = disabled ? STATUS_DISABLED_TOOLTIP_KEYS[row.field] : undefined;
+                const disabledTooltip = disabledTooltipKey ? t(disabledTooltipKey) : undefined;
+                const rowLabel = t(row.labelKey);
                 return (
                   <Tooltip key={row.field} title={disabledTooltip} disabled={!disabledTooltip}>
                     <div
@@ -457,12 +493,12 @@ export function AnnotationsListFilter({
                       <span
                         className={cn("annotations-list-filter").elem("statusLabel").mod({ disabled }).toClassName()}
                       >
-                        {row.label}
+                        {rowLabel}
                       </span>
                       <BooleanFilterControl
                         value={filter.statuses[row.field] ?? null}
                         onChange={(value) => setStatus(row.field, value)}
-                        label={row.label}
+                        label={rowLabel}
                         testIdPrefix={`annotations-list-filter-status-${row.field}`}
                         disabled={disabled}
                       />
@@ -478,10 +514,15 @@ export function AnnotationsListFilter({
                 className={filterActive && filteredMatchCount === 0 ? undefined : "!text-neutral-content-subtler"}
               >
                 {filterActive && filteredMatchCount === 0
-                  ? `No results to show for ${buildFilterDescription(filter, capabilities)}, out of ${totalCount} results.${predictionsExcludedNote}`
+                  ? `${t("editor.toolbar.filterNoResults", {
+                      description: buildFilterDescription(filter, capabilities),
+                      total: formatNumber(totalCount),
+                    })}${predictionsExcludedNote}`
                   : filterActive
                     ? filterTooltip
-                    : `Showing all ${buildFilterSubject("all", capabilities)}.`}
+                    : t("editor.toolbar.filterShowingAll", {
+                        subject: buildFilterSubject("all", capabilities),
+                      })}
               </Message>
               <Button
                 type="button"
@@ -493,7 +534,7 @@ export function AnnotationsListFilter({
                 className={cn("annotations-list-filter").elem("clearFiltersBtn").toClassName()}
                 data-testid="annotations-list-filter-clear"
               >
-                Clear Filters
+                {t("editor.toolbar.clearFilters")}
               </Button>
             </div>
           </Popover.Content>
@@ -503,7 +544,7 @@ export function AnnotationsListFilter({
           content={
             <div
               role="listbox"
-              aria-label="Sort options"
+              aria-label={t("editor.toolbar.sortOptions")}
               data-testid="annotations-list-sort-popover"
               className="p-tight flex flex-col gap-tighter"
             >
@@ -521,7 +562,7 @@ export function AnnotationsListFilter({
                     data-testid={`annotations-list-sort-${opt.value}`}
                     className={`flex items-center gap-tight w-full text-left px-tight py-tight text-body-small rounded-smaller whitespace-nowrap cursor-pointer outline-none transition-colors duration-150 ease-out border-none font-[inherit] focus-visible:bg-primary-emphasis-subtle ${isSelected ? "bg-primary-emphasis text-primary-content font-medium hover:bg-primary-emphasis" : "text-neutral-content-subtle hover:bg-primary-emphasis-subtle"}`}
                   >
-                    {opt.label}
+                    {t(opt.labelKey)}
                     {TrailingIcon && <TrailingIcon size={ICON_SIZE} className="ml-auto shrink-0" aria-hidden="true" />}
                   </button>
                 );
@@ -538,7 +579,10 @@ export function AnnotationsListFilter({
               look="ghost"
               size="smaller"
               aria-haspopup="listbox"
-              aria-label={`Sort by ${currentSortLabel}, ${sortDirectionLabel}`}
+              aria-label={t("editor.toolbar.sortByAria", {
+                label: currentSortLabel,
+                direction: sortDirectionLabel,
+              })}
               data-testid="annotations-list-sort-toggle"
               className={cn("annotations-list-filter").elem("popoverBtn").toClassName()}
               leading={<SortDirectionIcon size={ICON_SIZE} weight="bold" />}

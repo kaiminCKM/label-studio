@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { type CSSProperties, useEffect, useId, useState } from "react";
 import { CheckIcon } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { Field, type FieldChromeProps } from "../field/field";
 import { Tooltip } from "../Tooltip/Tooltip";
 import presets from "./color-swatch-presets.json";
@@ -163,9 +164,10 @@ const CustomSwatch = ({
   disabled: boolean;
   onCommit: (hex: string) => void;
 }) => {
+  const t = useT();
   const [draft, setDraft] = useState<string | null>(null);
   useEffect(() => setDraft(null), [value]);
-  const title = value ? `Change custom color: ${value}` : "Set a custom color";
+  const title = value ? t("ui.changeCustomColor", { value }) : t("ui.setCustomColor");
 
   return (
     <Tooltip title={title} alignment="top-center">

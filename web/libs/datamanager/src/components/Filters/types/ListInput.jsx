@@ -1,6 +1,7 @@
 import { Badge, TextArea } from "@humansignal/ui";
 import { observer } from "mobx-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useT } from "@humansignal/core";
 
 const SPLIT_RE = /[\n,;\t ]+/;
 
@@ -59,6 +60,7 @@ function joinList(value) {
 }
 
 export const ListInput = observer(({ value, onChange, type = "string", placeholder, disabled }) => {
+  const tr = useT();
   // Local text state — the textarea is the source of truth. The parent receives
   // only the parsed valid array.
   const [text, setText] = useState(() => joinList(value));
@@ -96,17 +98,21 @@ export const ListInput = observer(({ value, onChange, type = "string", placehold
         rows={3}
         value={text}
         onChange={handleChange}
-        placeholder={placeholder ?? "Paste values separated by newline, comma, or space"}
+        placeholder={placeholder ?? tr("datamanager.filter.listPlaceholder")}
         disabled={disabled}
         wrapperClassName="w-full min-w-[200px]"
         data-testid="list-input-textarea"
-        aria-label="List of filter values"
+        aria-label={tr("datamanager.filter.listInput")}
       />
       <div className="flex flex-wrap items-center gap-tighter" data-testid="list-input-summary">
-        <Badge variant="neutral" size="small">{`${valid.length} valid`}</Badge>
+        <Badge variant="neutral" size="small">
+          {tr("datamanager.filter.validCount", { count: valid.length })}
+        </Badge>
         {invalid.length > 0 && (
           <>
-            <Badge variant="warning" size="small">{`${invalid.length} invalid`}</Badge>
+            <Badge variant="warning" size="small">
+              {tr("datamanager.filter.invalidCount", { count: invalid.length })}
+            </Badge>
             <span
               className="font-mono text-xs text-neutral-content-subtle"
               data-testid="list-input-invalid-tokens"

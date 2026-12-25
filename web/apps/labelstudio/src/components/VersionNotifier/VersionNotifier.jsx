@@ -5,6 +5,7 @@ import { useAPI } from "../../providers/ApiProvider";
 import { cn } from "../../utils/bem";
 import "./VersionNotifier.prefix.css";
 import { IconBell } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 
 const VersionContext = createContext();
 
@@ -43,6 +44,7 @@ export const VersionProvider = ({ children }) => {
 };
 
 export const VersionNotifier = ({ showNewVersion, showCurrentVersion }) => {
+  const t = useT();
   const { newVersion, updateTime, latestVersion, version } = useContext(VersionContext) ?? {};
   const url = `https://labelstud.io/redirect/update?version=${version}`;
 
@@ -54,9 +56,11 @@ export const VersionNotifier = ({ showNewVersion, showCurrentVersion }) => {
         </div>
         <div className={cn("version-notifier").elem("content").toClassName()}>
           <div className={cn("version-notifier").elem("title").toClassName()} data-date={updateTime}>
-            {latestVersion} Available
+            {t("ui.version.available", { version: latestVersion })}
           </div>
-          <div className={cn("version-notifier").elem("description").toClassName()}>Current version: {version}</div>
+          <div className={cn("version-notifier").elem("description").toClassName()}>
+            {t("ui.version.current", { version })}
+          </div>
         </div>
       </a>
     </li>

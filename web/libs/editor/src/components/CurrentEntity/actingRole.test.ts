@@ -1,4 +1,7 @@
+import { setLocale } from "@humansignal/core";
 import { actingRoleLabel } from "./actingRole";
+
+beforeEach(() => setLocale("en-US"));
 
 describe("actingRoleLabel", () => {
   it.each([

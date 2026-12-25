@@ -1,3 +1,4 @@
+import { t } from "@humansignal/core";
 import Registry from "../Registry";
 import messages from "../../utils/messages";
 
@@ -235,7 +236,7 @@ const _validateVisualTags = (element) => {
   const { tagName } = element;
 
   if (visualTags.includes(tagName) && element.name) {
-    return errorBuilder.generalError(`Attribute <b>name</b> is not allowed for tag <b>${tagName}</b>.`);
+    return errorBuilder.generalError(t("editor.errors.attributeNameNotAllowed", { tagName }));
   }
 
   return null;
@@ -275,12 +276,7 @@ const validatePerRegion = (child) => {
 
   // PerItem and PerRegion are incompatible but PerRegion is more prioritized mode
   if (child.perregion && child.peritem) {
-    validationResult.push(
-      errorBuilder.generalError(
-        "Attribute <b>perItem</b> is incompatible with attribute <b>perRegion</b>. " +
-          "They define two different modes. However <b>perRegion</b> works fine even with multi-item mode of object tags.",
-      ),
-    );
+    validationResult.push(errorBuilder.generalError(t("editor.errors.perItemIncompatible")));
   }
 
   return validationResult;

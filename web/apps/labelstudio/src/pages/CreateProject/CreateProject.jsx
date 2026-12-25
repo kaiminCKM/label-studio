@@ -1,4 +1,5 @@
 import React from "react";
+import { useT } from "@humansignal/core";
 import { useHistory } from "react-router";
 import { ToggleItems } from "../../components";
 import { Button, ModalWindow } from "@humansignal/ui";
@@ -14,6 +15,7 @@ import { ProjectName, useProjectNameForm } from "./ProjectNameStep";
 import { useFormValue } from "@humansignal/app-common/forms";
 
 export const CreateProject = ({ onClose }) => {
+  const t = useT();
   const [step, _setStep] = React.useState("name"); // name | import | config
   const [waiting, setWaitingStatus] = React.useState(false);
 
@@ -40,9 +42,15 @@ export const CreateProject = ({ onClose }) => {
   const rootClass = cn("create-project");
   const tabClass = rootClass.elem("tab");
   const steps = {
-    name: <span className={tabClass.mod({ disabled: !!error }).toClassName()}>Project Name</span>,
-    import: <span className={tabClass.mod({ disabled: uploadDisabled }).toClassName()}>Data Import</span>,
-    config: "Labeling Setup",
+    name: (
+      <span className={tabClass.mod({ disabled: !!error }).toClassName()}>{t("projects.createProject.stepName")}</span>
+    ),
+    import: (
+      <span className={tabClass.mod({ disabled: uploadDisabled }).toClassName()}>
+        {t("projects.createProject.stepImport")}
+      </span>
+    ),
+    config: t("projects.createProject.stepConfig"),
   };
 
   const create = async ({ title, description }) => {
@@ -145,7 +153,7 @@ export const CreateProject = ({ onClose }) => {
     <ModalWindow
       open
       onOpenChange={() => {}}
-      title="Create Project"
+      title={t("projects.createProject.title")}
       hideHeader
       size="fullscreen"
       // Focus the dialog itself, not its first button (Cancel), so Enter does nothing on open.
@@ -158,7 +166,7 @@ export const CreateProject = ({ onClose }) => {
     >
       <div className={rootClass}>
         <div className={rootClass.elem("header").toClassName()}>
-          <h1>Create Project</h1>
+          <h1>{t("projects.createProject.title")}</h1>
           <ToggleItems items={steps} active={step} onSelect={setStep} />
 
           <Space>
@@ -167,9 +175,9 @@ export const CreateProject = ({ onClose }) => {
               look="outlined"
               onClick={onDelete}
               waiting={waiting}
-              aria-label="Cancel project creation"
+              aria-label={t("projects.createProject.cancelAria")}
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button
               onClick={onCreate}
@@ -177,7 +185,7 @@ export const CreateProject = ({ onClose }) => {
               waitingClickable={false}
               disabled={!project || uploadDisabled || error}
             >
-              Save
+              {t("common.save")}
             </Button>
           </Space>
         </div>

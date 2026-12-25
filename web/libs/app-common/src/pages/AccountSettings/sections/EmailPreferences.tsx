@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { Checkbox, Spinner } from "@humansignal/ui";
 import { useAuth } from "@humansignal/core/providers/AuthProvider";
-import { useAPI } from "@humansignal/core";
+import { useAPI, useT } from "@humansignal/core";
 
 /**
  * FIXME: This is legacy imports. We're not supposed to use such statements
@@ -35,6 +35,7 @@ export const EmailPreferences = () => {
   const { user, refetch } = useAuth();
   const api = useAPI();
   const [isAllowNewsLetter, setIsAllowNewsLetter] = useState(config.user.allow_newsletters);
+  const t = useT();
   const [emailNotificationSettings, setEmailNotificationSettings] = useState(
     user?.lse_fields?.email_notification_settings ?? {},
   );
@@ -67,9 +68,9 @@ export const EmailPreferences = () => {
 
   const message = useMemo(() => {
     return window.APP_SETTINGS?.whitelabel_is_active
-      ? "Subscribe for news and tips"
-      : "Subscribe to HumanSignal news and tips from Heidi";
-  }, []);
+      ? t("account.email.subscribeNewsletter")
+      : t("account.email.subscribeNewsletterHeidi");
+  }, [t]);
 
   return (
     <div id="email-preferences" className="flex flex-col gap-base">

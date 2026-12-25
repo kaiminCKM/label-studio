@@ -1,4 +1,4 @@
-import { isStarterCloudPlan } from "@humansignal/core";
+import { isStarterCloudPlan, t, useT } from "@humansignal/core";
 import { cn } from "../../../utils/bem";
 import { ErrorBox } from "../../Common/ErrorBox";
 import { FieldsButton } from "../../Common/FieldsButton";
@@ -26,7 +26,8 @@ const style = {
  * If expired it renders disabled Import button with a tooltip.
  */
 const ImportButtonWithChecks = ({ size }) => {
-  const simpleButton = <ImportButton size={size}>Import</ImportButton>;
+  const t = useT();
+  const simpleButton = <ImportButton size={size}>{t("datamanager.toolbar.import")}</ImportButton>;
   const isOpenSource = !window.APP_SETTINGS.billing;
   // Check if user is on Starter Cloud plan
   const isStarterCloud = isStarterCloudPlan();
@@ -50,7 +51,7 @@ const ImportButtonWithChecks = ({ size }) => {
   // Disabled buttons ignore hover, so we use wrapper to properly handle a tooltip
   return (
     <Tooltip
-      title="You must upgrade your plan to import data"
+      title={t("datamanager.toolbar.upgradeToImport")}
       style={{
         maxWidth: 200,
         textAlign: "center",
@@ -58,7 +59,7 @@ const ImportButtonWithChecks = ({ size }) => {
     >
       <div className={cn("button-wrapper").toClassName()}>
         <ImportButton disabled size={size}>
-          Import
+          {t("datamanager.toolbar.import")}
         </ImportButton>
       </div>
     </Tooltip>
@@ -76,7 +77,7 @@ export const instruments = {
     return (
       <FieldsButton
         multiSelect={true}
-        title={"Columns"}
+        title={t("datamanager.toolbar.columns")}
         size={size}
         style={style}
         openUpwardForShortViewport={false}
@@ -121,7 +122,7 @@ export const instruments = {
   "export-button": ({ size }) => {
     return (
       <Interface name="export">
-        <ExportButton size={size}>Export</ExportButton>
+        <ExportButton size={size}>{t("datamanager.toolbar.export")}</ExportButton>
       </Interface>
     );
   },

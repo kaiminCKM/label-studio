@@ -1,5 +1,7 @@
 import { formatDistanceToNow } from "date-fns";
+import { enUS, zhCN } from "date-fns/locale";
 import { destroy, detach } from "mobx-state-tree";
+import { getLocale } from "@humansignal/core";
 import { camelCase, snakeCase } from "@humansignal/core/lib/utils/string";
 
 /**
@@ -247,9 +249,15 @@ export const triggerResizeEvent = () => {
 };
 
 export const humanDateDiff = (date: string | number): string => {
-  const fnsDate = formatDistanceToNow(new Date(date), { addSuffix: true });
+  const locale = getLocale();
+  const fnsDate = formatDistanceToNow(new Date(date), {
+    addSuffix: true,
+    locale: locale === "zh-CN" ? zhCN : enUS,
+  });
 
-  if (fnsDate === "less than a minute ago") return "just now";
+  if (fnsDate === "less than a minute ago" || fnsDate === "不到 1 分钟") {
+    return locale === "zh-CN" ? "刚刚" : "just now";
+  }
   return fnsDate;
 };
 

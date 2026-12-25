@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import { observer } from "mobx-react";
 import { Button, Tooltip } from "@humansignal/ui";
 import { CaretLeftIcon, CaretRightIcon } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { cn } from "../../utils/bem";
 import { FF_LEAP_1173, isFF } from "../../utils/feature-flags";
 import { guidGenerator } from "../../utils/unique";
@@ -12,6 +13,7 @@ import "./CurrentTask.prefix.css";
 const MANAGER_ROLES = ["OW", "AD", "MA"];
 
 export const CurrentTask = observer(({ store }) => {
+  const t = useT();
   useEffect(() => {
     store.commentStore.setAddedCommentThisSession(false);
   }, []);
@@ -47,25 +49,25 @@ export const CurrentTask = observer(({ store }) => {
 
   // Memoized messages for previous button
   const prevButtonMessage = useMemo(() => {
-    return !store.canGoPrevTask ? "No previous task" : "Previous task";
-  }, [store.canGoPrevTask]);
+    return !store.canGoPrevTask ? t("editor.actions.noPreviousTask") : t("editor.actions.previousTask");
+  }, [store.canGoPrevTask, t]);
 
   // Memoized messages for next button
   const nextButtonMessage = useMemo(() => {
     if (requiresAnnotationSubmission) {
-      return "Submit an annotation to continue";
+      return t("editor.actions.submitToContinue");
     }
     if (canNavigateNext) {
-      return "Next task";
+      return t("editor.actions.nextTask");
     }
     if (canPostponeTask) {
-      return "Postpone task";
+      return t("editor.actions.postponeTask");
     }
     if (!canSkipOrPostpone) {
-      return "Cannot postpone: task cannot be skipped";
+      return t("editor.actions.cannotPostpone");
     }
-    return "No next task available";
-  }, [requiresAnnotationSubmission, canNavigateNext, canPostponeTask, canSkipOrPostpone]);
+    return t("editor.actions.noNextTaskAvailable");
+  }, [requiresAnnotationSubmission, canNavigateNext, canPostponeTask, canSkipOrPostpone, t]);
 
   return (
     <div className={cn("bottombar").elem("section").toClassName()}>
@@ -74,7 +76,7 @@ export const CurrentTask = observer(({ store }) => {
           {store.task.id ?? guidGenerator()}
           {historyEnabled && showCounter && (
             <div className={cn("current-task").elem("task-count").toClassName()}>
-              {store.queuePosition} of {store.queueTotal}
+              {t("editor.toolbar.taskCounter", { position: store.queuePosition, total: store.queueTotal })}
             </div>
           )}
         </div>

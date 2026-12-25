@@ -1,10 +1,13 @@
 import { Input } from "antd";
 import { Checkbox } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import { observer } from "mobx-react";
 import type { FC } from "react";
 import type { SettingsProperties, SettingsProperty } from "../../../core/settings/types";
 import { cn } from "../../../utils/bem";
 import { isFF } from "../../../utils/feature-flags";
+
+const MESSAGE_KEY_PATTERN = /^[a-z][a-zA-Z0-9]*(\.[a-zA-Z0-9_]+)+$/;
 
 const SettingsRendererPure: FC<{ store: any; settings: SettingsProperties }> = ({ store, settings }) => {
   return (
@@ -21,6 +24,11 @@ const SettingsField: FC<{
   name: string;
   value: SettingsProperty;
 }> = observer(({ store, name, value }) => {
+  const t = useT();
+  const description =
+    typeof value.description === "string" && MESSAGE_KEY_PATTERN.test(value.description)
+      ? t(value.description)
+      : value.description;
   const handler = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (value.onChangeEvent) {
       value.onChangeEvent(e);
@@ -44,7 +52,7 @@ const SettingsField: FC<{
   if (value.type !== "boolean") {
     props.type = value.type;
     props.value = store.settings[name];
-    props.placeholder = value.description;
+    props.placeholder = description;
   }
 
   if (value.type === "number") {
@@ -56,10 +64,10 @@ const SettingsField: FC<{
   return (
     <div className={cn("settings").elem("field").toClassName()} key={name}>
       {value.type === "boolean" ? (
-        <Checkbox {...props}>{value.description}</Checkbox>
+        <Checkbox {...props}>{description}</Checkbox>
       ) : (
         <label>
-          {value.description}
+          {description}
           <Input {...props} />
         </label>
       )}

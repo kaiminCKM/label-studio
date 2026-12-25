@@ -1,5 +1,6 @@
 import { type ControlSize, controlIconWeight } from "../../ds-manifest/control-sizes";
 import { UploadSimpleIcon } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import clsx from "clsx";
 import {
   type ChangeEvent,
@@ -49,6 +50,7 @@ export const InputFile = forwardRef<HTMLInputElement, InputFileProps>(
     },
     ref,
   ) => {
+    const t = useT();
     const inputRef = useRef<HTMLInputElement>(null);
     useImperativeHandle(ref, () => inputRef.current as HTMLInputElement);
     const [names, setNames] = useState<string[]>([]);
@@ -93,7 +95,7 @@ export const InputFile = forwardRef<HTMLInputElement, InputFileProps>(
           data-size={size}
         >
           <UploadSimpleIcon weight={controlIconWeight(size)} aria-hidden="true" />
-          {text ?? "Upload Image"}
+          {text ?? t("ui.uploadImage")}
           <input
             {...legacyProps}
             {...props}

@@ -7,6 +7,9 @@
 
 import React from "react";
 import { types, getRoot } from "mobx-state-tree";
+import { setLocale } from "@humansignal/core";
+
+setLocale("en-US");
 
 const mockCreateBrushSizeCircleCursor = mock((val) => `url('cursor-${val}') auto`);
 

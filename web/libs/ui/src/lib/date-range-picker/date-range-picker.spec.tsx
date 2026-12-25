@@ -1,3 +1,4 @@
+import { setLocale } from "@humansignal/core";
 import * as transitionUtils from "@humansignal/core/lib/utils/transition";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { DateRangePicker } from "./date-range-picker";
@@ -23,6 +24,8 @@ const neverMode = (overrides: { selected?: boolean; onChange?: () => void } = {}
 });
 
 const nullButton = () => screen.getByTestId("datetime-sidebar-button-null");
+
+beforeEach(() => setLocale("en-US"));
 
 beforeEach(() => {
   const runTransitionSync = (_element: unknown, callbacks: TransitionCallbacks) => {

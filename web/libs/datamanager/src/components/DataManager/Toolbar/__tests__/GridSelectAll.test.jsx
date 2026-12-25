@@ -1,3 +1,4 @@
+import { setLocale } from "@humansignal/core";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Provider } from "mobx-react";
 import { GridSelectAll } from "../GridSelectAll";
@@ -28,6 +29,8 @@ const renderWithStore = (viewOverrides = {}) => {
 
   return { view, selectAll };
 };
+
+beforeEach(() => setLocale("en-US"));
 
 describe("GridSelectAll", () => {
   it("renders nothing in list view", () => {

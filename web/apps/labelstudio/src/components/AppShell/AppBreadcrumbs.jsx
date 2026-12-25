@@ -2,8 +2,9 @@ import { useMemo } from "react";
 import { NavLink } from "react-router-dom";
 import { useBreadcrumbs, useRoutesMap } from "../../providers/RoutesProvider";
 import { NAV_SECTIONS } from "./navigation";
+import { useT } from "@humansignal/core";
 
-const buildCrumbs = (breadcrumbs, routes) => {
+const buildCrumbs = (breadcrumbs, routes, t) => {
   const items = [];
 
   for (const crumb of breadcrumbs) {
@@ -14,9 +15,11 @@ const buildCrumbs = (breadcrumbs, routes) => {
     }
 
     const section = NAV_SECTIONS.find((item) => item.key === navRoute.nav.section);
-    const title = navRoute.nav.title ?? crumb.title;
-    if (section && section.label !== title) {
-      items.push({ key: `${section.key}-section`, title: section.label });
+    const titleKey = navRoute.nav.title;
+    const title = titleKey ? t(titleKey) : crumb.title;
+    const sectionTitle = section ? t(section.labelKey) : undefined;
+    if (sectionTitle && sectionTitle !== title) {
+      items.push({ key: `${section.key}-section`, title: sectionTitle });
     }
     items.push({ ...crumb, key: `${crumb.key ?? crumb.path}-nav`, title });
   }
@@ -25,12 +28,13 @@ const buildCrumbs = (breadcrumbs, routes) => {
 };
 
 export const AppBreadcrumbs = () => {
+  const t = useT();
   const breadcrumbs = useBreadcrumbs();
   const routes = useRoutesMap();
-  const items = useMemo(() => buildCrumbs(breadcrumbs, routes), [breadcrumbs, routes]);
+  const items = useMemo(() => buildCrumbs(breadcrumbs, routes, t), [breadcrumbs, routes, t]);
 
   return (
-    <nav className="lsf-app-shell-breadcrumbs" aria-label="面包屑">
+    <nav className="lsf-app-shell-breadcrumbs" aria-label={t("shell.breadcrumbsAria")}>
       <ol className="lsf-app-shell-breadcrumbs__list">
         {items.map((item, index) => {
           const isLast = index === items.length - 1;

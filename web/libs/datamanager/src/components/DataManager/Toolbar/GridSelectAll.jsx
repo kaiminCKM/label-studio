@@ -1,5 +1,6 @@
 import { Checkbox } from "@humansignal/ui";
 import { inject, observer } from "mobx-react";
+import { useT } from "@humansignal/core";
 
 const viewInjector = inject(({ store }) => ({
   view: store.currentView,
@@ -7,13 +8,14 @@ const viewInjector = inject(({ store }) => ({
 
 export const GridSelectAll = viewInjector(
   observer(({ view }) => {
+    const tr = useT();
     if (view?.type !== "grid") {
       return null;
     }
 
     const { selected } = view;
     const isAllSelected = selected.isAllSelected;
-    const ariaLabel = `${isAllSelected ? "Unselect" : "Select"} all rows`;
+    const ariaLabel = tr(isAllSelected ? "datamanager.table.unselectAllRows" : "datamanager.table.selectAllRows");
 
     return (
       <label className="flex items-center justify-center h-wider w-wider border rounded-smaller">

@@ -1,5 +1,6 @@
 import { types } from "mobx-state-tree";
 
+import { t } from "@humansignal/core";
 import InfoModal from "../../components/Infomodal/Infomodal";
 import Registry from "../../core/Registry";
 import Tree from "../../core/Tree";
@@ -130,7 +131,7 @@ const Model = types
 
     afterCreate() {
       if (self.names.length !== 2 || self.names[0] === self.names[1]) {
-        InfoModal.error("Incorrect toName parameter on Pairwise, must be two names separated by a comma: name1,name2");
+        InfoModal.error(t("editor.errors.pairwiseInvalidToName"));
       }
 
       // If selectionstyle is provided, use inline style for backward compatibility.

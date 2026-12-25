@@ -1,9 +1,11 @@
 import { useCallback, useState } from "react";
+import { useT } from "@humansignal/core";
 import { Button } from "@humansignal/ui";
 import { useAPI } from "../../../providers/ApiProvider";
 import { Typography } from "@humansignal/ui";
 
 export const StartModelTraining = ({ backend }) => {
+  const t = useT();
   const api = useAPI();
   const [response, setResponse] = useState(null);
 
@@ -23,12 +25,10 @@ export const StartModelTraining = ({ backend }) => {
   return (
     <div className="max-w-[680px]">
       <Typography size="small" className="text-neutral-content-subtler">
-        You're about to manually trigger your model's training process. This action will start the learning phase based
-        on how train method is implemented in the ML Backend. Proceed to begin this process.
+        {t("settings.model.startTraining.desc")}
       </Typography>
       <Typography size="small" className="text-neutral-content-subtler mt-base mb-wide">
-        *Note: Currently, there is no built-in feedback loop within this interface for tracking the training progress.
-        You'll need to monitor the model's training steps directly through the model's own tools and environment.
+        {t("settings.model.startTraining.note")}
       </Typography>
 
       {!response && (
@@ -37,14 +37,14 @@ export const StartModelTraining = ({ backend }) => {
             onStartTraining(backend);
           }}
         >
-          Start Training
+          {t("settings.model.startTraining.button")}
         </Button>
       )}
 
       {!!response && (
         <>
-          <pre>Request Sent!</pre>
-          <pre>Response: {JSON.stringify(response, null, 2)}</pre>
+          <pre>{t("settings.model.startTraining.sent")}</pre>
+          <pre>{t("settings.model.startTraining.response", { response: JSON.stringify(response, null, 2) })}</pre>
         </>
       )}
     </div>

@@ -1,6 +1,7 @@
 import { type FC, useEffect, useRef } from "react";
 import { observer } from "mobx-react";
 import { Spinner } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 
 import { cn } from "../../utils/bem";
 import { CommentForm } from "./Comment/CommentForm";
@@ -10,19 +11,24 @@ import { useMounted } from "../../common/Utils/useMounted";
 import "./Comments.prefix.css";
 
 // FIT-720: Skeleton loader for comments while fetching
-const CommentsLoadingSkeleton: FC = () => (
-  <div className={cn("comments").elem("loading").toClassName()}>
-    <div className="py-widest">
-      <Spinner label="Loading comments" />
+const CommentsLoadingSkeleton: FC = () => {
+  const t = useT();
+
+  return (
+    <div className={cn("comments").elem("loading").toClassName()}>
+      <div className="py-widest">
+        <Spinner label={t("editor.panels.loadingComments")} />
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const Comments: FC<{
   annotationStore: any;
   commentStore: any;
   isActive?: boolean; // FIT-720: Only fetch comments when tab is active (when FF enabled)
 }> = observer(({ annotationStore, commentStore, isActive = true }) => {
+  const t = useT();
   const mounted = useMounted();
   const taskId = commentStore.task?.id;
   const annotationId = commentStore.annotation?.id;
@@ -69,7 +75,7 @@ export const Comments: FC<{
   useEffect(() => {
     const confirmCommentsLoss = (e: any) => {
       if (commentStore.hasUnsaved) {
-        e.returnValue = "You have unpersisted comments which will be lost if continuing.";
+        e.returnValue = t("editor.panels.unpersistedCommentsWarning");
       }
 
       return e;
@@ -80,7 +86,7 @@ export const Comments: FC<{
     return () => {
       window.removeEventListener("beforeunload", confirmCommentsLoss);
     };
-  }, [commentStore.hasUnsaved]);
+  }, [commentStore.hasUnsaved, t]);
 
   return (
     <div className={cn("comments").toClassName()}>

@@ -1,246 +1,227 @@
-import {
-  ArrowSquareOutIcon,
-  FolderOpenIcon,
-  FolderSimplePlusIcon,
-  IconHumanSignal,
-  UserPlusIcon,
-} from "@humansignal/icons";
-import { Button, Spinner, Tooltip, Typography, Card } from "@humansignal/ui";
+import { FolderOpenIcon } from "@humansignal/icons";
+import { formatNumber, formatLocalizedFileSize, useLocale, useUpdatePageTitle } from "@humansignal/core";
+import { Button, Card, EmptyState, Spinner, Typography } from "@humansignal/ui";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { useUpdatePageTitle } from "@humansignal/core";
-import { useAtom, useAtomValue, useSetAtom } from "jotai";
-import { HeidiTips } from "../../components/HeidiTips/HeidiTips";
+import { useAtom } from "jotai";
+import { useHistory } from "react-router-dom";
 import { useAPI } from "../../providers/ApiProvider";
 import { CreateProject } from "../CreateProject/CreateProject";
-import { InviteLink } from "../Organization/PeoplePage/InviteLink";
 import type { Page } from "../types/Page";
-import {
-  creationDialogOpen,
-  invitationOpen,
-  locationKeyAtom,
-  PROJECTS_TO_SHOW,
-  projectsDataAtom,
-  sortedProjectsAtom,
-  visitedIdsAtom,
-} from "./atoms";
+import { creationDialogOpen } from "./atoms";
+import { DashboardChart } from "./DashboardChart";
+import { DashboardProjectProgress, DashboardProjectStatus, type DashboardProject } from "./DashboardProjectStatus";
+import { homeMessage } from "./messages";
 
-const resources = [
-  {
-    title: "Documentation",
-    url: "https://labelstud.io/guide/",
-  },
-  {
-    title: "API Documentation",
-    url: "https://api.labelstud.io/api-reference/introduction/getting-started",
-  },
-  {
-    title: "Release Notes",
-    url: "https://labelstud.io/learn/categories/release-notes/",
-  },
-  {
-    title: "LabelStud.io Blog",
-    url: "https://labelstud.io/blog/",
-  },
-  {
-    title: "Slack Community",
-    url: "https://slack.labelstud.io",
-  },
-];
+interface DashboardResponse {
+  metrics: {
+    project_count: number;
+    active_project_count: number;
+    task_count: number;
+    completed_task_count: number;
+    completion_rate: number;
+    storage_bytes: number;
+    storage_file_count: number;
+  };
+  recent_projects: DashboardProject[];
+  task_trend: { date: string; count: number }[];
+}
 
-const actions = [
-  {
-    title: "Create Project",
-    icon: FolderSimplePlusIcon,
-    type: "createProject",
-  },
-  {
-    title: "Invite Members",
-    icon: UserPlusIcon,
-    type: "inviteMembers",
-  },
-] as const;
-
-type Action = (typeof actions)[number]["type"];
+class DashboardRequestError extends Error {
+  constructor(readonly status?: number) {
+    super("Dashboard request failed");
+  }
+}
 
 export const HomePage: Page = () => {
   const api = useAPI();
-  const location = useLocation();
+  const history = useHistory();
+  useLocale();
   const [modalIsOpen, setModalIsOpen] = useAtom(creationDialogOpen);
-  const [invitationIsOpen, setInvitationIsOpen] = useAtom(invitationOpen);
-  const setLocationKey = useSetAtom(locationKeyAtom);
-  const setProjectsData = useSetAtom(projectsDataAtom);
-  const sortedProjects = useAtomValue(sortedProjectsAtom);
-  const visitedIds = useAtomValue(visitedIdsAtom);
-
   useUpdatePageTitle("Home");
 
-  // Fetch regular projects
-  const { data, isFetching, isSuccess, isError } = useQuery({
-    queryKey: ["projects", { page_size: PROJECTS_TO_SHOW }],
-    async queryFn() {
-      return api.callApi<{ results: APIProject[]; count: number }>("projects", {
-        params: { page_size: PROJECTS_TO_SHOW },
-      });
-    },
-  });
-
-  // Fetch visited projects specifically by their IDs
-  const { data: visitedProjectsData } = useQuery({
-    queryKey: ["visited-projects", { ids: visitedIds }],
-    async queryFn() {
-      if (visitedIds.length === 0) return { results: [], count: 0 };
-
-      return api.callApi<{ results: APIProject[]; count: number }>("projects", {
-        params: {
-          ids: visitedIds.join(","),
-          page_size: visitedIds.length,
-        },
-      });
-    },
-    enabled: visitedIds.length > 0,
-  });
-
-  // Update location key atom when navigating to/returning to this page
-  // This triggers visitedIdsAtom to re-read from localStorage
-  // We use a timestamp to ensure the atom always updates, forcing a re-read
-  useEffect(() => {
-    setLocationKey(Date.now().toString());
-  }, [location.pathname, setLocationKey]);
-
-  // Merge visited and regular projects, removing duplicates
-  useEffect(() => {
-    const visitedProjects = visitedProjectsData?.results ?? [];
-    const regularProjects = data?.results ?? [];
-
-    // Merge and deduplicate
-    const allProjects = [...visitedProjects, ...regularProjects];
-    const uniqueProjects = Array.from(new Map(allProjects.map((p) => [p.id, p])).values());
-
-    if (uniqueProjects.length > 0) {
-      setProjectsData(uniqueProjects);
-    }
-  }, [data?.results, visitedProjectsData?.results, setProjectsData]);
-
-  const handleActions = (action: Action) => {
-    return () => {
-      switch (action) {
-        case "createProject":
-          setModalIsOpen(true);
-          break;
-        case "inviteMembers":
-          setInvitationIsOpen(true);
-          break;
+  const { data, isLoading, isError, error } = useQuery({
+    queryKey: ["projects", "dashboard"],
+    queryFn: async ({ signal }) => {
+      const result = await api.callApi<DashboardResponse>("projectDashboard", { suppressError: true, signal });
+      if (!result || result.error || !result.$meta.ok) {
+        throw new DashboardRequestError(result?.$meta.status);
       }
-    };
-  };
+      return result;
+    },
+    retry: false,
+  });
+
+  if (isLoading) {
+    return (
+      <main className="flex flex-1 items-center justify-center gap-tight py-widest" aria-live="polite">
+        <Spinner />
+        <span className="sr-only">{homeMessage("loading")}</span>
+      </main>
+    );
+  }
+
+  if (isError || !data) {
+    const forbidden = error instanceof DashboardRequestError && error.status === 403;
+    return (
+      <main className="p-wide">
+        <EmptyState
+          size="medium"
+          variant="negative"
+          icon={<FolderOpenIcon />}
+          title={forbidden ? homeMessage("forbidden") : homeMessage("error")}
+          description={homeMessage(forbidden ? "forbiddenDescription" : "errorDescription")}
+        />
+      </main>
+    );
+  }
+
+  const metrics = data.metrics;
+  const metricCards = [
+    {
+      label: homeMessage("projects"),
+      value: formatNumber(metrics.project_count),
+      description: homeMessage("activeProjects", { count: formatNumber(metrics.active_project_count) }),
+    },
+    {
+      label: homeMessage("tasks"),
+      value: formatNumber(metrics.task_count),
+      description: homeMessage("completedTasks", { count: formatNumber(metrics.completed_task_count) }),
+    },
+    {
+      label: homeMessage("completion"),
+      value: formatNumber(metrics.completion_rate / 100, { style: "percent", maximumFractionDigits: 1 }),
+      description: homeMessage("tasksUnit", {
+        completed: formatNumber(metrics.completed_task_count),
+        total: formatNumber(metrics.task_count),
+      }),
+      progress: Math.max(0, Math.min(100, metrics.completion_rate)),
+    },
+    {
+      label: homeMessage("storage"),
+      value: formatLocalizedFileSize(metrics.storage_bytes),
+      description: homeMessage("files", { count: formatNumber(metrics.storage_file_count) }),
+    },
+  ];
 
   return (
-    <main className="p-wide">
-      <div className="grid grid-cols-[minmax(0,1fr)_450px] gap-wide">
-        <section className="flex flex-col gap-wide">
-          <div className="flex flex-col gap-tighter">
-            <Typography variant="headline" size="small">
-              Welcome 👋
-            </Typography>
-            <Typography size="small" className="text-neutral-content-subtler">
-              Let's get you started.
-            </Typography>
-          </div>
-          <div className="flex justify-start gap-base">
-            {actions.map((action) => {
-              return (
-                <Button
-                  key={action.title}
-                  look="outlined"
-                  align="center"
-                  className="flex-grow-0 text-16/24 gap-tight text-primary-content text-left min-w-[250px] [&_svg]:w-6 [&_svg]:h-6 pl-tight"
-                  onClick={handleActions(action.type)}
-                  leading={<action.icon />}
-                >
-                  {action.title}
-                </Button>
-              );
-            })}
-          </div>
+    <main className="flex flex-col gap-wide p-wide">
+      <header className="flex flex-wrap items-center justify-between gap-base">
+        <div className="flex flex-col gap-tighter">
+          <Typography variant="headline" size="medium">
+            {homeMessage("title")}
+          </Typography>
+          <Typography className="text-neutral-content-subtler">{homeMessage("subtitle")}</Typography>
+        </div>
+        <div className="flex flex-wrap items-center gap-tight">
+          <Button look="outlined" onClick={() => history.push("/projects")}>
+            {homeMessage("allProjects")}
+          </Button>
+          <Button onClick={() => setModalIsOpen(true)}>{homeMessage("createProject")}</Button>
+        </div>
+      </header>
 
-          <Card
-            size="compact"
-            title={
-              data && data?.count > 0 ? (
-                <>
-                  Recent Projects{" "}
-                  <a href="/projects" className="text-lg font-normal hover:underline">
-                    View All
-                  </a>
-                </>
-              ) : null
-            }
-          >
-            {isFetching ? (
-              <div className="h-64">
-                <Spinner fill />
-              </div>
-            ) : isError ? (
-              <div className="h-64 flex justify-center items-center">can't load projects</div>
-            ) : isSuccess && data && sortedProjects.length === 0 ? (
-              <div className="flex flex-col justify-center items-center border border-primary-border-subtle bg-primary-emphasis-subtle rounded-lg h-64">
+      <section className="grid grid-cols-1 gap-base sm:grid-cols-2 xl:grid-cols-4" aria-label={homeMessage("title")}>
+        {metricCards.map((metric) => (
+          <Card key={metric.label} size="compact">
+            <div className="flex flex-col gap-tight">
+              <Typography className="text-neutral-content-subtler">{metric.label}</Typography>
+              <Typography variant="headline" size="medium">
+                {metric.value}
+              </Typography>
+              <Typography className="text-neutral-content-subtler">{metric.description}</Typography>
+              {"progress" in metric && typeof metric.progress === "number" ? (
                 <div
-                  className={
-                    "rounded-full w-12 h-12 flex justify-center items-center bg-accent-grape-subtle text-primary-icon"
-                  }
+                  className="h-tightest overflow-hidden rounded-full bg-neutral-emphasis"
+                  role="progressbar"
+                  aria-label={metric.label}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={metric.progress}
+                  aria-valuetext={metric.value}
                 >
-                  <FolderOpenIcon />
+                  <div className="h-full bg-primary-surface" style={{ width: `${metric.progress}%` }} />
                 </div>
-                <Typography variant="headline" size="small">
-                  Create your first project
-                </Typography>
-                <Typography size="small" className="text-neutral-content-subtler">
-                  Import your data and set up the labeling interface to start annotating
-                </Typography>
-                <Button className="mt-base" onClick={() => setModalIsOpen(true)} aria-label="Create new project">
-                  Create Project
+              ) : null}
+            </div>
+          </Card>
+        ))}
+      </section>
+
+      <section className="grid grid-cols-1 gap-wide xl:grid-cols-[minmax(0,1.4fr)_minmax(20rem,1fr)]">
+        <Card size="compact" title={homeMessage("recentProjects")}>
+          {data.recent_projects.length === 0 ? (
+            <EmptyState
+              size="medium"
+              variant="neutral"
+              icon={<FolderOpenIcon />}
+              title={homeMessage("empty")}
+              description={homeMessage("emptyDescription")}
+              actions={
+                <Button look="outlined" onClick={() => setModalIsOpen(true)}>
+                  {homeMessage("createProject")}
                 </Button>
-              </div>
-            ) : isSuccess && data && sortedProjects.length > 0 ? (
-              <div className="flex flex-col gap-tighter">
-                {sortedProjects.map((project) => {
-                  return <ProjectSimpleCard key={project.id} project={project} />;
-                })}
-              </div>
-            ) : null}
-          </Card>
-        </section>
-        <section className="flex flex-col gap-wide">
-          <HeidiTips collection="projectSettings" />
-          <Card size="compact" title="Resources" description="Learn, explore and get help" data-testid="resources-card">
-            <ul>
-              {resources.map((link) => {
-                return (
-                  <li key={link.title}>
-                    <a
-                      href={link.url}
-                      className="py-tight px-tighter flex justify-between items-center text-neutral-content"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {link.title}
-                      <ArrowSquareOutIcon className="text-primary-icon" />
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </Card>
-          <div className="flex gap-tight items-center">
-            <IconHumanSignal />
-            <span className="text-neutral-content-subtle">Label Studio Version: Community</span>
-          </div>
-        </section>
-      </div>
+              }
+            />
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[40rem] text-left">
+                <thead>
+                  <tr className="border-b border-neutral-border-subtle text-neutral-content-subtler">
+                    <th className="p-tight">{homeMessage("project")}</th>
+                    <th className="p-tight">{homeMessage("data")}</th>
+                    <th className="p-tight">{homeMessage("progress")}</th>
+                    <th className="p-tight">{homeMessage("status")}</th>
+                    <th className="p-tight">{homeMessage("action")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.recent_projects.map((project) => (
+                    <tr key={project.id} className="border-b border-neutral-border-subtle">
+                      <td className="p-tight">
+                        <div className="flex items-center gap-tight">
+                          <span
+                            className="h-tight w-tight shrink-0 rounded-full bg-primary-surface"
+                            aria-hidden="true"
+                          />
+                          <span className="truncate text-neutral-content">{project.title}</span>
+                        </div>
+                      </td>
+                      <td className="p-tight text-neutral-content">{formatNumber(project.task_count)}</td>
+                      <td className="p-tight">
+                        <div className="flex flex-col gap-tighter">
+                          <DashboardProjectProgress project={project} />
+                          <span className="text-body-smaller text-neutral-content-subtler">
+                            {homeMessage("tasksUnit", {
+                              completed: formatNumber(project.completed_task_count),
+                              total: formatNumber(project.task_count),
+                            })}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="p-tight text-neutral-content">
+                        <DashboardProjectStatus project={project} />
+                      </td>
+                      <td className="p-tight">
+                        <Button
+                          look="outlined"
+                          size="small"
+                          onClick={() => history.push(`/projects/${project.id}/data`)}
+                        >
+                          {homeMessage("view")}
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+        <Card size="compact" className="min-w-0 overflow-hidden">
+          <DashboardChart items={data.task_trend} />
+        </Card>
+      </section>
       {modalIsOpen && <CreateProject onClose={() => setModalIsOpen(false)} />}
-      <InviteLink opened={invitationIsOpen} onClosed={() => setInvitationIsOpen(false)} />
     </main>
   );
 };
@@ -248,36 +229,3 @@ export const HomePage: Page = () => {
 HomePage.title = "Home";
 HomePage.path = "/";
 HomePage.exact = true;
-
-function ProjectSimpleCard({ project }: { project: APIProject }) {
-  const finished = project.finished_task_number ?? 0;
-  const total = project.task_number ?? 0;
-  const progress = (total > 0 ? finished / total : 0) * 100;
-  const white = "#FFFFFF";
-  const color = project.color && project.color !== white ? project.color : "#E1DED5";
-
-  return (
-    <Link
-      to={`/projects/${project.id}`}
-      className="block even:bg-neutral-surface rounded-sm overflow-hidden"
-      data-external
-    >
-      <div
-        className="grid grid-cols-[minmax(0,1fr)_150px] p-tight py-base items-center border-l-[3px]"
-        style={{ borderLeftColor: color }}
-      >
-        <div className="flex flex-col gap-tighter">
-          <Tooltip title={project.title}>
-            <span className="text-neutral-content truncate">{project.title}</span>
-          </Tooltip>
-          <div className="text-neutral-content-subtler text-sm">
-            {finished} of {total} Tasks ({total > 0 ? Math.round((finished / total) * 100) : 0}%)
-          </div>
-        </div>
-        <div className="bg-neutral-surface rounded-full overflow-hidden w-full h-2 shadow-neutral-border-subtle shadow-border-1">
-          <div className="bg-positive-surface-hover h-full" style={{ maxWidth: `${progress}%` }} />
-        </div>
-      </div>
-    </Link>
-  );
-}

@@ -1,6 +1,9 @@
-import { describe, expect, it, mock } from "bun:test";
+import { beforeEach, describe, expect, it, mock } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { DateTimeInput } from "./Date";
+
+beforeEach(() => setLocale("en-US"));
 
 describe("Date filter value", () => {
   it("sends a picked day as its local midnight, in ISO, as the old picker did", () => {

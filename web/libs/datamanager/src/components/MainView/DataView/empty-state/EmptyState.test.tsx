@@ -1,3 +1,4 @@
+import { setLocale } from "@humansignal/core";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { EmptyState } from "./EmptyState";
@@ -11,6 +12,8 @@ Object.defineProperty(window, "APP_SETTINGS", {
   value: { whitelabel_is_active: false },
   writable: true,
 });
+
+beforeEach(() => setLocale("en-US"));
 
 describe("EmptyState Component", () => {
   const defaultProps = {

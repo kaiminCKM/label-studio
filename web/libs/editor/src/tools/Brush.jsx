@@ -1,6 +1,7 @@
 import { observer } from "mobx-react";
 import { types } from "mobx-state-tree";
 
+import { t, useT } from "@humansignal/core";
 import BaseTool from "./Base";
 import ToolMixin from "../mixins/Tool";
 import Canvas from "../utils/canvas";
@@ -28,9 +29,11 @@ const IconDot = ({ size }) => {
 };
 
 const ToolView = observer(({ item }) => {
+  const translate = useT();
+
   return (
     <Tool
-      label="Brush"
+      label={translate("editor.toolbar.toolBrush")}
       ariaLabel="brush-tool"
       active={item.selected}
       shortcut={item.shortcut}
@@ -91,13 +94,13 @@ const _Tool = types
     get extraShortcuts() {
       return {
         "tool:decrease-tool": [
-          "Decrease size",
+          t("editor.toolbar.toolDecreaseSize"),
           () => {
             self.setStroke(clamp(self.strokeWidth - 5, MIN_SIZE, MAX_SIZE));
           },
         ],
         "tool:increase-tool": [
-          "Increase size",
+          t("editor.toolbar.toolIncreaseSize"),
           () => {
             self.setStroke(clamp(self.strokeWidth + 5, MIN_SIZE, MAX_SIZE));
           },

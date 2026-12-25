@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, type CSSProperties, useCallback } from "re
 import { observer } from "mobx-react";
 import styles from "./GridPreview.module.css";
 import { cn } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 
 const MAX_ZOOM = 20;
 const ZOOM_FACTOR = 0.01;
@@ -18,6 +19,7 @@ type ImagePreviewProps = {
 
 // @todo constrain the position of the image to the container
 const ImagePreview = observer(({ task, field }: ImagePreviewProps) => {
+  const tr = useT();
   const src = task.data?.[field] ?? "";
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -217,7 +219,7 @@ const ImagePreview = observer(({ task, field }: ImagePreviewProps) => {
         <img
           ref={imageRef}
           src={src}
-          alt="Task Preview"
+          alt={tr("datamanager.grid.taskPreview")}
           loading="lazy"
           style={imageStyle}
           className={styles.image}

@@ -1,5 +1,6 @@
 import React from "react";
 import { IconSparkle } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { usePrefersReducedMotion, useRandomInterval } from "../../hooks/sparkles";
 import styles from "./sparkles.module.css";
 import clsx from "clsx";
@@ -153,6 +154,7 @@ export const Sparkles: React.FC<SparklesProps> = ({
   "data-testid": dataTestId,
   showArea = false,
 }) => {
+  const t = useT();
   if (disableAnimation) {
     return (
       <span
@@ -268,7 +270,7 @@ export const Sparkles: React.FC<SparklesProps> = ({
           height={buttonSize}
           className="absolute top-0 left-0 z-[2] pointer-events-none sparkles-area-overlay"
         >
-          <title>Sparkles area overlay</title>
+          <title>{t("ui.sparklesOverlay")}</title>
           <defs>
             <mask id="sparkles-area-mask">
               {/* Full area is visible, cutout is transparent */}

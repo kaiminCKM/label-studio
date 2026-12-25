@@ -15,6 +15,7 @@ import { clamp, isDefined } from "../../../utils/helpers";
 import { useValueTracker } from "../../../hooks/useValueTracker";
 import "./Pagination.prefix.css";
 import { useUpdateEffect } from "../../../hooks/useUpdateEffect";
+import { useT } from "@humansignal/core";
 
 interface PaginationProps {
   name?: string | (() => string);
@@ -82,6 +83,7 @@ export const Pagination: FC<PaginationProps> = forwardRef<any, PaginationProps>(
     },
     ref,
   ) => {
+    const tr = useT();
     const [inputMode, setInputMode] = useState(false);
     const [currentPage, setCurrentPage] = useValueTracker(props.page);
     const [waiting, setWaiting] = useValueTracker(props.waiting);
@@ -268,7 +270,7 @@ export const Pagination: FC<PaginationProps> = forwardRef<any, PaginationProps>(
                   if (allowInput) setInputMode(true);
                 }}
               >
-                {currentPage} <span>of {totalPages}</span>
+                {currentPage} <span>{tr("datamanager.table.pageOf", { total: totalPages })}</span>
                 <div
                   onClick={() => {
                     /*  */
@@ -321,6 +323,7 @@ const PageSizeForm: FC<{
   options: number[];
   onChange: (pageSize: number) => void;
 }> = ({ size, pageSize, options, onChange }) => {
+  const tr = useT();
   const form = useAppForm({
     schema: pageSizeSchema,
     values: { pageSize },
@@ -336,8 +339,8 @@ const PageSizeForm: FC<{
         // Data Manager's "small" row is 24px = Select `smaller`. Medium is Select's default,
         // so only override when the denser step is required.
         size={size}
-        triggerProps={{ "aria-label": "Page size" }}
-        options={options.map((value) => ({ label: `${value} per page`, value }))}
+        triggerProps={{ "aria-label": tr("datamanager.table.pageSize") }}
+        options={options.map((value) => ({ label: tr("datamanager.table.perPage", { value }), value }))}
       />
     </Form>
   );

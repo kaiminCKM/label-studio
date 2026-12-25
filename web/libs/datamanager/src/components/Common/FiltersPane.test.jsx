@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it, mock } from "bun:test";
+import { beforeEach, describe, expect, it, mock } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { Provider } from "mobx-react";
 import { types, unprotect } from "mobx-state-tree";
 import { TabStore } from "../../stores/Tabs/store";
@@ -96,6 +97,8 @@ const renderFiltersPane = () => {
 
   return { root, view: root.viewsStore.views[0], toastInvoke };
 };
+
+beforeEach(() => setLocale("en-US"));
 
 describe("FiltersPane locked tab (FIT-2396)", () => {
   it("keeps Filters openable and shows a warning banner when locked", async () => {

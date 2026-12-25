@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import type { FormEvent } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { setLocale } from "@humansignal/core";
 import { ConfigControl } from "../ConfigControl";
 import { TimelineContext } from "../../Context";
 import { FF_AUDIO_SPECTROGRAMS } from "../../../../utils/feature-flags";
@@ -116,6 +117,7 @@ function MockSlider({
 
 describe("ConfigControl", () => {
   beforeEach(() => {
+    setLocale("en-US");
     mock.clearAllMocks();
     ff.reset();
 

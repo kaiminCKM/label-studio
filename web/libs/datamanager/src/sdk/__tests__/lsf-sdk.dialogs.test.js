@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, mock, spyOn } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { LSFWrapper } from "../lsf-sdk";
+
+beforeEach(() => setLocale("en-US"));
 
 describe("LSFWrapper dialogs", () => {
   let wrapper;

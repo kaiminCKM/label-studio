@@ -12,6 +12,7 @@
  */
 
 import { useCallback, useMemo } from "react";
+import { formatNumber, t } from "@humansignal/core";
 import { useLocalStorage } from "../../../hooks/useLocalStorage";
 import { computeMajorityVote, isPerfectAgreement, valuesStructurallyEqual } from "./agreement-utils";
 import type {
@@ -323,7 +324,9 @@ export function useGroundTruth({
         if (dim.values) {
           for (let i = 0; i < dim.values.length; i++) {
             if (dim.values[i] !== null && !valuesStructurallyEqual(dim.values[i], majority.value)) {
-              deviating.push(annotators[i]?.displayName ?? `Annotator ${i}`);
+              deviating.push(
+                annotators[i]?.displayName ?? t("editor.panels.annotatorIndex", { index: formatNumber(i) }),
+              );
             }
           }
         }

@@ -4,6 +4,7 @@ import {
   createApiInstance,
   type ApiContextType,
   type FormattedError,
+  useT,
 } from "@humansignal/core";
 import type { ApiResponse } from "@humansignal/core/lib/api-proxy/types";
 import { StepUpProvider } from "@humansignal/app-common/components/step-up/step-up-provider";
@@ -19,8 +20,8 @@ export const API_ERROR_TOAST_DURATION = 10000;
 // Initialize API instance with Label Studio configuration
 const apiInstance = createApiInstance({
   ...API_CONFIG,
-  onRequestFinished(res) {
-    if (res.status === 401) {
+  onRequestFinished(res, options) {
+    if (res.status === 401 && !options?.suppressUnauthorizedRedirect) {
       location.href = "/";
     }
   },
@@ -39,12 +40,17 @@ let apiLocked = false;
 /** What the error dialog shows for an API error, and whether the user can close it. */
 const apiErrorDialog = (
   errorDetails: FormattedError | null,
+  t: ReturnType<typeof useT>,
 ): { error: ErrorDialogContent | null; closable: boolean } => {
   if (!errorDetails) return { error: null, closable: true };
   const { isShutdown, title, message, stacktrace, ...formattedError } = errorDetails;
   if (isShutdown) {
     return {
-      error: { possum: false, title: "Connection refused", message: "Server not responding. Is it still running?" },
+      error: {
+        possum: false,
+        title: t("ui.api.connectionRefusedTitle"),
+        message: t("ui.api.connectionRefusedMessage"),
+      },
       closable: false,
     };
   }
@@ -56,9 +62,10 @@ const apiErrorDialog = (
  * Wraps the core ApiProvider with Label Studio-specific error handling.
  */
 export const ApiProvider = forwardRef<ApiContextType, PropsWithChildren<Record<string, never>>>(({ children }, ref) => {
+  const t = useT();
   const toast = useToast();
   const [apiError, setApiError] = useState<FormattedError | null>(null);
-  const errorDialog = apiErrorDialog(apiError);
+  const errorDialog = apiErrorDialog(apiError, t);
 
   /**
    * Handles errors with Label Studio-specific logic including:
@@ -103,31 +110,34 @@ export const ApiProvider = forwardRef<ApiContextType, PropsWithChildren<Record<s
   /**
    * Handles fatal errors like 401 and 404.
    */
-  const handleFatalError = useCallback((_errorDetails: FormattedError, result: ApiResponse) => {
-    if (apiLocked) return;
+  const handleFatalError = useCallback(
+    (_errorDetails: FormattedError, result: ApiResponse) => {
+      if (apiLocked) return;
 
-    const status = result.$meta?.status;
+      const status = result.$meta?.status;
 
-    // Handle 401 redirects
-    if (status === 401) {
-      apiLocked = true;
-      location.href = absoluteURL("/");
-      return;
-    }
-
-    // Handle 404 redirects with improved error messages
-    if (status === 404) {
-      apiLocked = true;
-      let redirectUrl = absoluteURL("/");
-
-      if (location.pathname.startsWith("/projects")) {
-        redirectUrl = absoluteURL("/projects");
+      // Handle 401 redirects
+      if (status === 401) {
+        apiLocked = true;
+        location.href = absoluteURL("/");
+        return;
       }
 
-      sessionStorage.setItem("redirectMessage", "The page or resource you were looking for does not exist.");
-      location.href = redirectUrl;
-    }
-  }, []);
+      // Handle 404 redirects with improved error messages
+      if (status === 404) {
+        apiLocked = true;
+        let redirectUrl = absoluteURL("/");
+
+        if (location.pathname.startsWith("/projects")) {
+          redirectUrl = absoluteURL("/projects");
+        }
+
+        sessionStorage.setItem("redirectMessage", t("ui.api.notFoundMessage"));
+        location.href = redirectUrl;
+      }
+    },
+    [t],
+  );
 
   // Check for redirect messages on mount
   useEffect(() => {

@@ -1,7 +1,10 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, beforeEach } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { render, screen } from "@testing-library/react";
 import { Input } from "../input/input";
 import { Field } from "./field";
+
+beforeEach(() => setLocale("en-US"));
 
 describe("Field", () => {
   it("labels its control and links the description and the error to it", () => {

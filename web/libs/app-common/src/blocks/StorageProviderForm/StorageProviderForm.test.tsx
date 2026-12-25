@@ -1,6 +1,9 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { ApiContext } from "@humansignal/core";
+import { ApiContext, setLocale } from "@humansignal/core";
 import { z } from "zod";
+
+beforeEach(() => setLocale("en-US"));
+afterAll(() => setLocale("zh-CN"));
 import type { ProviderConfig } from "./types/provider";
 
 globalThis.location ??= window.location;

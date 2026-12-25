@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "mobx-react";
+import { setLocale } from "@humansignal/core";
 import { DynamicPreannotationsToggle } from "../DynamicPreannotationsToggle";
 
 import ToolsManager from "../../../tools/Manager";
@@ -18,6 +19,7 @@ function createStore(overrides = {}) {
 
 describe("DynamicPreannotationsToggle", () => {
   beforeEach(() => {
+    setLocale("en-US");
     clearAllMocks();
     spyOn(ToolsManager, "allInstances").mockReturnValue([{ selectDefault: mockSelectDefault }]);
   });

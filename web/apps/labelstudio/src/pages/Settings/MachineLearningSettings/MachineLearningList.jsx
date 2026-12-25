@@ -1,4 +1,6 @@
 import { formatDistanceToNow, format, parseISO } from "date-fns";
+import { enUS as dateEnUS, zhCN as dateZhCN } from "date-fns/locale";
+import { getLocale, useT } from "@humansignal/core";
 import { useCallback, useContext, useState } from "react";
 
 import truncate from "truncate-middle";
@@ -44,6 +46,7 @@ export const MachineLearningList = ({ backends, fetchBackends, onEdit, onTestReq
 };
 
 const BackendCard = ({ backend, onStartTrain, onEdit, onDelete, onTestRequest }) => {
+  const t = useT();
   // The backend to delete once confirmed; the card's menu closes as soon as Delete is used.
   const [pendingDelete, setPendingDelete] = useState(null);
   const confirmDelete = setPendingDelete;
@@ -63,17 +66,17 @@ const BackendCard = ({ backend, onStartTrain, onEdit, onDelete, onTestRequest })
             align="right"
             content={
               <Menu size="medium" contextual>
-                <Menu.Item onClick={() => onEdit(backend)}>Edit</Menu.Item>
-                <Menu.Item onClick={() => onTestRequest(backend)}>Send Test Request</Menu.Item>
-                <Menu.Item onClick={() => onStartTrain(backend)}>Start Training</Menu.Item>
+                <Menu.Item onClick={() => onEdit(backend)}>{t("settings.model.menu.edit")}</Menu.Item>
+                <Menu.Item onClick={() => onTestRequest(backend)}>{t("settings.model.menu.sendTestRequest")}</Menu.Item>
+                <Menu.Item onClick={() => onStartTrain(backend)}>{t("settings.model.menu.startTraining")}</Menu.Item>
                 <Menu.Divider />
                 <Menu.Item onClick={() => confirmDelete(backend)} isDangerous>
-                  Delete
+                  {t("settings.model.menu.delete")}
                 </Menu.Item>
               </Menu>
             }
           >
-            <Button look="ghost" size="small" className="!p-0" aria-label="Machine learning model options">
+            <Button look="ghost" size="small" className="!p-0" aria-label={t("settings.model.menu.aria")}>
               <IconEllipsis />
             </Button>
           </Dropdown.Trigger>
@@ -85,9 +88,10 @@ const BackendCard = ({ backend, onStartTrain, onEdit, onDelete, onTestRequest })
         <div className={rootClass.elem("group").toClassName()}>
           <Tooltip title={format(parseISO(backend.created_at), "yyyy-MM-dd HH:mm:ss")}>
             <span>
-              Created&nbsp;
+              {t("settings.model.created")}&nbsp;
               {formatDistanceToNow(parseISO(backend.created_at), {
                 addSuffix: true,
+                locale: getLocale() === "zh-CN" ? dateZhCN : dateEnUS,
               })}
             </span>
           </Tooltip>
@@ -96,28 +100,29 @@ const BackendCard = ({ backend, onStartTrain, onEdit, onDelete, onTestRequest })
       <ConfirmDialog
         open={pendingDelete !== null}
         onOpenChange={(open) => !open && setPendingDelete(null)}
-        title="Delete ML Backend"
+        title={t("settings.model.deleteBackendTitle")}
         buttonLook="destructive"
         onOk={() => onDelete?.(pendingDelete)}
       >
-        This action cannot be undone. Are you sure?
+        {t("settings.model.confirmIrreversible")}
       </ConfirmDialog>
     </div>
   );
 };
 
 const BackendState = ({ backend }) => {
+  const t = useT();
   const { state } = backend;
 
   return (
     <div className={cn("ml").elem("status").toClassName()}>
       <span className={cn("ml").elem("indicator").mod({ state }).toClassName()} />
       <Oneof value={state} className={cn("ml").elem("status-label").toClassName()}>
-        <span case="DI">Disconnected</span>
-        <span case="CO">Connected</span>
-        <span case="ER">Error</span>
-        <span case="TR">Training</span>
-        <span case="PR">Predicting</span>
+        <span case="DI">{t("settings.model.state.DI")}</span>
+        <span case="CO">{t("settings.model.state.CO")}</span>
+        <span case="ER">{t("settings.model.state.ER")}</span>
+        <span case="TR">{t("settings.model.state.TR")}</span>
+        <span case="PR">{t("settings.model.state.PR")}</span>
       </Oneof>
     </div>
   );

@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { setLocale } from "@humansignal/core";
 import * as bemModule from "../../../../utils/bem";
 import * as panelBaseModule from "../../PanelBase";
 import * as outlinerTreeModule from "../OutlinerTree";
@@ -28,6 +29,7 @@ describe("OutlinerPanel", () => {
   };
 
   beforeEach(() => {
+    setLocale("en-US");
     mock.clearAllMocks();
 
     spyOn(bemModule, "cn").mockImplementation((block: string) => ({

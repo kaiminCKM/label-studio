@@ -17,6 +17,7 @@ _urlpatterns = [
 _api_urlpatterns = [
     # CRUD
     path('', api.ProjectListAPI.as_view(), name='project-list'),
+    path('dashboard/', api.ProjectDashboardAPI.as_view(), name='project-dashboard'),
     path('<int:pk>/', api.ProjectAPI.as_view(), name='project-detail'),
     path('counts/', api.ProjectCountsListAPI.as_view(), name='project-counts-list'),
     # Get next task

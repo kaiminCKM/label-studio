@@ -2,6 +2,7 @@ import { observer } from "mobx-react";
 import { Typography } from "@humansignal/ui";
 import { isDefined } from "../../../utils/utils";
 import { FilterInput } from "../FilterInput";
+import { useT } from "@humansignal/core";
 import { ListInput } from "./ListInput";
 
 const valueFilter = (value) => {
@@ -24,6 +25,7 @@ const NumberInput = observer(({ onChange, ...rest }) => {
 });
 
 export const RangeInput = observer(({ schema, value, onChange, disabled, readOnly }) => {
+  const t = useT();
   const min = value?.min ?? null;
   const max = value?.max ?? null;
 
@@ -42,7 +44,7 @@ export const RangeInput = observer(({ schema, value, onChange, disabled, readOnl
   return (
     <div className="flex w-full min-w-0 items-center gap-tighter">
       <NumberInput
-        placeholder="Min"
+        placeholder={t("datamanager.filter.min")}
         value={min}
         onChange={onChangeMin}
         schema={schema}
@@ -51,10 +53,10 @@ export const RangeInput = observer(({ schema, value, onChange, disabled, readOnl
         readOnly={readOnly}
       />
       <Typography as="span" variant="body" size="smallest" className="shrink-0 text-neutral-content-subtler">
-        and
+        {t("datamanager.filter.andShort")}
       </Typography>
       <NumberInput
-        placeholder="Max"
+        placeholder={t("datamanager.filter.max")}
         value={max}
         onChange={onChangeMax}
         schema={schema}

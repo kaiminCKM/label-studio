@@ -10,6 +10,7 @@
 import type { ReactNode } from "react";
 import { useMemo } from "react";
 import { flexRender, getCoreRowModel, useReactTable, createColumnHelper } from "@tanstack/react-table";
+import { formatNumber, useT } from "@humansignal/core";
 import { cnm, Tooltip, Avatar } from "@humansignal/ui";
 import { AnnotationPredictionIcon, CheckIcon, IconInfoOutline, StarIcon, XIcon } from "@humansignal/icons";
 import { formatMetricType } from "./agreement-utils";
@@ -127,6 +128,7 @@ export const AnnotatorsDimensionsTable = ({
   totalAnnotations,
   includePredictions = false,
 }: AnnotatorsDimensionsTableProps) => {
+  const t = useT();
   const scoreMap = useMemo(() => {
     if (!dimensionScores) return null;
     const map = new Map<number, number>();
@@ -156,7 +158,7 @@ export const AnnotatorsDimensionsTable = ({
     return [
       helper.display({
         id: "annotator",
-        header: "Annotator",
+        header: t("editor.panels.annotator"),
         size: 180,
         minSize: 160,
       }),
@@ -173,7 +175,7 @@ export const AnnotatorsDimensionsTable = ({
                 </span>
               )}
               {isExcluded && (
-                <Tooltip title="Weight set to 0 — this column is not included in the overall agreement score.">
+                <Tooltip title={t("editor.panels.weightZeroTooltip")}>
                   <span className="bg-neutral-surface-bold text-neutral-content-subtle rounded px-tight h-5 flex items-center justify-center border border-neutral-border text-label-smallest font-normal cursor-default">
                     0%
                   </span>
@@ -186,7 +188,7 @@ export const AnnotatorsDimensionsTable = ({
         });
       }),
     ];
-  }, [dimensions]);
+  }, [dimensions, t]);
 
   const table = useReactTable({
     data: tableData,
@@ -203,7 +205,7 @@ export const AnnotatorsDimensionsTable = ({
   if (annotators.length === 0) {
     return (
       <div className="text-neutral-content-subtle text-label-small italic p-base">
-        No annotations available for comparison.
+        {t("editor.panels.noAnnotationsForComparison")}
       </div>
     );
   }
@@ -214,7 +216,10 @@ export const AnnotatorsDimensionsTable = ({
         <table
           className="w-full"
           style={{ borderCollapse: "separate", borderSpacing: 0 }}
-          aria-label={`Annotators × Dimensions comparison table with ${annotators.length} annotators and ${dimensions.length} dimensions`}
+          aria-label={t("editor.panels.comparisonTableAria", {
+            annotators: formatNumber(annotators.length),
+            dimensions: formatNumber(dimensions.length),
+          })}
         >
           {/* Header */}
           <thead className="sticky top-0 z-10">
@@ -248,7 +253,7 @@ export const AnnotatorsDimensionsTable = ({
                 ? {
                     variant: lastReview.accepted ? ("kale" as const) : ("persimmon" as const),
                     icon: lastReview.accepted ? <CheckIcon weight="bold" /> : <XIcon weight="bold" />,
-                    label: lastReview.accepted ? "Accepted review" : "Rejected review",
+                    label: lastReview.accepted ? t("editor.panels.acceptedReview") : t("editor.panels.rejectedReview"),
                   }
                 : null;
 
@@ -279,7 +284,7 @@ export const AnnotatorsDimensionsTable = ({
                       </Avatar>
                       <span className="text-label-small font-medium flex-1 truncate">{annotator.displayName}</span>
                       {ann?.ground_truth && (
-                        <Tooltip title="Ground Truth">
+                        <Tooltip title={t("editor.panels.groundTruth")}>
                           <span className="flex-shrink-0 text-accent-canteloupe-base">
                             <StarIcon className="text-accent-canteloupe-base" />
                           </span>
@@ -334,10 +339,17 @@ export const AnnotatorsDimensionsTable = ({
                     const hasConflict = conflictingLabels !== undefined && conflictingLabels.size > 0;
 
                     const displaySummary = chipStrings?.length ? chipStrings.join(", ") : "—";
-                    const referenceLabel = groundTruthStatus === "saved" ? "Ground truth" : "Most common answer";
+                    const referenceLabel =
+                      groundTruthStatus === "saved"
+                        ? t("editor.panels.groundTruth")
+                        : t("editor.panels.mostCommonAnswer");
                     const conflictTooltip =
                       hasConflict && referenceChipStrings
-                        ? `${referenceLabel}: ${referenceChipStrings.join(", ")}. This annotator chose: ${displaySummary}`
+                        ? t("editor.panels.conflictTooltip", {
+                            reference: referenceLabel,
+                            referenceValue: referenceChipStrings.join(", "),
+                            chosen: displaySummary,
+                          })
                         : undefined;
 
                     const chips = (
@@ -379,12 +391,12 @@ export const AnnotatorsDimensionsTable = ({
                     <Tooltip
                       title={
                         includePredictions
-                          ? "Agreement between participants (excludes the ground truth annotation)"
-                          : "Inter-annotator agreement (excludes the ground truth annotation)"
+                          ? t("editor.panels.agreementBetweenParticipants")
+                          : t("editor.panels.interAnnotatorAgreement")
                       }
                     >
                       <span className="cursor-default inline-flex items-center gap-tighter">
-                        {includePredictions ? "Agreement" : "Annotator Agreement"}
+                        {includePredictions ? t("editor.panels.agreement") : t("editor.panels.annotatorAgreement")}
                         <IconInfoOutline
                           size={12}
                           style={{ width: 16, height: 16 }}
@@ -393,7 +405,9 @@ export const AnnotatorsDimensionsTable = ({
                       </span>
                     </Tooltip>
                   ) : (
-                    <span className="cursor-default">{includePredictions ? "Agreement" : "Annotator Agreement"}</span>
+                    <span className="cursor-default">
+                      {includePredictions ? t("editor.panels.agreement") : t("editor.panels.annotatorAgreement")}
+                    </span>
                   )}
                 </td>
                 {dimensions.map((dim) => {
@@ -420,12 +434,24 @@ export const AnnotatorsDimensionsTable = ({
                         ? "text-warning-content"
                         : "text-positive-content";
                   const metricLabel = formatMetricType(dim.metricType);
-                  const methodologyLabel = agreementMethodology === "consensus" ? "Consensus" : "Pairwise";
+                  const methodologyLabel =
+                    agreementMethodology === "consensus" ? t("editor.panels.consensus") : t("editor.panels.pairwise");
 
-                  const participantLabel = includePredictions ? "participants" : "annotators";
-                  let cellTooltip = `${methodologyLabel} ${metricLabel} between ${displayAnnotators.length} ${participantLabel}.`;
-                  if (isExcluded) cellTooltip += " Not included in overall agreement (weight 0).";
-                  else if (notFullyWeighted) cellTooltip += ` Weight ${dim.overallWeight * 100}%.`;
+                  const participantLabel = includePredictions
+                    ? t("editor.panels.participants")
+                    : t("editor.panels.annotators");
+                  let cellTooltip = t("editor.panels.scoreTooltip", {
+                    methodology: methodologyLabel,
+                    metric: metricLabel,
+                    count: formatNumber(displayAnnotators.length),
+                    participants: participantLabel,
+                  });
+                  if (isExcluded) cellTooltip += t("editor.panels.notIncludedWeightZero");
+                  else if (notFullyWeighted) {
+                    cellTooltip += t("editor.panels.weightPercent", {
+                      weight: formatNumber(dim.overallWeight * 100),
+                    });
+                  }
 
                   return (
                     <td
@@ -441,7 +467,7 @@ export const AnnotatorsDimensionsTable = ({
                             isExcluded && "opacity-60",
                           )}
                         >
-                          {pct.toFixed(0)}%
+                          {formatNumber(pct / 100, { style: "percent", maximumFractionDigits: 0 })}
                           {notFullyWeighted && (
                             <IconInfoOutline
                               size={12}

@@ -1,21 +1,22 @@
 import { ArrowsLeftRightIcon } from "@humansignal/icons";
+import { t } from "@humansignal/core";
 import type { AvatarBadgeProps } from "@humansignal/ui";
 
 /**
- * Role names for the 2-char `acting_role` codes the backend stores on annotation history rows
+ * Translation keys for the 2-char `acting_role` codes the backend stores on annotation history rows
  * when a user performs an action while acting as another role ("Act as").
  * Unknown / empty codes resolve to `null` so nothing is rendered for them.
  */
-const ACTING_ROLE_NAMES: Record<string, string> = {
-  AN: "Annotator",
-  RE: "Reviewer",
-  MA: "Manager",
-  AD: "Administrator",
+const ACTING_ROLE_TITLE_KEYS: Record<string, string> = {
+  AN: "editor.toolbar.actingAsAnnotator",
+  RE: "editor.toolbar.actingAsReviewer",
+  MA: "editor.toolbar.actingAsManager",
+  AD: "editor.toolbar.actingAsAdministrator",
 };
 
 export const actingRoleLabel = (code?: string | null): string | null => {
-  const name = code ? ACTING_ROLE_NAMES[code] : undefined;
-  return name ? `Acting as ${name}` : null;
+  const titleKey = code ? ACTING_ROLE_TITLE_KEYS[code] : undefined;
+  return titleKey ? t(titleKey) : null;
 };
 
 /** Badge colors follow the role colors of the Act as switcher (annotator blue, reviewer plum, manager kale, administrator blueberry). */
@@ -32,7 +33,7 @@ export const actingRoleBadge = (code?: string | null): AvatarBadgeProps | null =
   if (!label || !code) return null;
   return {
     label,
-    description: label.replace(/^Acting/, "acting"),
+    description: /^Acting\b/.test(label) ? label.replace(/^Acting/, "acting") : label,
     "data-testid": "history-acting-role",
     variant: ACTING_ROLE_VARIANTS[code],
     position: "topLeft",

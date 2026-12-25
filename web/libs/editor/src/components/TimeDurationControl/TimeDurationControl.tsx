@@ -1,4 +1,5 @@
 import type { FC } from "react";
+import { useT } from "@humansignal/core";
 import { cn } from "../../utils/bem";
 
 import "./TimeDurationControl.prefix.css";
@@ -33,6 +34,7 @@ export const TimeDurationControl: FC<TimerProps> = ({
   showDuration = false,
   showLabels = false,
 }) => {
+  const t = useT();
   const _currentTime = !currentTime ? startTime : currentTime;
 
   const handleChangeCurrentTime = (value: number) => {
@@ -50,7 +52,7 @@ export const TimeDurationControl: FC<TimerProps> = ({
         readonly={startTimeReadonly}
         value={_currentTime}
         onChange={handleChangeCurrentTime}
-        label={showLabels ? "Start" : undefined}
+        label={showLabels ? t("editor.panels.start") : undefined}
         data-testid="timebox-current-time"
       />
       <TimeBox
@@ -59,7 +61,7 @@ export const TimeDurationControl: FC<TimerProps> = ({
         value={endTime}
         onChange={handleChangeEndTime}
         data-testid="timebox-end-time"
-        label={showLabels ? "End" : undefined}
+        label={showLabels ? t("editor.panels.end") : undefined}
       />
       {showDuration && (
         <TimeBox
@@ -68,7 +70,7 @@ export const TimeDurationControl: FC<TimerProps> = ({
           value={endTime - startTime}
           onChange={() => {}}
           data-testid="timebox-duration-time"
-          label={showLabels ? "Duration" : undefined}
+          label={showLabels ? t("editor.panels.duration") : undefined}
         />
       )}
     </div>

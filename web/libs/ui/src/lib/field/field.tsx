@@ -1,4 +1,5 @@
 import { InfoIcon, WarningCircleIcon } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import clsx from "clsx";
 import { cloneElement, isValidElement, type ReactElement, type ReactNode, useId } from "react";
 import { Badge } from "../badge/badge";
@@ -75,6 +76,7 @@ export const Field = ({
   className,
   children,
 }: FieldProps) => {
+  const t = useT();
   const generated = useId();
   const childId = isValidElement(children) ? (children.props as { id?: string }).id : undefined;
   const controlId = id ?? childId ?? `field-${generated}`;
@@ -97,14 +99,14 @@ export const Field = ({
       {label}
       {info && (
         <Tooltip title={info}>
-          <span className={styles.info} role="img" aria-label="More information">
+          <span className={styles.info} role="img" aria-label={t("ui.moreInformation")}>
             <InfoIcon size={14} />
           </span>
         </Tooltip>
       )}
       {required && (
         <Badge size="small" variant="neutral">
-          Required
+          {t("ui.required")}
         </Badge>
       )}
     </>

@@ -1,3 +1,4 @@
+import { setLocale } from "@humansignal/core";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { SDKProvider } from "../../../providers/SDKProvider";
 import { Annotators, REVIEW_BADGES, toStackUser } from "./Annotators";
@@ -29,6 +30,8 @@ const renderCell = ({ value, alias = "annotators", task = {}, sdk = makeSdk() })
 beforeEach(() => {
   window.APP_SETTINGS = { billing: { enterprise: true } };
 });
+
+beforeEach(() => setLocale("en-US"));
 
 describe("Annotators review badges", () => {
   it("keeps the review colours: kale accepted, persimmon rejected", () => {

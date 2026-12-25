@@ -1,9 +1,11 @@
 import { render, fireEvent } from "@testing-library/react";
+import { setLocale } from "@humansignal/core";
 import { ResultItem, RegionDetailsMain, RegionDetailsMeta } from "../RegionDetails";
 import * as regionEditorModule from "../RegionEditor";
 
 describe("RegionDetails", () => {
   beforeEach(() => {
+    setLocale("en-US");
     spyOn(regionEditorModule, "RegionEditor").mockReturnValue(null);
   });
 

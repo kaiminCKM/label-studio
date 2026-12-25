@@ -16,6 +16,28 @@ export * from "./lib/utils/lodash-replacements";
 export * from "./lib/utils/bem";
 export * from "./lib/utils/visitedProjects";
 export * from "./lib/utils/billing";
+export {
+  DEFAULT_LOCALE,
+  LOCALE_STORAGE_KEY,
+  LOCALES,
+  LOCALE_MESSAGE_TYPE,
+  formatDate,
+  formatNumber,
+  getLocale,
+  initializeLocale,
+  isTrustedLocaleMessage,
+  readLocaleMessage,
+  readStoredLocale,
+  resolveInitialLocale,
+  startLocaleBridge,
+  setLocale,
+  subscribeLocale,
+  t,
+  useLocale,
+  useT,
+} from "./lib/i18n";
+export { formatFileSize as formatLocalizedFileSize } from "./lib/i18n";
+export type { Dictionary, Locale, LocaleBridgeWindow, MessageKey, TranslateParams } from "./lib/i18n";
 export * from "./lib/utils/user-role";
 export * from "./lib/utils/step-up";
 export * from "./hooks/useAbortController";

@@ -1,4 +1,5 @@
 import { MediaPlayer } from "../Common/MediaPlayer/MediaPlayer";
+import { t } from "@humansignal/core";
 
 /**
  * Data Collection: the file the contributor submitted for this task. The
@@ -25,7 +26,7 @@ export const SubmissionCell = (column) => {
       <img
         key={value.url}
         src={value.url}
-        alt={value.filename ?? "Submission"}
+        alt={value.filename ?? t("datamanager.table.submissionAlt")}
         loading="lazy"
         style={{
           maxHeight: "100%",
@@ -39,7 +40,7 @@ export const SubmissionCell = (column) => {
 
   return (
     <a href={value.url} target="_blank" rel="noreferrer noopener">
-      {value.filename ?? "Open file"}
+      {value.filename ?? t("datamanager.table.openFile")}
     </a>
   );
 };

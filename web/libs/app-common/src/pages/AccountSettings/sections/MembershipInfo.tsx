@@ -1,7 +1,7 @@
 import { format } from "date-fns";
 import styles from "./MembershipInfo.module.css";
 import { useQuery } from "@tanstack/react-query";
-import { getApiInstance } from "@humansignal/core";
+import { getApiInstance, useT } from "@humansignal/core";
 import { useMemo } from "react";
 import type { WrappedResponse } from "@humansignal/core/lib/api-proxy/types";
 import { useAuth } from "@humansignal/core/providers/AuthProvider";
@@ -11,6 +11,7 @@ function formatDate(date?: string) {
 }
 
 export const MembershipInfo = () => {
+  const t = useT();
   const { user } = useAuth();
   const dateJoined = useMemo(() => {
     if (!user?.date_joined) return null;
@@ -37,32 +38,32 @@ export const MembershipInfo = () => {
 
       const annotationCount = response?.annotations_count;
       const contributions = response?.contributed_projects_count;
-      let role = "Owner";
+      let role = "account.role.owner";
 
       switch (response.role) {
         case "OW":
-          role = "Owner";
+          role = "account.role.owner";
           break;
         case "DI":
-          role = "Deactivated";
+          role = "account.role.deactivated";
           break;
         case "AD":
-          role = "Administrator";
+          role = "account.role.administrator";
           break;
         case "MA":
-          role = "Manager";
+          role = "account.role.manager";
           break;
         case "AN":
-          role = "Annotator";
+          role = "account.role.annotator";
           break;
         case "RE":
-          role = "Reviewer";
+          role = "account.role.reviewer";
           break;
         case "NO":
-          role = "Pending";
+          role = "account.role.pending";
           break;
         case "VO":
-          role = "View-Only";
+          role = "account.role.viewOnly";
           break;
         default:
           if (response.role) {
@@ -72,7 +73,7 @@ export const MembershipInfo = () => {
       }
 
       if (response.user_type === "viewonly") {
-        role = "View-Only";
+        role = "account.role.viewOnly";
       }
 
       return {
@@ -114,22 +115,22 @@ export const MembershipInfo = () => {
   return (
     <div className={styles.membershipInfo} id="membership-info">
       <div className="flex gap-tight w-full justify-between">
-        <div>User ID</div>
+        <div>{t("account.membership.userId")}</div>
         <div>{user?.id}</div>
       </div>
 
       <div className="flex gap-tight w-full justify-between">
-        <div>Registration date</div>
+        <div>{t("account.membership.registrationDate")}</div>
         <div>{dateJoined}</div>
       </div>
 
       <div className="flex gap-tight w-full justify-between">
-        <div>Annotations Submitted</div>
+        <div>{t("account.membership.annotationsSubmitted")}</div>
         <div>{membership.data?.annotationCount}</div>
       </div>
 
       <div className="flex gap-tight w-full justify-between">
-        <div>Projects contributed to</div>
+        <div>{t("account.membership.projectsContributed")}</div>
         <div>{membership.data?.contributions}</div>
       </div>
 
@@ -137,33 +138,33 @@ export const MembershipInfo = () => {
 
       {user?.active_organization_meta && (
         <div className="flex gap-tight w-full justify-between">
-          <div>Organization</div>
+          <div>{t("account.membership.organization")}</div>
           <div>{user.active_organization_meta.title}</div>
         </div>
       )}
 
       {membership.data?.role && (
         <div className="flex gap-tight w-full justify-between">
-          <div>My role</div>
-          <div>{membership.data.role}</div>
+          <div>{t("account.membership.myRole")}</div>
+          <div>{membership.data.role.startsWith("account.role.") ? t(membership.data.role) : membership.data.role}</div>
         </div>
       )}
 
       <div className="flex gap-tight w-full justify-between">
-        <div>Organization ID</div>
+        <div>{t("account.membership.organizationId")}</div>
         <div>{user?.active_organization}</div>
       </div>
 
       {user?.active_organization_meta && (
         <div className="flex gap-tight w-full justify-between">
-          <div>Owner</div>
+          <div>{t("account.membership.owner")}</div>
           <div>{user.active_organization_meta.email}</div>
         </div>
       )}
 
       {organization.data?.createdAt && (
         <div className="flex gap-tight w-full justify-between">
-          <div>Created</div>
+          <div>{t("account.membership.created")}</div>
           <div>{organization.data?.createdAt}</div>
         </div>
       )}

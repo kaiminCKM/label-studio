@@ -1,7 +1,10 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { setLocale } from "@humansignal/core";
 import { useContext } from "react";
 import "@testing-library/jest-dom";
 import { Toast, ToastContext, ToastProvider, ToastType, ToastViewport } from "./toast";
+
+beforeEach(() => setLocale("en-US"));
 
 function renderToast(props: Partial<Parameters<typeof Toast>[0]> = {}) {
   return render(

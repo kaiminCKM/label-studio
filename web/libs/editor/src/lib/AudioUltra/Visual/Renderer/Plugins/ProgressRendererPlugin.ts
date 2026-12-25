@@ -1,4 +1,5 @@
 // biome-ignore-all lint/correctness/noUnusedPrivateClassMembers: AudioUltra; skip unsafe removal
+import { formatNumber, t } from "@humansignal/core";
 import type { ColorMapper } from "../../ColorMapper";
 import type { LRUCache } from "../../../Common/LRUCache";
 import {
@@ -64,17 +65,17 @@ export class ProgressRendererPlugin implements RendererPlugin<ProgressRendererPl
   private barHeight = 12;
   private barRadius = 2;
   private barShadow = "0 1px 4px rgba(0,0,0,0.18)";
-  private ariaLabel = "Spectrogram progress overlay";
+  private ariaLabel = "";
   private labels: {
     view: string;
     precache: string;
     cached: string;
     caching: string;
   } = {
-    view: "VIEW",
-    precache: "PRECACHE",
-    cached: "Cached",
-    caching: "Caching",
+    view: "",
+    precache: "",
+    cached: "",
+    caching: "",
   };
 
   constructor(
@@ -154,7 +155,7 @@ export class ProgressRendererPlugin implements RendererPlugin<ProgressRendererPl
     overlay.style.display = "block";
     overlay.setAttribute("role", "status");
     overlay.setAttribute("aria-live", "polite");
-    overlay.setAttribute("aria-label", this.ariaLabel || "Spectrogram progress overlay");
+    overlay.setAttribute("aria-label", this.ariaLabel || t("editor.actions.spectrogramProgressOverlay"));
 
     // Aggregate progress data
     const { cachingTotal, cachingProcessed } = this._aggregateProgress(progress);
@@ -202,9 +203,11 @@ export class ProgressRendererPlugin implements RendererPlugin<ProgressRendererPl
     text.style.marginBottom = "1px";
 
     if (cachingTotal === 0) {
-      text.textContent = `${this.labels?.cached || "Cached"}`;
+      text.textContent = this.labels?.cached || t("editor.actions.cached");
     } else {
-      text.textContent = `${this.labels?.caching || "Caching"}: ${cachingProcessed} / ${cachingTotal} (${Math.round((cachingProcessed / cachingTotal) * 100)}%)`;
+      const label = this.labels?.caching || t("editor.actions.caching");
+      const progress = `${formatNumber(cachingProcessed)} / ${formatNumber(cachingTotal)} (${Math.round((cachingProcessed / cachingTotal) * 100)}%)`;
+      text.textContent = `${label}: ${progress}`;
     }
 
     // Bar: Styled like priority bars

@@ -14,6 +14,7 @@
  */
 
 import { useCallback, useMemo, useState } from "react";
+import { formatNumber, useT } from "@humansignal/core";
 import { DataSummary } from "./DataSummary";
 import { NumbersSummary } from "./NumbersSummary";
 import type { LabelColors, ObjectTypes } from "./types";
@@ -111,6 +112,7 @@ export const TaskSummaryDashboard = ({
   autoReviewAnnotations,
   onDataInvalidated,
 }: TaskSummaryDashboardProps) => {
+  const t = useT();
   const [pendingConfirm, setPendingConfirm] = useState<ConfirmDialogContent | null>(null);
   const handleAnnotationClick = useCallback(
     (annotationPk: number) => onAnnotationClick?.(annotationPk),
@@ -338,36 +340,44 @@ export const TaskSummaryDashboard = ({
       const agreement = agreementData.task!.agreement!;
       const agreementPercent = agreement <= 1 ? agreement * 100 : agreement;
       cards.push({
-        title: `Agreement (${method})`,
-        value: `${agreementPercent.toFixed(1)}%`,
-        info: "Overall agreement from the same precomputed source used by Data Manager",
+        title: t("editor.panels.agreementWithMethod", { method }),
+        value: formatNumber(agreementPercent / 100, {
+          style: "percent",
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 1,
+        }),
+        info: t("editor.panels.overallAgreementPrecomputedInfo"),
       });
     } else if (agreementData.overallAgreement !== null) {
       cards.push({
-        title: `Agreement (${method})`,
-        value: `${(agreementData.overallAgreement * 100).toFixed(1)}%`,
+        title: t("editor.panels.agreementWithMethod", { method }),
+        value: formatNumber(agreementData.overallAgreement, {
+          style: "percent",
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 1,
+        }),
         info: includePredictions
-          ? `Overall ${method} agreement across annotations and predictions`
-          : `Overall ${method} agreement across all dimensions`,
+          ? t("editor.panels.overallAgreementAcrossPredictions", { method })
+          : t("editor.panels.overallAgreementAcrossDimensions", { method }),
       });
     }
 
     cards.push({
-      title: "Annotations",
+      title: t("editor.panels.annotations"),
       value: agreementData.apiResponse?.total_annotations ?? 0,
-      info: "Number of submitted annotations. Table shows only submitted results, not current drafts.",
+      info: t("editor.panels.annotationsInfo"),
     });
 
     if (includePredictions) {
       cards.push({
-        title: "Predictions",
+        title: t("editor.panels.predictions"),
         value: agreementData.agreementResult?.prediction_model_versions?.length ?? 0,
-        info: "Number of predictions included in the agreement calculation.",
+        info: t("editor.panels.predictionsIncludedInfo"),
       });
     }
 
     return cards;
-  }, [agreementData, method, includePredictions]);
+  }, [agreementData, method, includePredictions, t]);
 
   const distributionParticipantCount = useMemo(() => {
     if (!agreementData.agreementResult) return agreementData.apiResponse?.total_annotations ?? 0;
@@ -453,9 +463,9 @@ export const TaskSummaryDashboard = ({
       ) : (
         <div className="mb-relaxed">
           <div className="flex flex-col items-center justify-center gap-tight px-base py-relaxed border border-neutral-border rounded-small bg-neutral-surface text-center">
-            <p className="text-body-medium text-neutral-content">Agreement is not available for this task.</p>
+            <p className="text-body-medium text-neutral-content">{t("editor.panels.agreementNotAvailable")}</p>
             <p className="text-body-small text-neutral-content-subtle">
-              Agreement is only calculated for submitted annotations, not drafts.
+              {t("editor.panels.agreementOnlySubmittedFull")}
             </p>
           </div>
         </div>
@@ -463,21 +473,23 @@ export const TaskSummaryDashboard = ({
 
       {!agreementData.hasAgreementData && (
         <div className="mb-relaxed">
-          <h2 className="mb-base text-headline-small font-semibold text-neutral-content">Task Data</h2>
+          <h2 className="mb-base text-headline-small font-semibold text-neutral-content">
+            {t("editor.panels.taskData")}
+          </h2>
           <DataSummary data_types={dataTypes} />
         </div>
       )}
 
       {agreementData.hasAgreementData && (
         <CollapsiblePanel
-          title="Task Data"
+          title={t("editor.panels.taskData")}
           expanded={taskDataExpanded}
           onExpandedChange={setTaskDataExpanded}
           className="mb-base"
         >
           {Object.keys(dataTypes).length === 0 ? (
             <div className="flex items-center justify-center py-relaxed text-neutral-content-subtle text-body-medium">
-              No task data available
+              {t("editor.panels.noTaskDataAvailable")}
             </div>
           ) : (
             <div className="p-base">

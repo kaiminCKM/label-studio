@@ -1,4 +1,5 @@
 import { BooleanFilter } from "../Filters/types/Boolean";
+import { t } from "@humansignal/core";
 
 const parseBoolean = (value) => {
   if ([true, 1, "true", "1", "yes"].includes(value) || !!value === true) {
@@ -7,7 +8,8 @@ const parseBoolean = (value) => {
   return false;
 };
 
-export const BooleanCell = (column) => (parseBoolean(column.value) ? "True" : "False");
+export const BooleanCell = (column) =>
+  parseBoolean(column.value) ? t("datamanager.cell.true") : t("datamanager.cell.false");
 
 BooleanCell.userSelectable = false;
 

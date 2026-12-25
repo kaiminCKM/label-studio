@@ -3,6 +3,7 @@ import { JsonViewer, type FilterConfig, Toggle, Skeleton } from "@humansignal/ui
 import { CodeView } from "./CodeView";
 import styles from "./TaskSourceViewer.module.css";
 import { ViewToggle, type ViewMode } from "./ViewToggle";
+import { useT } from "@humansignal/core";
 
 export type { ViewMode };
 
@@ -32,34 +33,6 @@ export interface TaskSourceViewerProps {
   renderToggle?: (toggle: React.ReactNode) => void;
 }
 
-// Define filters outside component to prevent recreation on every render
-const TASK_SOURCE_FILTERS: FilterConfig[] = [
-  {
-    id: "annotations",
-    label: "Annotations",
-    filterFn: (nodeData) => {
-      const path = nodeData.path;
-      return path && path.includes("annotations");
-    },
-  },
-  {
-    id: "predictions",
-    label: "Predictions",
-    filterFn: (nodeData) => {
-      const path = nodeData.path;
-      return path && path.includes("predictions");
-    },
-  },
-  {
-    id: "data",
-    label: "Data",
-    filterFn: (nodeData) => {
-      const path = nodeData.path;
-      return path && path.includes("data");
-    },
-  },
-];
-
 /**
  * TaskSourceViewer - Displays task source with code and interactive views
  *
@@ -67,6 +40,7 @@ const TASK_SOURCE_FILTERS: FilterConfig[] = [
  * Specific to the Data Manager and should not be part of the reusable UI library.
  */
 export const TaskSourceViewer: FC<TaskSourceViewerProps> = ({ content, onTaskLoad, storageKey, renderToggle }) => {
+  const t = useT();
   const [taskData, setTaskData] = useState(content);
   const [loading, setLoading] = useState(true);
 
@@ -161,6 +135,26 @@ export const TaskSourceViewer: FC<TaskSourceViewerProps> = ({ content, onTaskLoa
     return () => clearTimeout(timeoutId);
   }, [loading, taskData]);
 
+  const filters = useMemo<FilterConfig[]>(
+    () => [
+      {
+        id: "annotations",
+        label: t("datamanager.source.annotations"),
+        filterFn: (nodeData) => Boolean(nodeData.path && nodeData.path.includes("annotations")),
+      },
+      {
+        id: "predictions",
+        label: t("datamanager.source.predictions"),
+        filterFn: (nodeData) => Boolean(nodeData.path && nodeData.path.includes("predictions")),
+      },
+      {
+        id: "data",
+        label: t("datamanager.source.data"),
+        filterFn: (nodeData) => Boolean(nodeData.path && nodeData.path.includes("data")),
+      },
+    ],
+    [t],
+  );
   const interactivePaneClassName = view === "interactive" ? styles.viewPaneActive : styles.viewPaneHidden;
   const codePaneClassName = view === "code" ? styles.viewPaneActive : styles.viewPaneHidden;
 
@@ -189,13 +183,17 @@ export const TaskSourceViewer: FC<TaskSourceViewerProps> = ({ content, onTaskLoa
                   inset={true}
                   viewOnly={true}
                   showSearch={true}
-                  customFilters={TASK_SOURCE_FILTERS}
+                  customFilters={filters}
                   collapse={collapseDepth}
                   readerViewThreshold={100}
                   storageKey={storageKey}
                   toolbarExtra={
                     <div style={{ marginLeft: "auto" }}>
-                      <Toggle label="Resolve URIs" checked={resolveUrls} onChange={handleResolveUrlsChange} />
+                      <Toggle
+                        label={t("datamanager.source.resolveUris")}
+                        checked={resolveUrls}
+                        onChange={handleResolveUrlsChange}
+                      />
                     </div>
                   }
                 />

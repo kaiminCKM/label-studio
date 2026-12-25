@@ -31,6 +31,7 @@ export type ApiParams = {
   headers?: RequestInit["headers"];
   signal?: RequestInit["signal"];
   body?: FormData | URLSearchParams | Record<string, any>;
+  suppressUnauthorizedRedirect?: boolean;
 };
 
 /**
@@ -53,7 +54,7 @@ export class APIProxy<T extends {}> {
 
   methods = {} as ApiMethods<T>;
 
-  onRequestFinished?: (res: Response) => void;
+  onRequestFinished?: (res: Response, options?: { suppressUnauthorizedRedirect?: boolean }) => void;
 
   constructor(options: APIProxyOptions<T>) {
     this.commonHeaders = options.commonHeaders ?? {};
@@ -152,7 +153,10 @@ export class APIProxy<T extends {}> {
    * Actual API call
    */
   private createApiCallExecutor(methodSettings: Exclude<EndpointConfig, string>, parentPath: string[], raw = false) {
-    return async (urlParams: Record<string, any>, { headers, signal, body }: ApiParams = {}) => {
+    return async (
+      urlParams: Record<string, any>,
+      { headers, signal, body, suppressUnauthorizedRedirect }: ApiParams = {},
+    ) => {
       let responseResult: ApiResponse = {};
       let responseMeta = {} as ResponseMeta;
 
@@ -255,7 +259,7 @@ export class APIProxy<T extends {}> {
           }
         }
 
-        this.onRequestFinished?.(rawResponse);
+        this.onRequestFinished?.(rawResponse, { suppressUnauthorizedRedirect });
         if (raw) return rawResponse;
 
         responseMeta = {

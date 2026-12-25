@@ -1,5 +1,6 @@
 import { destroy, getSnapshot, isAlive, unprotect } from "mobx-state-tree";
 import { mock, describe, it, expect, afterEach, beforeEach, spyOn } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { types } from "mobx-state-tree";
 import { TabStore, dataCleanup } from "./store";
 import { History } from "../../utils/history";
@@ -29,6 +30,8 @@ const RootStore = types
     },
     unsetSelection() {},
   }));
+
+beforeEach(() => setLocale("en-US"));
 
 describe("TabStore setSelected view refresh (FIT-2914)", () => {
   let root;

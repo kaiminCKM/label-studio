@@ -1,5 +1,6 @@
 import type React from "react";
 import { type FC, type MouseEvent, useEffect, useState } from "react";
+import { useT } from "@humansignal/core";
 import { cn } from "../../../utils/bem";
 
 import "./AudioControl.prefix.css";
@@ -17,6 +18,7 @@ export interface AudioControlProps {
 }
 
 export const AudioControl: FC<AudioControlProps> = ({ volume, onVolumeChange, onSetModal, audioModal }) => {
+  const t = useT();
   const [isMuted, setMute] = useState(false);
 
   useEffect(() => {
@@ -59,8 +61,8 @@ export const AudioControl: FC<AudioControlProps> = ({ volume, onVolumeChange, on
           max={MAX_VOL}
           value={Math.round(volume * MAX_VOL)}
           onChange={handleSetVolume}
-          description={"Volume"}
-          info={"Increase or decrease the volume of the audio"}
+          description={t("editor.panels.volume")}
+          info={t("editor.panels.volumeInfo")}
         />
         {renderMuteButton()}
       </div>
@@ -71,7 +73,7 @@ export const AudioControl: FC<AudioControlProps> = ({ volume, onVolumeChange, on
     return (
       <div className={cn("audio-control").elem("mute").toClassName()}>
         <div className={cn("audio-control").elem("mute-button").toClassName()} onClick={handleSetMute}>
-          {isMuted ? "Unmute" : "Mute"}
+          {isMuted ? t("editor.panels.unmute") : t("editor.panels.mute")}
         </div>
       </div>
     );

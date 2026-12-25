@@ -1,4 +1,5 @@
-import { describe, expect, it, mock } from "bun:test";
+import { describe, expect, it, mock, beforeEach } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { TreeSelect, type TreeSelectNode } from "./index";
@@ -39,6 +40,8 @@ const row = (name: string) => screen.getByRole("treeitem", { name });
 const checkbox = (name: string) => screen.getByRole("checkbox", { name: `Select ${name}` }) as HTMLInputElement;
 const expander = () => screen.getByRole("button", { name: /^(Expand|Collapse)$/ });
 const last = (fn: ReturnType<typeof mock>) => fn.mock.calls[fn.mock.calls.length - 1][0] as string[];
+
+beforeEach(() => setLocale("en-US"));
 
 describe("TreeSelect All row", () => {
   it("keeps a selected value the user cannot toggle", () => {

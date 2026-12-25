@@ -1,9 +1,12 @@
 import { render, screen, fireEvent } from "@testing-library/react";
+import { setLocale } from "@humansignal/core";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import { Phrases } from "../Phrases";
 import { getRoot } from "mobx-state-tree";
 import { FF_NER_SELECT_ALL, isFF } from "../../../../utils/feature-flags";
+
+setLocale("en-US");
 
 const ff = mockFF();
 

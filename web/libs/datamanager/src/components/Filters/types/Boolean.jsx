@@ -1,4 +1,5 @@
 import { FilterDropdown } from "../FilterDropdown";
+import { t } from "@humansignal/core";
 
 const TRUE_ALIASES = new Set(["true", "yes", "on", "1"]);
 const FALSE_ALIASES = new Set(["false", "no", "not", "off", "0"]);
@@ -22,8 +23,8 @@ const YesNoInput = (props) => (
     value={coerceBooleanFilterValue(props.value)}
     onChange={(value) => props.onChange(value)}
     items={[
-      { value: true, label: "yes" },
-      { value: false, label: "no" },
+      { value: true, label: t("datamanager.operator.yes") },
+      { value: false, label: t("datamanager.operator.no") },
     ]}
     disabled={props.disabled}
     readOnly={props.readOnly}

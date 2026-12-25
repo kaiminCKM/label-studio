@@ -15,7 +15,7 @@
 
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { userDisplayName } from "@humansignal/core";
+import { formatNumber, useLocale, userDisplayName, useT } from "@humansignal/core";
 import { sameOriginFetch } from "@humansignal/core/lib/api-proxy/same-origin-fetch";
 import { buildDimensionInfoList, buildDimensionScores, countConflicts, isPerfectAgreement } from "./agreement-utils";
 import type {
@@ -215,6 +215,8 @@ export function useTaskSummaryData({
   fetchers = defaultFetchers,
   currentUser: currentUserOverride,
 }: UseTaskSummaryDataOptions): AgreementData {
+  const t = useT();
+  const locale = useLocale();
   const currentUser = currentUserOverride ?? window.APP_SETTINGS?.user;
   const predictionsIncluded = includePredictions === true;
 
@@ -306,11 +308,14 @@ export function useTaskSummaryData({
       let displayName: string;
 
       if (hideInfo) {
-        displayName = currentUser?.id === id ? "Me" : `User ${index + 1}`;
+        displayName =
+          currentUser?.id === id
+            ? t("editor.toolbar.me")
+            : t("editor.panels.userIndex", { index: formatNumber(index + 1) });
       } else if (user) {
         displayName = userDisplayName(toUserDisplayInput(user));
       } else {
-        displayName = `Annotator ${id}`;
+        displayName = t("editor.panels.annotatorId", { id: formatNumber(id) });
       }
 
       return {
@@ -325,14 +330,14 @@ export function useTaskSummaryData({
     const predRows: AnnotatorInfo[] = predVersions.map((version, i) => ({
       id: -(i + 1),
       index: k + i,
-      displayName: version.trim() || `Prediction #${i + 1}`,
+      displayName: version.trim() || t("editor.panels.predictionIndex", { index: formatNumber(i + 1) }),
       user: null,
       isPrediction: true,
       modelVersion: version,
     }));
 
     return [...humanRows, ...predRows];
-  }, [agreementResult, summaryAnnotations, hideInfo, currentUser]);
+  }, [agreementResult, summaryAnnotations, hideInfo, currentUser, t]);
 
   const annotationForRow = useMemo<(SummaryAnnotation | SummaryPrediction | null)[]>(() => {
     if (!agreementResult?.annotation_ids) return [];
@@ -359,7 +364,7 @@ export function useTaskSummaryData({
   const dimensions = useMemo<DimensionInfo[]>(() => {
     if (!agreementResult) return [];
     return buildDimensionInfoList(agreementResult);
-  }, [agreementResult]);
+  }, [agreementResult, locale]);
 
   const categoricalDimensions = useMemo(() => dimensions.filter((d) => d.isCategorical), [dimensions]);
 
@@ -396,7 +401,7 @@ export function useTaskSummaryData({
 
   const dimensionScores = useMemo(
     () => (agreementResult ? buildDimensionScores(agreementResult, agreementMethodology) : []),
-    [agreementResult, agreementMethodology],
+    [agreementResult, agreementMethodology, locale],
   );
 
   const overallAgreement = useMemo(() => {

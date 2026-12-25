@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useT } from "@humansignal/core";
 import { Button, ConfirmDialog, Message, Typography, ModalWindow } from "@humansignal/ui";
 import type { MessageVariant } from "@humansignal/ui";
 import {
@@ -18,6 +19,7 @@ const INFO_MODAL_TO_MESSAGE_VARIANT: Record<InfoModalVariant, MessageVariant> = 
 };
 
 export function InfoModalRoot() {
+  const t = useT();
   const [state, setState] = useState<InfoModalPayload | null>(null);
   const [confirm, setConfirm] = useState<ConfirmModalPayload | null>(null);
 
@@ -54,7 +56,7 @@ export function InfoModalRoot() {
         onOpenChange={(open) => {
           if (!open) setState(null);
         }}
-        title={state?.title ?? "Info"}
+        title={state?.title ?? t("common.info")}
         size="small"
         closeOnFocusOutside={false}
         trapFocus
@@ -62,7 +64,7 @@ export function InfoModalRoot() {
         footer={
           <div className="flex w-full justify-end">
             <Button variant="primary" type="button" onClick={() => setState(null)} data-testid="editor-info-modal-ok">
-              OK
+              {t("common.ok")}
             </Button>
           </div>
         }

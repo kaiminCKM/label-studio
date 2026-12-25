@@ -10,6 +10,7 @@ import {
   createElement,
 } from "react";
 import { IconTimelinePause, IconTimelinePlay } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { cn } from "../../../utils/bem";
 import { filename } from "../../../utils/helpers";
 import { Space } from "../Space/Space";
@@ -34,6 +35,7 @@ const initialState = {
 const globalAudioRef = createRef();
 
 export const MediaPlayer = ({ src, video = false }) => {
+  const tr = useT();
   /** @type {import("react").RefObject<HTMLAudioElement>} */
   const media = useRef();
   const wasPlaying = useRef(false);
@@ -151,7 +153,7 @@ export const MediaPlayer = ({ src, video = false }) => {
     <div className={cn("player").mod({ video }).toClassName()} onClick={(e) => e.stopPropagation()}>
       {video && <MediaSource type="video" onClick={togglePlay} {...mediaProps} />}
       {showError ? (
-        <div className={cn("player").elem("loading").toClassName()}>Unable to play</div>
+        <div className={cn("player").elem("loading").toClassName()}>{tr("datamanager.media.unableToPlay")}</div>
       ) : state.loaded ? (
         <div className={cn("player").elem("playback").toClassName()}>
           <Space className={cn("player").elem("controls").toClassName()} spread>
@@ -200,7 +202,7 @@ export const MediaPlayer = ({ src, video = false }) => {
           <div className={cn("player").elem("play").toClassName()}>
             <IconTimelinePlay />
           </div>
-          <div className={cn("player").elem("track").toClassName()}>Click to load</div>
+          <div className={cn("player").elem("track").toClassName()}>{tr("datamanager.media.clickToLoad")}</div>
         </Space>
         <Space className={cn("player").elem("time").toClassName()} size="small" />
       </Space>

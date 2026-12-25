@@ -1,4 +1,5 @@
 import { describe, expect, it, mock, spyOn, afterEach, beforeEach } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { Provider } from "mobx-react";
 import * as coreFf from "@humansignal/core/lib/utils/feature-flags";
@@ -10,6 +11,8 @@ import { ResetColumnsButton, SAVE_AS_DEFAULT_EVENT } from "./ResetColumnsButton"
  * Process-wide mock.module("mobx-react") leaks across Bun's shared worker and
  * breaks later suites (GridSelectAll Provider, Hotkey Help Modal).
  */
+beforeEach(() => setLocale("en-US"));
+
 describe("ResetColumnsButton (FIT-2846 / FIT-2847 / FIT-2991)", () => {
   let isActiveSpy;
   let useSDKSpy;

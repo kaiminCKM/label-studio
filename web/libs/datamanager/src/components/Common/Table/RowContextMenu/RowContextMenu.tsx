@@ -5,6 +5,7 @@ import { IconBraces, IconCopyOutline, IconUserStats, IntersectSquareIcon } from 
 import { Menu } from "../../Menu/Menu";
 // @ts-expect-error - utils is JS module
 import { getProperty } from "../utils";
+import { useT } from "@humansignal/core";
 
 const formatCellValueForClipboard = (value: unknown) => {
   if (typeof value === "string") return value;
@@ -46,6 +47,7 @@ export const RowContextMenu: FC<RowContextMenuProps> = ({
   onViewSource,
   onClose,
 }) => {
+  const t = useT();
   // Columns that should not have copy cell content option
   const excludedColumns = [
     "select",
@@ -98,7 +100,7 @@ export const RowContextMenu: FC<RowContextMenuProps> = ({
   // 2. Copy cell content
   const handleCopyCellContent = useCallback(async () => {
     if (cellValue == null || (typeof cellValue === "string" && cellValue.trim() === "")) {
-      showToast("No content to copy", "error");
+      showToast(t("datamanager.table.noContentToCopy"), "error");
       onClose();
       return;
     }
@@ -137,9 +139,9 @@ export const RowContextMenu: FC<RowContextMenuProps> = ({
 
       const taskId = row.id ?? row.task_id;
       const columnName = column?.title || column?.alias || "content";
-      showToast(`Copied "${columnName}" for Task ${taskId} to clipboard`, "info");
+      showToast(t("datamanager.table.copiedColumn", { column: columnName, id: taskId }), "info");
     } catch {
-      showToast("Failed to copy to clipboard", "error");
+      showToast(t("datamanager.table.copyFailed"), "error");
     }
     onClose();
   }, [cellValue, column, row, onClose, showToast, view]);
@@ -149,16 +151,16 @@ export const RowContextMenu: FC<RowContextMenuProps> = ({
     const taskId = row.id ?? row.task_id;
 
     if (!taskId) {
-      showToast("Task ID not found", "error");
+      showToast(t("datamanager.table.taskIdNotFound"), "error");
       onClose();
       return;
     }
 
     try {
       await navigator.clipboard.writeText(String(taskId));
-      showToast(`Copied Task ID ${taskId} to clipboard`, "info");
+      showToast(t("datamanager.table.copiedTaskId", { id: taskId }), "info");
     } catch {
-      showToast("Failed to copy to clipboard", "error");
+      showToast(t("datamanager.table.copyFailed"), "error");
     }
     onClose();
   }, [row, onClose, showToast]);
@@ -205,7 +207,7 @@ export const RowContextMenu: FC<RowContextMenuProps> = ({
   // Use annotators array which only contains actual annotators, not predictions
   const hasAnnotators = row.annotators && row.annotators.length > 0;
   const annotatorCount = row.annotators?.length ?? 0;
-  const annotatorLabel = annotatorCount === 1 ? "Annotator" : "Annotators";
+  const annotatorLabel = annotatorCount === 1 ? t("datamanager.table.annotator") : t("datamanager.table.annotators");
 
   return (
     <Menu closeDropdownOnItemClick={true} className="row-context-menu">
@@ -214,30 +216,30 @@ export const RowContextMenu: FC<RowContextMenuProps> = ({
         data-testid="menu-item-compare-annotations"
         icon={<IntersectSquareIcon size="20" />}
       >
-        Compare All Annotations
+        {t("datamanager.table.compareAll")}
       </Menu.Item>
 
       <Menu.Divider />
 
       {canCopyCellContent && (
         <Menu.Item onClick={handleCopyCellContent} data-testid="menu-item-copy-cell" icon={<IconCopyOutline />}>
-          Copy Cell Contents
+          {t("datamanager.table.copyCell")}
         </Menu.Item>
       )}
 
       <Menu.Item onClick={handleCopyTaskId} data-testid="menu-item-copy-task-id" icon={<IconCopyOutline />}>
-        Copy Task ID
+        {t("datamanager.table.copyTaskId")}
       </Menu.Item>
 
       <Menu.Item onClick={handleViewTaskSource} data-testid="menu-item-view-source" icon={<IconBraces />}>
-        View Task Source
+        {t("datamanager.table.viewTaskSource")}
       </Menu.Item>
 
       {onViewAnalytics && hasAnnotators && (
         <>
           <Menu.Divider />
           <Menu.Item onClick={handleViewAnalytics} data-testid="menu-item-view-analytics" icon={<IconUserStats />}>
-            View {annotatorLabel} Performance
+            {t("datamanager.table.viewAnnotatorPerformance", { label: annotatorLabel })}
           </Menu.Item>
         </>
       )}

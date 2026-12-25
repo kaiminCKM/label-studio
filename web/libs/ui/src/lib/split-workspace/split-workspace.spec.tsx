@@ -1,5 +1,8 @@
+import { setLocale } from "@humansignal/core";
 import { render, fireEvent } from "@testing-library/react";
 import { FloatingShelf, SplitWorkspace, WorkspacePane } from "./split-workspace";
+
+beforeEach(() => setLocale("en-US"));
 
 describe("SplitWorkspace", () => {
   it("renders hairline-tiled panes with direction and borderless attributes", () => {

@@ -1,9 +1,12 @@
+import { setLocale } from "@humansignal/core";
 import { render, screen, waitFor, fireEvent, act } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { useState } from "react";
 import type { ComponentProps } from "react";
 import { ModalWindow } from "./modal-window";
 import { Button } from "../button/button";
+
+beforeEach(() => setLocale("en-US"));
 
 function ControlledModal(
   props: Omit<ComponentProps<typeof ModalWindow>, "open" | "onOpenChange"> & {

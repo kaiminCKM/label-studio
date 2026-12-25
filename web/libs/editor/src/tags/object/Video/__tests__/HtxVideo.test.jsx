@@ -1,6 +1,8 @@
-import { ff } from "@humansignal/core";
+import { ff, setLocale } from "@humansignal/core";
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import { getEnv } from "mobx-state-tree";
+
+setLocale("en-US");
 
 async function flushRaf() {
   await act(async () => {

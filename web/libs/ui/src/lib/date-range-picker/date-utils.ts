@@ -1,3 +1,5 @@
+import { t } from "@humansignal/core/lib/i18n/translate";
+
 export type Day = number | null;
 
 export enum Side {
@@ -278,9 +280,9 @@ export const getNumberOfDaysBetweenDates = (dates: Selected) => {
 
 export const getNumberOfDaysBetweenDatesToDisplay = (dates: Selected) => {
   const numberOfDays = getNumberOfDaysBetweenDates(dates);
-  const display = { value: numberOfDays, text: "days selected" };
+  const display = { value: numberOfDays, text: t("ui.daysSelected") };
 
-  if (numberOfDays === 1) display.text = "day selected";
+  if (numberOfDays === 1) display.text = t("ui.daySelected");
 
   return display;
 };

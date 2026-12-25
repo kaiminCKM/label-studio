@@ -1,7 +1,10 @@
-import { describe, expect, it, mock } from "bun:test";
+import { beforeEach, describe, expect, it, mock } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { createRef, useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { TextArea } from "./text-area";
+
+beforeEach(() => setLocale("en-US"));
 
 const setScrollHeight = (element: HTMLElement, height: number) =>
   Object.defineProperty(element, "scrollHeight", { configurable: true, get: () => height });

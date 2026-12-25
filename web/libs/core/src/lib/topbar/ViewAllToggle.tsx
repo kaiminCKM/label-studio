@@ -9,11 +9,8 @@
 import { CaretRightIcon, IntersectSquareIcon } from "@humansignal/icons";
 import { Typography } from "@humansignal/ui";
 import { cnb as cn } from "../utils/bem";
+import { useT } from "../i18n";
 import "./ViewAllToggle.prefix.css";
-
-const DEFAULT_LABEL = "Compare All";
-/** Accessible name of the default button; Cypress and the LSF test helpers select on it. */
-const DEFAULT_ARIA_LABEL = "Compare all annotations";
 
 export interface ViewAllToggleProps {
   isActive: boolean;
@@ -26,11 +23,15 @@ export interface ViewAllToggleProps {
   label?: string;
 }
 
-export function ViewAllToggle({ isActive, onClick, variant = "topbar", label = DEFAULT_LABEL }: ViewAllToggleProps) {
+export function ViewAllToggle({ isActive, onClick, variant = "topbar", label }: ViewAllToggleProps) {
+  const t = useT();
   const isSidebar = variant === "sidebar";
+  const defaultLabel = t("editor.toolbar.compareAll");
+  const resolvedLabel = label ?? defaultLabel;
   // A renamed button has to carry its own accessible name, or speech input
   // would be left addressing it by a caption that is no longer on screen.
-  const ariaLabel = label === DEFAULT_LABEL ? DEFAULT_ARIA_LABEL : label;
+  const ariaLabel =
+    label === undefined || label === defaultLabel ? t("editor.toolbar.compareAllAnnotationsAria") : label;
 
   return (
     <button
@@ -47,7 +48,7 @@ export function ViewAllToggle({ isActive, onClick, variant = "topbar", label = D
         </div>
         <div className={cn("view-all-toggle").elem("content").toClassName()}>
           <Typography variant="label" size="small" className={cn("view-all-toggle").elem("label").toClassName()}>
-            {label}
+            {resolvedLabel}
           </Typography>
         </div>
       </div>

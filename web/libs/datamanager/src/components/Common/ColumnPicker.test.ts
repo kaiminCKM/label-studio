@@ -1,4 +1,5 @@
-import { describe, expect, it } from "bun:test";
+import { beforeEach, describe, expect, it } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { filtersToPickerGroups } from "./ColumnPicker";
 
 function makeFilter(id: string, title: string, opts: { parentTitle?: string; alias?: string } = {}) {
@@ -18,6 +19,8 @@ function makeFilter(id: string, title: string, opts: { parentTitle?: string; ali
     schema: {},
   };
 }
+
+beforeEach(() => setLocale("en-US"));
 
 describe("filtersToPickerGroups alphabetical ordering", () => {
   it("sorts items A→Z within each non-Recent group by title", () => {

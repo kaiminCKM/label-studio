@@ -5,6 +5,7 @@ import { DotsThreeVerticalIcon, DotsSixVerticalIcon, IconLockLocked, PlusIcon } 
 import { cn } from "../../../utils/bem";
 import { Button, Tooltip } from "@humansignal/ui";
 import { Dropdown } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import "./Tabs.prefix.css";
 import { TabsMenu } from "./TabsMenu";
 import { TabNameForm } from "./TabNameForm";
@@ -22,6 +23,7 @@ export const Tabs = ({
   allowedActions,
   addIcon,
 }) => {
+  const t = useT();
   const [selectedTab, setSelectedTab] = useState(activeTab);
 
   const switchTab = useCallback((tab) => {
@@ -61,14 +63,14 @@ export const Tabs = ({
             </Droppable>
           </DragDropContext>
           {allowedActions.add !== false && (
-            <Tooltip title="Open New Tab" alignment="bottom-center">
+            <Tooltip title={t("datamanager.tabs.openNew")} alignment="bottom-center">
               <Button
                 className={tabsCN.elem("add").toClassName()}
                 size="smaller"
                 look="outlined"
                 variant="neutral"
                 onClick={onAdd}
-                aria-label="Open New Tab"
+                aria-label={t("datamanager.tabs.openNew")}
                 data-leave
                 data-testid="dm-add-tab"
               >
@@ -100,6 +102,7 @@ export const TabsItem = observer(
     managable = true,
     virtual = false,
   }) => {
+    const t = useT();
     const { switchTab, selectedTab, lastTab, allowedActions } = useContext(TabsContext);
     const [currentTitle, setCurrentTitle] = useState(title);
     const [savedTitle, setSavedTitle] = useState(title); // Track the last saved title
@@ -159,11 +162,11 @@ export const TabsItem = observer(
       [renameMode, switchTab, tab],
     );
 
-    const tabLabel = virtual ? `${currentTitle} (unsaved)` : currentTitle;
+    const tabLabel = virtual ? t("datamanager.tabs.unsaved", { title: currentTitle }) : currentTitle;
 
     const tabTooltipTitle = useMemo(() => {
-      return isLocked ? `${tabLabel} · ${lockedTooltip ?? "Locked"}` : tabLabel;
-    }, [isLocked, tabLabel, lockedTooltip]);
+      return isLocked ? `${tabLabel} · ${lockedTooltip ?? t("datamanager.tabs.locked")}` : tabLabel;
+    }, [isLocked, tabLabel, lockedTooltip, t]);
 
     return (
       <div
@@ -253,7 +256,7 @@ export const TabsItem = observer(
                   look="outlined"
                   size="smaller"
                   variant="neutral"
-                  aria-label="Tab options"
+                  aria-label={t("datamanager.tabs.options")}
                   data-testid="dm-tab-options"
                 >
                   <DotsThreeVerticalIcon size={16} weight="bold" aria-hidden="true" />

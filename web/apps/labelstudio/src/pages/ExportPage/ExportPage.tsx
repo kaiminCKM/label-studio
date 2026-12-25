@@ -3,6 +3,7 @@ import { useHistory } from "react-router";
 import { z } from "zod";
 import { Badge, Button, CodeBlock, Message, ModalWindow, Radio, Typography } from "@humansignal/ui";
 import { ArrowSquareOutIcon, BookOpenIcon, CodeIcon, TerminalIcon, WarningCircleIcon } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { Form, FormMessage, FormRadioGroup, useAppForm, useFormValue } from "@humansignal/app-common/forms";
 import { useAPI } from "../../providers/ApiProvider";
 import { useFixedLocation, useParams } from "../../providers/RoutesProvider";
@@ -48,6 +49,7 @@ const ExternalLink = ({ href, children }: { href: string; children: React.ReactN
 );
 
 export const ExportPage = () => {
+  const t = useT();
   const history = useHistory();
   const location = useFixedLocation();
   const pageParams = useParams();
@@ -145,7 +147,7 @@ export const ExportPage = () => {
 
         history.replace(`${path}${search !== "?" ? search : ""}`);
       }}
-      title="Export data"
+      title={t("projects.export.title")}
       size="medium"
       showCloseButton={!downloading}
       closeOnScrimClick={false}
@@ -154,7 +156,7 @@ export const ExportPage = () => {
         <div className="flex flex-wrap items-center justify-between gap-base">
           <Typography variant="body" size="small" className="min-w-[240px] flex-1">
             <a href={EXPORT_TIMEOUT_DOCS_URL} target="_blank" rel="noreferrer">
-              Having a timeout or trouble exporting large projects?
+              {t("projects.export.timeoutHelp")}
             </a>
           </Typography>
           <Button
@@ -162,20 +164,15 @@ export const ExportPage = () => {
             form={EXPORT_FORM_ID}
             className="w-[135px]"
             waiting={downloading}
-            aria-label="Export data"
+            aria-label={t("projects.export.aria")}
           >
-            Export
+            {t("projects.export.export")}
           </Button>
         </div>
       }
     >
       <Form form={form} id={EXPORT_FORM_ID}>
-        <FormRadioGroup
-          form={form}
-          name="exportType"
-          label="You can export dataset in one of the following formats:"
-          variant="card"
-        >
+        <FormRadioGroup form={form} name="exportType" label={t("projects.export.formatsLabel")} variant="card">
           {availableFormats.map((format) => (
             <Radio
               key={format.name}
@@ -203,22 +200,23 @@ export const ExportPage = () => {
           ))}
         </FormRadioGroup>
         <Typography variant="body" size="small" className="text-neutral-content-subtler">
-          Can't find an export format?
+          {t("projects.export.missingFormat")}
           <br />
-          Please let us know in{" "}
+          {t("projects.export.missingFormatPrefix")}
           <a href="https://slack.labelstud.io/?source=product-export" target="_blank" rel="noreferrer">
-            Slack
-          </a>{" "}
-          or submit an issue to the{" "}
-          <a href="https://github.com/HumanSignal/label-studio-converter/issues" target="_blank" rel="noreferrer">
-            Repository
+            {t("projects.export.slack")}
           </a>
+          {t("projects.export.missingFormatMiddle")}
+          <a href="https://github.com/HumanSignal/label-studio-converter/issues" target="_blank" rel="noreferrer">
+            {t("projects.export.repository")}
+          </a>
+          {t("projects.export.missingFormatSuffix")}
         </Typography>
         <ExportLargeProjectWarning taskCount={projectTaskNumber} />
         {exportIssue === "timeout" && <ExportTimeoutGuidance projectId={pageParams.id} exportType={exportType} />}
         {downloadingMessage && (
           <Typography variant="body" size="small" className="text-center text-neutral-content-subtle">
-            Files are being prepared. It might take long time.
+            {t("projects.export.preparingFiles")}
           </Typography>
         )}
         <FormMessage />
@@ -231,19 +229,25 @@ ExportPage.path = "/export";
 ExportPage.modal = true;
 
 const ExportLargeProjectWarning = ({ taskCount }: { taskCount: number | null }) => {
+  const t = useT();
+
   if (!Number.isFinite(taskCount) || (taskCount ?? 0) < LARGE_EXPORT_TASK_THRESHOLD) return null;
 
   return (
-    <Message variant="primary" size="small" title={`Large project detected (${taskCount?.toLocaleString()} tasks)`}>
-      To avoid potential timeouts during large dataset exports in the Community Edition, use the{" "}
+    <Message
+      variant="primary"
+      size="small"
+      title={t("projects.export.largeTitle", { count: taskCount?.toLocaleString() })}
+    >
+      {t("projects.export.largeBodyPrefix")}
       <a href={EXPORT_TIMEOUT_DOCS_URL} target="_blank" rel="noreferrer">
-        CLI/SDK export options
-      </a>{" "}
-      or consider{" "}
+        {t("projects.export.cliOptions")}
+      </a>
+      {t("projects.export.largeBodyMiddle")}
       <a href={ENTERPRISE_URL} target="_blank" rel="noreferrer">
-        Enterprise
-      </a>{" "}
-      for background exports at scale.
+        {t("projects.export.enterprise")}
+      </a>
+      {t("projects.export.largeBodySuffix")}
     </Message>
   );
 };
@@ -256,41 +260,44 @@ const GuidanceItem = ({ icon, children }: { icon: React.ReactNode; children: Rea
 );
 
 const ExportTimeoutGuidance = ({ projectId, exportType }: { projectId: string | number; exportType: string }) => {
+  const t = useT();
   const cliCommand = `label-studio export ${projectId} ${exportType} --export-path=<output-path>`;
 
   return (
-    <Message variant="warning" size="small" title="Export timed out">
+    <Message variant="warning" size="small" title={t("projects.export.timeoutTitle")}>
       <div className="flex flex-col gap-base">
         <Typography variant="body" size="small">
-          This export is processed synchronously in the Community Edition UI and can exceed typical reverse-proxy
-          timeouts (often around 90 seconds) for large datasets.
+          {t("projects.export.timeoutBody")}
         </Typography>
         <Typography variant="label" size="small">
-          Recommended options:
+          {t("projects.export.recommended")}
         </Typography>
         <GuidanceItem icon={<TerminalIcon size={16} weight="bold" />}>
           <Typography variant="body" size="small">
-            Export using the <ExternalLink href={EXPORT_CONSOLE_DOCS_URL}>console command</ExternalLink>:
+            {t("projects.export.consoleBefore")}{" "}
+            <ExternalLink href={EXPORT_CONSOLE_DOCS_URL}>{t("projects.export.consoleLink")}</ExternalLink>
+            {t("projects.export.consoleAfter")}
           </Typography>
           <CodeBlock code={cliCommand} allowCopy />
         </GuidanceItem>
         <GuidanceItem icon={<CodeIcon size={16} weight="bold" />}>
           <Typography variant="body" size="small">
-            Use <ExternalLink href={EXPORT_SNAPSHOT_SDK_URL}>export snapshots via the SDK</ExternalLink> to create and
-            download a snapshot without relying on a single UI request.
+            {t("projects.export.sdkBefore")}
+            <ExternalLink href={EXPORT_SNAPSHOT_SDK_URL}>{t("projects.export.sdkLink")}</ExternalLink>
+            {t("projects.export.sdkAfter")}
           </Typography>
         </GuidanceItem>
         <GuidanceItem icon={<WarningCircleIcon size={16} weight="bold" />}>
           <Typography variant="body" size="small">
-            For large-scale exports in the UI, consider{" "}
-            <ExternalLink href={ENTERPRISE_URL}>Label Studio Enterprise</ExternalLink> since it is designed for
-            large-scale projects and asynchronous exports.
+            {t("projects.export.enterpriseBefore")}
+            <ExternalLink href={ENTERPRISE_URL}>{t("projects.export.enterpriseLink")}</ExternalLink>
+            {t("projects.export.enterpriseAfter")}
           </Typography>
         </GuidanceItem>
         <GuidanceItem icon={<BookOpenIcon size={16} weight="bold" />}>
           <Typography variant="body" size="small">
-            More details in the documentation:{" "}
-            <ExternalLink href={EXPORT_TIMEOUT_DOCS_URL}>Export timeout in Community Edition</ExternalLink>
+            {t("projects.export.docsBefore")}
+            <ExternalLink href={EXPORT_TIMEOUT_DOCS_URL}>{t("projects.export.docsLink")}</ExternalLink>
           </Typography>
         </GuidanceItem>
       </div>

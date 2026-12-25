@@ -1,4 +1,5 @@
 import { ChatTeardropTextIcon } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { observer } from "mobx-react";
 import { isAlive } from "mobx-state-tree";
 import type React from "react";
@@ -18,6 +19,7 @@ type CommentItemProps = {
   rootRef: React.MutableRefObject<HTMLOrSVGElement | undefined>;
 };
 const CommentItem: React.FC<CommentItemProps> = observer(({ comment, rootRef }) => {
+  const t = useT();
   const root = rootRef.current;
   const node = comment.regionRef?.overlayNode;
   const isHidden = !node;
@@ -75,7 +77,7 @@ const CommentItem: React.FC<CommentItemProps> = observer(({ comment, rootRef }) 
         size={ICON_SIZE}
         weight="fill"
         role="img"
-        aria-label="Show linked comment"
+        aria-label={t("editor.actions.showLinkedComment")}
       />
     </g>
   );

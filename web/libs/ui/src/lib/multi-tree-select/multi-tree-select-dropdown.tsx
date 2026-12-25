@@ -1,4 +1,5 @@
 import { CaretDownIcon } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { cnb as cn } from "@humansignal/core/lib/utils/bem";
 import type { CSSProperties, HTMLAttributes, KeyboardEvent, ReactNode } from "react";
 import { memo, useEffect, useRef, useState } from "react";
@@ -36,6 +37,7 @@ const DropdownIcon = memo(({ size }: { size?: ControlSize }) => {
  * @see TagMultiSelect footer + Select `p-tight border-t border-neutral-border flex`
  */
 const TreeApplyFooter = memo(() => {
+  const t = useT();
   const { applySelection, hasPendingChanges, hasExternalPendingChanges } = useTreeContext();
 
   return (
@@ -53,10 +55,10 @@ const TreeApplyFooter = memo(() => {
         size="small"
         className="flex-1"
         disabled={!hasPendingChanges && !hasExternalPendingChanges}
-        aria-label="Apply tree selection"
+        aria-label={t("ui.applyTreeSelection")}
         data-testid="multi-tree-select-apply"
       >
-        Apply
+        {t("ui.apply")}
       </Button>
     </div>
   );

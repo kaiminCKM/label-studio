@@ -1,5 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { setLocale } from "@humansignal/core";
 import { FormFooter } from "./form-footer";
+
+beforeEach(() => setLocale("en-US"));
+afterAll(() => setLocale("zh-CN"));
 
 const renderFooter = (props: Partial<Parameters<typeof FormFooter>[0]> = {}) => {
   const onIntent = mock();

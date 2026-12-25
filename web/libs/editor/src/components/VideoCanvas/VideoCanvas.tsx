@@ -1,4 +1,5 @@
 import { forwardRef, memo, type MutableRefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useT } from "@humansignal/core";
 import { cn } from "../../utils/bem";
 import { clamp, isDefined } from "../../utils/utilities";
 import "./VideoCanvas.prefix.css";
@@ -96,6 +97,7 @@ export interface VideoRef {
 
 export const VideoCanvas = memo(
   forwardRef<VideoRef, VideoProps>((props, ref) => {
+    const t = useT();
     const raf = useRef<number>();
     const rootRef = useRef<HTMLDivElement>();
     const canvasRef = useRef<HTMLCanvasElement>();
@@ -589,7 +591,10 @@ export const VideoCanvas = memo(
             height={canvasHeight}
           />
           {!loading && buffering && (
-            <div className={cn("video-canvas").elem("buffering").toClassName()} aria-label="Buffering Media Source" />
+            <div
+              className={cn("video-canvas").elem("buffering").toClassName()}
+              aria-label={t("editor.panels.bufferingMediaSource")}
+            />
           )}
         </div>
 

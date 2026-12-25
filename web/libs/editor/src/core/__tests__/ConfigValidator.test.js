@@ -1,4 +1,5 @@
 /* global it, expect */
+import { setLocale } from "@humansignal/core";
 import Tree from "../Tree";
 import "../../tags/object/Image";
 import "../../tags/object/RichText";
@@ -8,6 +9,8 @@ import "../../tags/control/Choices";
 import "../../tags/control/Choice";
 import "../../tags/visual/Header";
 import { ConfigValidator } from "../DataValidator/ConfigValidator";
+
+setLocale("en-US");
 
 it("Should fail if a tag referenced by toName doesn't exist", () => {
   const result = ConfigValidator.validate(

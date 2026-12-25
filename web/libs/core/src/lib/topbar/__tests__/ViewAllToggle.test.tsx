@@ -1,5 +1,10 @@
 import { fireEvent, render } from "@testing-library/react";
+import { setLocale } from "@humansignal/core";
 import { ViewAllToggle } from "../ViewAllToggle";
+
+beforeEach(() => {
+  setLocale("en-US");
+});
 
 describe("shared ViewAllToggle", () => {
   it("reflects isActive via aria-pressed and exposes the compare-all data-testid", () => {

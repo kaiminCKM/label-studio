@@ -1,6 +1,7 @@
 import { useAPI } from "@humansignal/core";
 import { Message, Select, Typography } from "@humansignal/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useT } from "@humansignal/core";
 import { useHistory, useLocation } from "react-router-dom";
 
 const syncHotkeys = (proj?: Project | Record<string, unknown> | null) => {
@@ -59,6 +60,7 @@ export const ProjectHotkeyScopeSelector = ({
   onResolutionChange,
   disabled = false,
 }: PropsProjectHotkeyScopeSelector) => {
+  const t = useT();
   const api = useAPI();
   const history = useHistory();
   const location = useLocation();
@@ -236,8 +238,8 @@ export const ProjectHotkeyScopeSelector = ({
   }, [projects, selectedProject]);
 
   const options = useMemo(
-    () => [{ value: ACCOUNT_VALUE, label: "Account defaults (all projects)" }, ...projectOptions],
-    [projectOptions],
+    () => [{ value: ACCOUNT_VALUE, label: t("account.hotkeys.accountDefaults") }, ...projectOptions],
+    [projectOptions, t],
   );
   const selectedValue =
     parsedProject.status === "account" ? ACCOUNT_VALUE : selectedProject ? `project:${selectedProject.id}` : undefined;
@@ -246,12 +248,12 @@ export const ProjectHotkeyScopeSelector = ({
     <div className="flex flex-col gap-tight">
       <Select
         name="hotkey-scope"
-        label="Hotkeys for"
-        placeholder={hasAccessError ? "Project unavailable" : "Select hotkey scope"}
+        label={t("account.hotkeys.hotkeysFor")}
+        placeholder={hasAccessError ? t("account.hotkeys.projectUnavailable") : t("account.hotkeys.selectScope")}
         options={options}
         value={selectedValue}
         searchable
-        searchPlaceholder="Search projects"
+        searchPlaceholder={t("account.hotkeys.searchProjects")}
         searchFilter={() => true}
         onSearch={(value) => {
           setSearch(value);
@@ -285,14 +287,14 @@ export const ProjectHotkeyScopeSelector = ({
         footer={
           !isSearching && projects.length === 0 ? (
             <Typography variant="body" size="small" className="text-neutral-content-subtle">
-              No accessible projects found
+              {t("account.hotkeys.noAccessibleProjects")}
             </Typography>
           ) : undefined
         }
       />
       {hasAccessError && (
-        <Message variant="negative" title="Project unavailable">
-          You no longer have access to this project
+        <Message variant="negative" title={t("account.hotkeys.projectUnavailable")}>
+          {t("account.hotkeys.projectUnavailableDesc")}
         </Message>
       )}
     </div>

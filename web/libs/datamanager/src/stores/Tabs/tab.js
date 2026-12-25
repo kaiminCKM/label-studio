@@ -8,10 +8,7 @@ import { TabSelectedItems } from "./tab_selected_items";
 import { History } from "../../utils/history";
 import { CustomJSON, StringOrNumberID } from "../types";
 import { emitDatamanagerTabEvent } from "../../utils/datamanagerTelemetry";
-const LOCKED_TAB_UPDATE_MESSAGE = "This tab is locked. Unlock it to update.";
-const LOCKED_TAB_READONLY_MESSAGE = "This tab is locked. Changes are not allowed.";
-const LOCKED_TAB_FILTERS_UPDATE_MESSAGE = "This tab is locked. Unlock it to change filters.";
-const LOCKED_TAB_FILTERS_READONLY_MESSAGE = "This tab is locked. Filters cannot be changed.";
+import { t } from "@humansignal/core";
 // Encoded virtual-tab query length above which hiddenColumns is sent as a compact list.
 // Matches common proxy request-line buffers (e.g. nginx's 8k default).
 export const VIRTUAL_QUERY_COMPACT_THRESHOLD = 8 * 1024;
@@ -170,16 +167,20 @@ export const Tab = types
     },
 
     get lockedIconTooltip() {
-      if (!self.canManageLock) return "Tab locked";
-      return self.lockedByName ? `Locked by ${self.lockedByName}` : "Locked";
+      if (!self.canManageLock) return t("datamanager.tabs.lockedTooltip");
+      return self.lockedByName
+        ? t("datamanager.tabs.lockedBy", { name: self.lockedByName })
+        : t("datamanager.tabs.locked");
     },
 
     get lockedUpdateMessage() {
-      return self.canManageLock ? LOCKED_TAB_UPDATE_MESSAGE : LOCKED_TAB_READONLY_MESSAGE;
+      return self.canManageLock ? t("datamanager.tabs.lockedUpdate") : t("datamanager.tabs.lockedReadonly");
     },
 
     get lockedFiltersMessage() {
-      return self.canManageLock ? LOCKED_TAB_FILTERS_UPDATE_MESSAGE : LOCKED_TAB_FILTERS_READONLY_MESSAGE;
+      return self.canManageLock
+        ? t("datamanager.tabs.lockedFiltersUpdate")
+        : t("datamanager.tabs.lockedFiltersReadonly");
     },
 
     get validFilters() {

@@ -1,4 +1,5 @@
 import type * as React from "react";
+import { useT } from "@humansignal/core";
 import {
   Sheet,
   SheetContent,
@@ -129,6 +130,7 @@ export const Drawer = ({
   onOpenAutoFocus,
   contentStyle,
 }: DrawerProps) => {
+  const t = useT();
   const defaultWidth = side === "left" || side === "right" ? "w-1/4" : undefined;
   const computedContentClassName = cnm(
     // Apply default width for left/right sides if contentClassName is not provided
@@ -159,7 +161,7 @@ export const Drawer = ({
           data-testid="drawer-header"
         >
           <SheetTitle data-slot="drawer-title" data-testid="drawer-title" className={cn(!title && "sr-only")}>
-            {title || "Drawer"}
+            {title || t("ui.drawer")}
           </SheetTitle>
           {description && (
             <SheetDescription data-slot="drawer-description" data-testid="drawer-description">

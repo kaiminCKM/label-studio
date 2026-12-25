@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { ff } from "@humansignal/core";
 import type { Mock } from "bun:test";
+import { ff, setLocale } from "@humansignal/core";
 import { JsonViewer } from "./json-viewer";
 import * as jsonEditReactModule from "json-edit-react";
 import * as virtualizedInnerModule from "./virtualized-json-viewer-inner";
@@ -12,6 +12,8 @@ declare global {
   // eslint-disable-next-line no-var
   var __virtualizedJsonViewerProps: virtualizedInnerModule.VirtualizedJsonViewerInnerProps | undefined;
 }
+
+beforeEach(() => setLocale("en-US"));
 
 describe("JsonViewer feature flag", () => {
   let originalClipboard: PropertyDescriptor | undefined;

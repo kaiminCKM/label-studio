@@ -8,7 +8,7 @@ import { redistributedAnnotationDetail } from "./operation-error-toast";
 import { annotationToServer, formatDraftCreatedUsernameFromUser, taskToLSFormat } from "./lsf-utils";
 import { when, runInAction } from "mobx";
 
-import { imageCache } from "@humansignal/core";
+import { imageCache, t } from "@humansignal/core";
 import {
   invalidateAnnotationCachesForTask,
   invalidateTaskAgreementCache,
@@ -308,11 +308,14 @@ export class LSFWrapper {
     if (params) {
       const task = await api.call("task", { params });
       const noData = !task || (!task.annotations?.length && !task.drafts?.length);
-      const body = `Task #${taskID}${commentId ? ` with comment #${commentId}` : ""} was not found!`;
+      const body = t("datamanager.sdk.taskNotFoundBody", {
+        taskId: taskID,
+        commentSuffix: commentId ? t("datamanager.sdk.taskNotFoundComment", { commentId }) : "",
+      });
 
       if (noData) {
         this.datamanager.store.showNotice({
-          title: "Can't find task",
+          title: t("datamanager.sdk.taskNotFoundTitle"),
           children: body,
         });
         return false;
@@ -368,13 +371,12 @@ export class LSFWrapper {
 
     if (this.lsf?.commentStore?.hasUnsaved) {
       this.datamanager.store.showConfirm({
-        title: "You have unsaved changes",
-        children:
-          "There are comments which are not persisted. Please submit the annotation. Continuing will discard these comments.",
+        title: t("datamanager.store.unsavedTitle"),
+        children: t("datamanager.store.unsavedComments"),
         onOk() {
           nextAction();
         },
-        okText: "Discard and continue",
+        okText: t("datamanager.store.discardAndContinue"),
       });
       return;
     }
@@ -459,9 +461,7 @@ export class LSFWrapper {
         if (isFF(FF_FIT_1304_STRICT_OVERLAP)) {
           const overlapReached = this.task.overlap_reached === true;
           this.overlapReached = overlapReached;
-          this.overlapReachedMessage =
-            this.task.overlap_reached_message ||
-            "Annotation overlap has been reached for this task. Your draft is preserved but cannot be submitted.";
+          this.overlapReachedMessage = this.task.overlap_reached_message || t("datamanager.sdk.overlapReached");
 
           this.lsf.setFlags({
             overlapReached,
@@ -520,7 +520,7 @@ export class LSFWrapper {
             size="small"
             look="outlined"
           >
-            Next Task
+            {t("datamanager.sdk.nextTask")}
           </Button>
         </div>
       ),
@@ -858,9 +858,7 @@ export class LSFWrapper {
         // Also update local state for overlap reached (only when feature flag is enabled)
         if (isOverlapError) {
           this.overlapReached = true;
-          this.overlapReachedMessage =
-            result?.response?.detail ||
-            "Annotation overlap has been reached for this task. Your draft is preserved but cannot be submitted.";
+          this.overlapReachedMessage = result?.response?.detail || t("datamanager.sdk.overlapReached");
           // Set overlap state on LSF store - this will disable buttons with tooltips
           this.lsf.setFlags({
             overlapReached: true,
@@ -883,7 +881,8 @@ export class LSFWrapper {
       this.datamanager.invoke("toast", {
         message: (
           <span>
-            {errorAction}, please try again or{" "}
+            {errorAction}
+            {t("datamanager.sdk.tryAgain")}
             <a
               href={supportUrl}
               target="_blank"
@@ -891,9 +890,9 @@ export class LSFWrapper {
               style={{ color: "inherit", textDecoration: "underline" }}
               onClick={(e) => e.stopPropagation()}
             >
-              contact our team
-            </a>{" "}
-            if it doesn't help.
+              {t("datamanager.sdk.contactTeam")}
+            </a>
+            {t("datamanager.sdk.helpSuffix")}
           </span>
         ),
         type: "error",
@@ -927,7 +926,13 @@ export class LSFWrapper {
     );
     const status = result?.$meta?.status;
 
-    this.showOperationToast(status, "Annotation saved successfully", "Annotation is not saved", result, true);
+    this.showOperationToast(
+      status,
+      t("datamanager.sdk.savedAnnotation"),
+      t("datamanager.sdk.notSavedAnnotation"),
+      result,
+      true,
+    );
 
     // FIT-720: Invalidate caches after successful submit
     if (status < 400) {
@@ -965,7 +970,13 @@ export class LSFWrapper {
     });
     const status = result?.$meta?.status;
 
-    this.showOperationToast(status, "Annotation updated successfully", "Annotation is not updated", result, true);
+    this.showOperationToast(
+      status,
+      t("datamanager.sdk.updatedAnnotation"),
+      t("datamanager.sdk.notUpdatedAnnotation"),
+      result,
+      true,
+    );
 
     this.datamanager.invoke("updateAnnotation", ls, annotation, result);
 
@@ -1077,7 +1088,7 @@ export class LSFWrapper {
   };
 
   draftToast = (status, result = null) => {
-    this.showOperationToast(status, "Draft saved successfully", "Draft is not saved", result);
+    this.showOperationToast(status, t("datamanager.sdk.savedDraft"), t("datamanager.sdk.notSavedDraft"), result);
   };
 
   usesCustomInterface() {
@@ -1179,7 +1190,7 @@ export class LSFWrapper {
     const canSkip = !skipDisabled || hasForceSkipPermission;
     if (!canSkip) {
       console.warn("Task cannot be skipped: allow_skip is false and user lacks manager role");
-      this.showOperationToast(400, null, "This task cannot be skipped", {
+      this.showOperationToast(400, null, t("datamanager.sdk.cannotSkip"), {
         error: "Task cannot be skipped",
       });
       return;
@@ -1207,7 +1218,7 @@ export class LSFWrapper {
     );
     const status = result?.$meta?.status;
 
-    this.showOperationToast(status, "Task skipped successfully", "Task is not skipped", result, true);
+    this.showOperationToast(status, t("datamanager.sdk.skipped"), t("datamanager.sdk.notSkipped"), result, true);
   };
 
   onUnskipTask = async () => {

@@ -3,6 +3,7 @@ import { Dropdown, Menu } from "antd";
 
 import { IconChevron } from "@humansignal/icons";
 import { Button, Tooltip } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import { useToggle } from "../../hooks/useToggle";
 import type { CNTagName } from "../../utils/bem";
 import { isArraysEqual } from "../../utils/utilities";
@@ -172,6 +173,7 @@ export const HintTooltip: React.FC<HintTooltipProps> = ({ title, wrapper: Wrappe
 };
 
 const Item: React.FC<RowProps> = ({ style, item, dimensionCallback, maxWidth, isEditable }: RowProps) => {
+  const t = useT();
   const {
     row: { id, isOpen, childCount, isFiltering, name, path, padding, isLeaf, hint },
     toggle,
@@ -191,9 +193,9 @@ const Item: React.FC<RowProps> = ({ style, item, dimensionCallback, maxWidth, is
   const arrowStyle = !isLeaf ? { transform: isOpen ? "rotate(180deg)" : "rotate(90deg)" } : { display: "none" };
 
   const title = onlyLeafsAllowed
-    ? "Only leaf nodes allowed"
+    ? t("editor.panels.onlyLeafNodesAllowed")
     : limitReached
-      ? `Maximum ${maxUsages} items already selected`
+      ? t("editor.panels.maxItemsSelected", { count: maxUsages })
       : undefined;
 
   const setIndeterminate = useCallback(
@@ -288,11 +290,11 @@ const Item: React.FC<RowProps> = ({ style, item, dimensionCallback, maxWidth, is
                                 addChild(id);
                               }}
                             >
-                              Add Inside
+                              {t("editor.panels.addInside")}
                             </Menu.Item>
                             {item.row.origin === "session" && (
                               <Menu.Item key="delete" className={styles.taxonomy__action} onClick={onDelete}>
-                                Delete
+                                {t("common.delete")}
                               </Menu.Item>
                             )}
                           </Menu>
@@ -361,6 +363,7 @@ const filterTreeByPredicate = (flatten: TaxonomyItem[], predicate: (item: Taxono
 };
 
 const TaxonomyDropdown = ({ show, flatten, items, dropdownRef, isEditable }: TaxonomyDropdownProps) => {
+  const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState("");
   const predicate = (item: TaxonomyItem) => item.label.toLocaleLowerCase().includes(search);
@@ -413,7 +416,7 @@ const TaxonomyDropdown = ({ show, flatten, items, dropdownRef, isEditable }: Tax
         autoComplete="off"
         className={styles.taxonomy__search}
         name="taxonomy__search"
-        placeholder="Search..."
+        placeholder={t("editor.panels.search")}
         onInput={onInput}
         ref={inputRef}
       />
@@ -441,9 +444,9 @@ const TaxonomyDropdown = ({ show, flatten, items, dropdownRef, isEditable }: Tax
                 look="ghost"
                 type="button"
                 onClick={addInside}
-                aria-label="Add new label"
+                aria-label={t("editor.panels.addNewLabel")}
               >
-                Add
+                {t("common.add")}
               </Button>
             </div>
           ) : null}
@@ -462,6 +465,7 @@ const Taxonomy = ({
   options = {},
   isEditable = true,
 }: TaxonomyProps) => {
+  const t = useT();
   const dropdownRef = useRef<HTMLDivElement>(null);
   const taxonomyRef = useRef<HTMLDivElement>(null);
   const [isOpen, setOpen] = useState(false);
@@ -572,7 +576,7 @@ const Taxonomy = ({
         <SelectedList isEditable={isEditable} flatItems={flatten} />
         <div className={["htx-taxonomy", styles.taxonomy, isOpenClassName].join(" ")} ref={taxonomyRef}>
           <span onClick={() => setOpen((val) => !val)}>
-            {options.placeholder || "Click to add..."}
+            {options.placeholder || t("editor.panels.clickToAdd")}
             <IconChevron stroke="#09f" />
           </span>
           <TaxonomyDropdown

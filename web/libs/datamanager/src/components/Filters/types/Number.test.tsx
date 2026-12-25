@@ -1,6 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, mock } from "bun:test";
+import { beforeEach, describe, expect, it, mock } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { RangeInput } from "./Number";
+
+beforeEach(() => setLocale("en-US"));
 
 describe("RangeInput (FIT-2448)", () => {
   it("renders Min, connector and, and Max without clipping layout classes", () => {

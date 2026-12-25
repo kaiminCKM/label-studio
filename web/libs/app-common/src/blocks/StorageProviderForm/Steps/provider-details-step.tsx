@@ -1,3 +1,4 @@
+import { useT } from "@humansignal/core";
 import { Message } from "@humansignal/ui";
 import { FormInput, FormSection, FormToggle, formStack } from "../../../forms";
 import { ProviderForm } from "../components/provider-form";
@@ -20,8 +21,16 @@ export const ProviderDetailsStep = ({
   isEditMode = false,
   target,
 }: ProviderDetailsStepProps) => {
+  const t = useT();
+
   if (!config) {
-    return <Message variant="negative">{provider ? `Unknown provider: ${provider}` : "No provider selected"}</Message>;
+    return (
+      <Message variant="negative">
+        {provider
+          ? t("settings.storageForm.error.unknownProvider", { provider })
+          : t("settings.storageForm.error.noProvider")}
+      </Message>
+    );
   }
 
   return (
@@ -29,9 +38,9 @@ export const ProviderDetailsStep = ({
       <FormInput
         form={form}
         name="title"
-        label="Storage Title"
-        description="This name will help you identify this connection in your project"
-        placeholder="Enter a descriptive name (e.g., 'Legal Documents', 'Training Data')"
+        label={t("settings.storageForm.storageTitle")}
+        description={t("settings.storageForm.storageTitleDescription")}
+        placeholder={t("settings.storageForm.storageTitlePlaceholder")}
         required
       />
 
@@ -41,8 +50,8 @@ export const ProviderDetailsStep = ({
         <FormToggle
           form={form}
           name="can_delete_objects"
-          label="Can delete objects from storage"
-          description="If unchecked, annotations will not be deleted from storage"
+          label={t("settings.storageForm.canDeleteObjects")}
+          description={t("settings.storageForm.canDeleteObjectsDescription")}
         />
       )}
     </div>

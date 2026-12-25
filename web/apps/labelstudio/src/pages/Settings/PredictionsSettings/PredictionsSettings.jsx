@@ -3,20 +3,21 @@ import { Divider } from "../../../components/Divider/Divider";
 import { EmptyState, Card, Spinner } from "@humansignal/ui";
 import { Typography } from "@humansignal/ui";
 import { IconExternal, AnnotationPredictionIcon } from "@humansignal/icons";
-import { useUpdatePageTitle, createTitleFromSegments } from "@humansignal/core";
+import { t, useT, useUpdatePageTitle, createTitleFromSegments } from "@humansignal/core";
 import { useAPI } from "../../../providers/ApiProvider";
 import { ProjectContext } from "../../../providers/ProjectProvider";
 import { PredictionsList } from "./PredictionsList";
 import { ImportPredictionsExample } from "./ImportPredictionsExample";
 
 export const PredictionsSettings = () => {
+  const t = useT();
   const api = useAPI();
   const { project } = useContext(ProjectContext);
   const [versions, setVersions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
-  useUpdatePageTitle(createTitleFromSegments([project?.title, "Predictions Settings"]));
+  useUpdatePageTitle(createTitleFromSegments([project?.title, t("settings.predictions.pageTitle")]));
 
   const fetchVersions = useCallback(async () => {
     setLoading(true);
@@ -41,7 +42,7 @@ export const PredictionsSettings = () => {
   return (
     <section className="max-w-[42rem]">
       <Typography variant="headline" size="medium" className="mb-tight">
-        Predictions
+        {t("settings.predictions.title")}
       </Typography>
       <div>
         {loading && <Spinner />}
@@ -49,10 +50,10 @@ export const PredictionsSettings = () => {
         {loaded && versions.length > 0 && (
           <>
             <Typography variant="title" size="medium">
-              Predictions List
+              {t("settings.predictions.listTitle")}
             </Typography>
             <Typography size="small" className="text-neutral-content-subtler mt-base mb-wider">
-              List of predictions available in the project. Each card is associated with a separate model version.
+              {t("settings.predictions.listDesc")}
             </Typography>
           </>
         )}
@@ -63,8 +64,8 @@ export const PredictionsSettings = () => {
               size="medium"
               variant="primary"
               icon={<AnnotationPredictionIcon />}
-              title="No predictions uploaded yet"
-              description="Upload predictions to automatically prelabel your data and speed up annotation. Import predictions from multiple model versions to compare their performance, or connect live models from the Model page to generate predictions on demand."
+              title={t("settings.predictions.emptyTitle")}
+              description={t("settings.predictions.emptyDesc")}
               footer={
                 !window.APP_SETTINGS?.whitelabel_is_active && (
                   <Typography variant="label" size="small" className="text-primary-link">
@@ -73,10 +74,10 @@ export const PredictionsSettings = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       data-testid="predictions-help-link"
-                      aria-label="Learn more about predictions (opens in new window)"
+                      aria-label={t("settings.predictions.learnMoreAria")}
                       className="inline-flex items-center gap-tighter hover:underline"
                     >
-                      Learn more
+                      {t("settings.predictions.learnMore")}
                       <IconExternal width={16} height={16} />
                     </a>
                   </Typography>
@@ -96,5 +97,5 @@ export const PredictionsSettings = () => {
   );
 };
 
-PredictionsSettings.title = "Predictions";
+PredictionsSettings.title = () => t("settings.menu.predictions");
 PredictionsSettings.path = "/predictions";

@@ -1,6 +1,8 @@
 import { useCallback, useContext, useState } from "react";
 
 import { format, formatDistanceToNow, parseISO } from "date-fns";
+import { enUS as dateEnUS, zhCN as dateZhCN } from "date-fns/locale";
+import { getLocale, useT } from "@humansignal/core";
 import { Menu } from "../../../components";
 import { Button, ConfirmDialog, Dropdown } from "@humansignal/ui";
 import { IconInfoOutline, AnnotationPredictionIcon, IconEllipsis } from "@humansignal/icons";
@@ -38,6 +40,7 @@ export const PredictionsList = ({ project, versions, fetchVersions }) => {
 };
 
 const VersionCard = ({ version, selected, onSelect, editable, onDelete }) => {
+  const t = useT();
   const rootClass = cn("prediction-card");
 
   // The version to delete once confirmed; the card's menu closes as soon as Delete is used.
@@ -50,7 +53,7 @@ const VersionCard = ({ version, selected, onSelect, editable, onDelete }) => {
         <div className={rootClass.elem("title").toClassName()}>
           {version.model_version}
           {version.model_version === "undefined" && (
-            <Tooltip title="Model version is undefined. Likely means that model_version field was missing when predictions were imported.">
+            <Tooltip title={t("settings.predictions.undefinedTooltip")}>
               <IconInfoOutline className={cn("help-icon").toClassName()} width="14" height="14" />
             </Tooltip>
           )}
@@ -61,11 +64,12 @@ const VersionCard = ({ version, selected, onSelect, editable, onDelete }) => {
             &nbsp;{version.count}
           </div>
           <div className={rootClass.elem("group").toClassName()}>
-            Last prediction created&nbsp;
+            {t("settings.predictions.lastCreated")}&nbsp;
             <Tooltip title={format(parseISO(version.latest), "yyyy-MM-dd HH:mm:ss")}>
               <span>
                 {formatDistanceToNow(parseISO(version.latest), {
                   addSuffix: true,
+                  locale: getLocale() === "zh-CN" ? dateZhCN : dateEnUS,
                 })}
               </span>
             </Tooltip>
@@ -78,7 +82,7 @@ const VersionCard = ({ version, selected, onSelect, editable, onDelete }) => {
           content={
             <Menu size="medium" contextual>
               <Menu.Item onClick={() => confirmDelete(version)} isDangerous>
-                Delete
+                {t("settings.predictions.delete")}
               </Menu.Item>
             </Menu>
           }
@@ -91,11 +95,11 @@ const VersionCard = ({ version, selected, onSelect, editable, onDelete }) => {
       <ConfirmDialog
         open={pendingDelete !== null}
         onOpenChange={(open) => !open && setPendingDelete(null)}
-        title="Delete Predictions"
+        title={t("settings.predictions.deleteTitle")}
         buttonLook="destructive"
         onOk={() => onDelete?.(pendingDelete)}
       >
-        This action cannot be undone. Are you sure?
+        {t("settings.predictions.confirmIrreversible")}
       </ConfirmDialog>
     </div>
   );

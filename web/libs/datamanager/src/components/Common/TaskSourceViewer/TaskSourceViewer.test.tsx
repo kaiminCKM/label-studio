@@ -1,3 +1,4 @@
+import { setLocale } from "@humansignal/core";
 import { render, screen, waitFor, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TaskSourceViewer } from "./TaskSourceViewer";
@@ -36,6 +37,8 @@ beforeEach(() => {
     <pre data-testid="code-view">{JSON.stringify(data, null, 2)}</pre>
   ));
 });
+
+beforeEach(() => setLocale("en-US"));
 
 describe("TaskSourceViewer Component", () => {
   // View uses global key; resolveUrls and JSON viewer use project-scoped key (storageKey prop)

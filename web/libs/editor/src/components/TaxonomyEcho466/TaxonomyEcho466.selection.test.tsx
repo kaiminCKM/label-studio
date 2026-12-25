@@ -1,8 +1,11 @@
 import { describe, expect, it, mock } from "bun:test";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
+import { setLocale } from "@humansignal/core";
 
 import { TaxonomyEcho466 } from "./TaxonomyEcho466";
+
+setLocale("en-US");
 
 const pathSep = " / ";
 

@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { ModalWindow } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import clsx from "clsx";
 import { getProjectHotkeysSettingsPath, getProjectIdFromPathname } from "@humansignal/core/lib/utils/hotkeysProject";
 import { effectiveHotkeys } from "../../hotkeys/effectiveHotkeys";
@@ -7,7 +8,16 @@ import { KeyboardKey } from "./Key";
 // @ts-ignore
 import { HOTKEY_SECTIONS, URL_TO_SECTION_MAPPING } from "./defaults";
 import type { Hotkey, Section } from "./utils";
-import { getDynamicSections, getHotkeySections, getTypedDefaultHotkeys, subscribeDynamicHotkeys } from "./utils";
+import {
+  getDynamicSections,
+  getHotkeySections,
+  getLocalizedHotkeyDescription,
+  getLocalizedHotkeyLabel,
+  getLocalizedHotkeySectionDescription,
+  getLocalizedHotkeySectionTitle,
+  getTypedDefaultHotkeys,
+  subscribeDynamicHotkeys,
+} from "./utils";
 
 interface UrlMapping {
   regex: RegExp;
@@ -72,10 +82,11 @@ const useCurrentHotkeys = (): Hotkey[] =>
   useSyncExternalStore(subscribeToHotkeyChanges, getHelpHotkeysSnapshot, getHelpHotkeysSnapshot);
 
 const HotkeyHelpModal = ({ sectionsToShow }: HotkeyHelpModalProps) => {
+  const t = useT();
   const hotkeys = useCurrentHotkeys();
   const projectId = getProjectIdFromPathname(window.location.pathname);
   const customizationPath = projectId ? getProjectHotkeysSettingsPath(projectId) : "/user/account/hotkeys";
-  const customizationLabel = projectId ? "Customize for this project" : "Customize hotkeys";
+  const customizationLabel = projectId ? t("account.hotkeys.customizeThisProject") : t("account.hotkeys.customize");
 
   const handleCustomizeClick = useCallback(
     (e: React.MouseEvent) => {
@@ -128,11 +139,17 @@ const HotkeyHelpModal = ({ sectionsToShow }: HotkeyHelpModalProps) => {
                   {subgroup !== "default" && (
                     <div className="mb-base">
                       <div className="text-sm font-medium mb-tighter capitalize">
-                        {currentSections.find((s: Section) => s.id === subgroup)?.title || subgroup}
+                        {(() => {
+                          const section = currentSections.find((s: Section) => s.id === subgroup);
+                          return section ? getLocalizedHotkeySectionTitle(section) : subgroup;
+                        })()}
                       </div>
                       {currentSections.find((s: Section) => s.id === subgroup)?.description && (
                         <div className="text-xs text-neutral-content-subtler">
-                          {currentSections.find((s: Section) => s.id === subgroup)?.description}
+                          {(() => {
+                            const section = currentSections.find((s: Section) => s.id === subgroup);
+                            return section ? getLocalizedHotkeySectionDescription(section) : "";
+                          })()}
                         </div>
                       )}
                     </div>
@@ -141,13 +158,15 @@ const HotkeyHelpModal = ({ sectionsToShow }: HotkeyHelpModalProps) => {
                   {groupedHotkeys[subgroup].map((hotkey: Hotkey) => (
                     <div key={`${section.id}-${hotkey.element}`} className="flex items-center justify-between py-tight">
                       <div>
-                        <div className="font-medium text-neutral-content">{hotkey.label}</div>
-                        {hotkey.description && (
-                          <div className="text-sm text-neutral-content-subtler">{hotkey.description}</div>
+                        <div className="font-medium text-neutral-content">{getLocalizedHotkeyLabel(hotkey)}</div>
+                        {getLocalizedHotkeyDescription(hotkey) && (
+                          <div className="text-sm text-neutral-content-subtler">
+                            {getLocalizedHotkeyDescription(hotkey)}
+                          </div>
                         )}
                       </div>
                       {hotkey.active === false || !hotkey.key ? (
-                        <span className="text-sm text-neutral-content-subtler">Disabled</span>
+                        <span className="text-sm text-neutral-content-subtler">{t("account.hotkeys.disabled")}</span>
                       ) : (
                         <KeyboardKey>{hotkey.key}</KeyboardKey>
                       )}
@@ -160,7 +179,7 @@ const HotkeyHelpModal = ({ sectionsToShow }: HotkeyHelpModalProps) => {
         </div>
       );
     },
-    [hotkeys],
+    [hotkeys, t],
   );
 
   const modalContent = useMemo(
@@ -168,7 +187,7 @@ const HotkeyHelpModal = ({ sectionsToShow }: HotkeyHelpModalProps) => {
       <div className="flex flex-col">
         <div className="px-wide py-base border-b border-neutral-border">
           <p className="text-sm text-neutral-content-subtler">
-            View all available keyboard shortcuts.&nbsp;
+            {t("account.hotkeys.helpDescription")}&nbsp;
             <a
               href={customizationPath}
               onClick={handleCustomizeClick}
@@ -184,7 +203,7 @@ const HotkeyHelpModal = ({ sectionsToShow }: HotkeyHelpModalProps) => {
         </div>
       </div>
     ),
-    [sectionsToShow, renderSection, customizationPath, customizationLabel, handleCustomizeClick],
+    [sectionsToShow, renderSection, customizationPath, customizationLabel, handleCustomizeClick, t],
   );
 
   return modalContent;
@@ -252,15 +271,19 @@ export const HotkeyHelpDialog = ({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   sections?: string | string[];
-}) => (
-  <ModalWindow
-    open={open}
-    onOpenChange={onOpenChange}
-    title="Keyboard Shortcuts"
-    size="large"
-    bodyClassName="!p-0"
-    dataTestId="hotkey-help-modal"
-  >
-    {open && <HotkeyHelpModal sectionsToShow={determineSectionsToShow(sections)} />}
-  </ModalWindow>
-);
+}) => {
+  const t = useT();
+
+  return (
+    <ModalWindow
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t("account.hotkeys.keyboardShortcuts")}
+      size="large"
+      bodyClassName="!p-0"
+      dataTestId="hotkey-help-modal"
+    >
+      {open && <HotkeyHelpModal sectionsToShow={determineSectionsToShow(sections)} />}
+    </ModalWindow>
+  );
+};

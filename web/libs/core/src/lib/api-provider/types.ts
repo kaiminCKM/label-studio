@@ -8,6 +8,7 @@ export interface ApiCallOptions {
   headers?: Record<string, string>;
   signal?: AbortSignal;
   body?: FormData | URLSearchParams | Record<string, unknown>;
+  suppressUnauthorizedRedirect?: boolean;
 }
 
 export interface FormattedError {
@@ -39,7 +40,7 @@ export interface ApiProviderConfig {
   gateway: string;
   endpoints: Record<string, unknown>;
   commonHeaders?: Record<string, string>;
-  onRequestFinished?: (res: Response) => void;
+  onRequestFinished?: (res: Response, options?: { suppressUnauthorizedRedirect?: boolean }) => void;
   alwaysExpectJSON?: boolean;
   sharedParams?: Record<string, unknown>;
   mockDelay?: number;

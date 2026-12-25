@@ -14,6 +14,7 @@
  */
 
 import { Checkbox, Select } from "@humansignal/ui";
+import { formatNumber, useT } from "@humansignal/core";
 import { type SyntheticEvent, startTransition, useCallback, useMemo } from "react";
 import type { DimensionInfo } from "./types";
 
@@ -60,6 +61,7 @@ export const ColumnPicker = ({
   hasExistingGt,
   includePredictions = false,
 }: ColumnPickerProps) => {
+  const t = useT();
   const options = useMemo(
     () =>
       allDimensions.map((dim) => ({
@@ -164,7 +166,7 @@ export const ColumnPicker = ({
         <div className="rounded-4 text-neutral-content-subtle overflow-hidden p-tighter outline-none">
           <div className="w-full pl-tight pr-base py-tighter hover:bg-primary-emphasis-subtle rounded-4 duration-150 ease-out">
             <Checkbox checked={allSelected} onChange={() => handleSelectAllToggle()} className="w-full">
-              All Columns
+              {t("editor.panels.allColumns")}
             </Checkbox>
           </div>
         </div>
@@ -202,7 +204,7 @@ export const ColumnPicker = ({
         )} */}
       </div>
     ),
-    [allSelected, handleSelectAllToggle],
+    [allSelected, handleSelectAllToggle, t],
   );
 
   return (
@@ -210,17 +212,15 @@ export const ColumnPicker = ({
       {/* Submitted-annotations note — clarifies that drafts are not part of agreement */}
       <span className="inline-flex items-center text-label-small text-neutral-content-subtle leading-none whitespace-nowrap">
         {includePredictions
-          ? "Agreement includes submitted annotations and predictions, not drafts"
-          : "Agreement is only calculated for submitted annotations, not drafts"}
+          ? t("editor.panels.agreementIncludesPredictions")
+          : t("editor.panels.agreementOnlySubmitted")}
       </span>
 
       {/* Right cluster: conflict legend + columns dropdown */}
       <div className="ml-auto flex items-center gap-tight shrink-0">
         {/* Conflict legend — text-only; chip color (negative-content) communicates the "red" state */}
         <span className="inline-flex items-center text-label-small text-neutral-content-subtle leading-none whitespace-nowrap">
-          {hasExistingGt
-            ? "Items marked red show conflicts with ground truth"
-            : "Items marked red show conflicts with most common answer"}
+          {hasExistingGt ? t("editor.panels.conflictsWithGroundTruth") : t("editor.panels.conflictsWithMostCommon")}
         </span>
 
         {/* Separator */}
@@ -232,14 +232,17 @@ export const ColumnPicker = ({
           value={stringValue}
           multiple
           searchable
-          searchPlaceholder="Search columns"
+          searchPlaceholder={t("editor.panels.searchColumns")}
           header={selectHeader}
           onChange={handleChange}
-          placeholder="Select Columns"
+          placeholder={t("editor.panels.selectColumns")}
           isVirtualList={options.length > 30}
           renderSelected={() => (
             <span>
-              Columns ({shownCount} of {totalDimensionCount})
+              {t("editor.panels.columnsCount", {
+                shown: formatNumber(shownCount),
+                total: formatNumber(totalDimensionCount),
+              })}
             </span>
           )}
           contentClassName="w-64"

@@ -1,3 +1,4 @@
+import { useT } from "@humansignal/core";
 import { createContext, type FC, type ReactNode, useCallback, useContext, useMemo, useState } from "react";
 import * as ToastPrimitive from "@radix-ui/react-toast";
 import styles from "./toast.module.css";
@@ -43,6 +44,7 @@ export const Toast: FC<ToastProps> = ({
   type = ToastType.info,
   ...props
 }) => {
+  const t = useT();
   const closeHandler = useCallback(
     (open: boolean) => {
       props.onOpenChange?.(open);
@@ -78,7 +80,7 @@ export const Toast: FC<ToastProps> = ({
               size="small"
               className={clsx(styles.toast__close)}
               leading={<XIcon weight="bold" />}
-              aria-label="Close"
+              aria-label={t("common.close")}
               data-testid="toast-close-button"
             />
           </ToastPrimitive.Close>
@@ -124,6 +126,7 @@ export const useToast = () => {
 };
 
 export const ToastProvider: FC<ToastProviderWithTypes> = ({ swipeDirection = "down", children, type, ...props }) => {
+  const t = useT();
   const [toastMessage, setToastMessage] = useState<ToastShowArgs | null>();
 
   const defaultDuration = 4000;
@@ -167,7 +170,7 @@ export const ToastProvider: FC<ToastProviderWithTypes> = ({ swipeDirection = "do
           onOpenChange={handleOpenChange}
           duration={duration}
           action={
-            <ToastAction onClose={() => setToastMessage(null)} altText="x">
+            <ToastAction onClose={() => setToastMessage(null)} altText={t("common.close")}>
               <IconCross />
             </ToastAction>
           }

@@ -1,8 +1,11 @@
 import { mock, describe, it, expect, beforeEach, afterEach, spyOn } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { destroy, types } from "mobx-state-tree";
 import { AppStore } from "./AppStore";
 import { History } from "../utils/history";
 import * as datamanagerTelemetry from "../utils/datamanagerTelemetry";
+
+beforeEach(() => setLocale("en-US"));
 
 describe("AppStore setTask annotation matching (FIT-1949)", () => {
   let store;

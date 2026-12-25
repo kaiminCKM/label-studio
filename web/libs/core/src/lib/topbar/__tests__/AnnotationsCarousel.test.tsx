@@ -1,6 +1,11 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { setLocale } from "@humansignal/core";
 import { AnnotationsCarousel } from "../AnnotationsCarousel";
 import type { AnnotationActionHandlers, AnnotationCapabilities, SharedAnnotation } from "../types";
+
+beforeEach(() => {
+  setLocale("en-US");
+});
 
 mockModule("react-virtualized-auto-sizer", () => ({
   __esModule: true,

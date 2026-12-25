@@ -107,11 +107,14 @@ export const ApiProvider = forwardRef<ApiContextType, PropsWithChildren<ApiProvi
      */
     const callApi = useCallback(
       async <T,>(method: string, options: ApiCallOptions = {}): Promise<WrappedResponse<T> | null> => {
-        const { params = {}, errorFilter, suppressError, ...rest } = options;
+        const { params = {}, errorFilter, suppressError, suppressUnauthorizedRedirect, ...rest } = options;
 
         setError(null);
 
-        const result = await api.invoke<T>(method, params, rest);
+        const result = await api.invoke<T>(method, params, {
+          ...rest,
+          suppressUnauthorizedRedirect,
+        });
 
         if (result?.error) {
           // The caller answers a step-up challenge with useStepUp (@humansignal/app-common): not an error to show

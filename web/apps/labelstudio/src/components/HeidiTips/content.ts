@@ -1,270 +1,215 @@
-import type { TipsCollection } from "./types";
+import { t } from "@humansignal/core";
+import type { TipLinkParams, TipsCollection } from "./types";
 
-export const defaultTipsCollection: TipsCollection = {
+const projectCreationParams = (treatment: string): TipLinkParams => ({
+  experiment: "project_creation_tip",
+  treatment,
+});
+
+const organizationPageParams = (treatment: string): TipLinkParams => ({
+  experiment: "organization_page_tip",
+  treatment,
+});
+
+const projectSettingsParams = (treatment: string): TipLinkParams => ({
+  experiment: "project_settings_tip",
+  treatment,
+});
+
+export const getDefaultTipsCollection = (): TipsCollection => ({
   projectCreation: [
     {
-      title: "Did you know?",
-      content: "It’s easier to find the projects when you organize them into workspaces using Label Studio Enterprise.",
+      title: t("ui.heidiTips.didYouKnow"),
+      content: t("ui.heidiTips.projectCreation.0.content"),
       closable: true,
       link: {
-        label: "Learn more",
+        label: t("ui.heidiTips.learnMore"),
         url: "https://docs.humansignal.com/guide/manage_projects#Create-workspaces-to-organize-projects",
-        params: {
-          experiment: "project_creation_tip",
-          treatment: "find_and_manage_projects",
-        },
+        params: projectCreationParams("find_and_manage_projects"),
       },
     },
     {
-      title: "Unlock faster access provisioning",
-      content:
-        "Streamline assigning staff to multiple projects by assigning them to workspaces in Label Studio Enterprise.",
+      title: t("ui.heidiTips.projectCreation.1.title"),
+      content: t("ui.heidiTips.projectCreation.1.content"),
       closable: true,
       link: {
-        label: "Learn more",
+        label: t("ui.heidiTips.learnMore"),
         url: "https://docs.humansignal.com/guide/manage_projects#Add-or-remove-members-to-a-workspace",
-        params: {
-          experiment: "project_creation_tip",
-          treatment: "faster_provisioning",
-        },
+        params: projectCreationParams("faster_provisioning"),
       },
     },
     {
-      title: "Did you know?",
-      content:
-        "In the Enterprise platform, admins can view annotator performance dashboards to optimize resource allocation, improve team management, and inform compensation.",
+      title: t("ui.heidiTips.didYouKnow"),
+      content: t("ui.heidiTips.projectCreation.2.content"),
       closable: true,
       link: {
-        label: "Learn more",
+        label: t("ui.heidiTips.learnMore"),
         url: "https://docs.humansignal.com/guide/dashboard_annotator",
-        params: {
-          experiment: "project_creation_tip",
-          treatment: "annotator_dashboard",
-        },
+        params: projectCreationParams("annotator_dashboard"),
       },
     },
     {
-      title: "Did you know?",
-      content:
-        "You can control access to specific projects and workspaces for internal team members and external annotators using Label Studio Enterprise.",
+      title: t("ui.heidiTips.didYouKnow"),
+      content: t("ui.heidiTips.projectCreation.3.content"),
       closable: true,
       link: {
-        label: "Learn more",
+        label: t("ui.heidiTips.learnMore"),
         url: "https://docs.humansignal.com/guide/manage_users#Roles-in-Label-Studio-Enterprise",
-        params: {
-          experiment: "project_creation_tip",
-          treatment: "access_to_projects",
-        },
+        params: projectCreationParams("access_to_projects"),
       },
     },
     {
-      title: "Did you know?",
-      content:
-        "You can use or modify dozens or templates to configure your labeling UI, or create a custom configuration from scratch using simple XML-like tag.",
+      title: t("ui.heidiTips.didYouKnow"),
+      content: t("ui.heidiTips.projectCreation.4.content"),
       closable: true,
       link: {
-        label: "Learn more",
+        label: t("ui.heidiTips.learnMore"),
         url: "https://labelstud.io/guide/setup",
-        params: {
-          experiment: "project_creation_tip",
-          treatment: "templates",
-        },
+        params: projectCreationParams("templates"),
       },
     },
     {
-      title: "Labeling for GenAI",
-      content:
-        "Label Studio has templates available for supervised LLM fine-tuning, RAG retrieval ranking, RLHF, chatbot evaluation, and more.",
+      title: t("ui.heidiTips.projectCreation.5.title"),
+      content: t("ui.heidiTips.projectCreation.5.content"),
       closable: true,
       link: {
-        label: "Explore templates",
+        label: t("ui.heidiTips.projectCreation.5.link"),
         url: "https://labelstud.io/templates/gallery_generative_ai",
-        params: {
-          experiment: "project_creation_tip",
-          treatment: "genai_templates",
-        },
+        params: projectCreationParams("genai_templates"),
       },
     },
   ],
   organizationPage: [
     {
-      title: "It looks like your team is growing!",
-      content:
-        "Assign roles to your team using Label Studio Enterprise and control access to sensitive data at the project and workspace levels.",
+      title: t("ui.heidiTips.organizationPage.0.title"),
+      content: t("ui.heidiTips.organizationPage.0.content"),
       closable: true,
       link: {
-        label: "Learn more",
+        label: t("ui.heidiTips.learnMore"),
         url: "https://docs.humansignal.com/guide/manage_users#Roles-in-Label-Studio-Enterprise",
-        params: {
-          experiment: "organization_page_tip",
-          treatment: "team_growing",
-        },
+        params: organizationPageParams("team_growing"),
       },
     },
     {
-      title: "Want to simplify and secure logging in?",
-      content: "Enable Single Sign-On for your team using SAML, SCIM2 or LDAP with Label Studio Enterprise.",
+      title: t("ui.heidiTips.organizationPage.1.title"),
+      content: t("ui.heidiTips.organizationPage.1.content"),
       closable: true,
       link: {
-        label: "Learn more",
+        label: t("ui.heidiTips.learnMore"),
         url: "https://docs.humansignal.com/guide/auth_setup",
-        params: {
-          experiment: "organization_page_tip",
-          treatment: "enable_sso",
-        },
+        params: organizationPageParams("enable_sso"),
       },
     },
     {
-      title: "Did you know?",
-      content: "Try Label Studio Starter Cloud, optimized for small teams and projects.",
+      title: t("ui.heidiTips.didYouKnow"),
+      content: t("ui.heidiTips.organizationPage.2.content"),
       closable: true,
       link: {
-        label: "Learn more",
+        label: t("ui.heidiTips.learnMore"),
         url: "https://humansignal.com/pricing/",
-        params: {
-          experiment: "organization_page_tip",
-          treatment: "starter_cloud_live",
-        },
+        params: organizationPageParams("starter_cloud_live"),
       },
     },
     {
-      title: "Want to automate task distribution?",
-      content:
-        "Create rules, automate how tasks are distributed to annotators, and only show tasks assigned to each annotator in their view.and control task visibility for each annotator.",
+      title: t("ui.heidiTips.organizationPage.3.title"),
+      content: t("ui.heidiTips.organizationPage.3.content"),
       closable: true,
       link: {
-        label: "Learn more",
+        label: t("ui.heidiTips.learnMore"),
         url: "https://docs.humansignal.com/guide/setup_project#Set-up-annotation-settings-for-your-project",
-        params: {
-          experiment: "organization_page_tip",
-          treatment: "automate_distribution",
-        },
+        params: organizationPageParams("automate_distribution"),
       },
     },
     {
-      title: "Share knowledge with the community",
-      content:
-        "Have questions or a tip to share with other Label Studio users? Join the community slack channel for the latest updates. ",
+      title: t("ui.heidiTips.organizationPage.4.title"),
+      content: t("ui.heidiTips.organizationPage.4.content"),
       closable: true,
       link: {
-        label: "Join the community",
+        label: t("ui.heidiTips.organizationPage.4.link"),
         url: "https://label-studio.slack.com",
-        params: {
-          experiment: "organization_page_tip",
-          treatment: "share_knowledge",
-        },
+        params: organizationPageParams("share_knowledge"),
       },
     },
     {
-      title: "Did you know?",
-      content:
-        "Label Studio supports multiple points of integration with cloud storage, machine learning models, and popular tools to automate your machine learning pipeline.",
+      title: t("ui.heidiTips.didYouKnow"),
+      content: t("ui.heidiTips.organizationPage.5.content"),
       closable: true,
       link: {
-        label: "Check out the integrations directory",
+        label: t("ui.heidiTips.organizationPage.5.link"),
         url: "https://labelstud.io/integrations/",
-        params: {
-          experiment: "organization_page_tip",
-          treatment: "integration_points",
-        },
+        params: organizationPageParams("integration_points"),
       },
     },
   ],
   projectSettings: [
     {
-      title: "Apply your AWS spend to Label Studio Enterprise",
-      content:
-        "Label Studio Enterprise is now available on the AWS Marketplace so you can use your committed spend to streamline data labeling workflows.",
+      title: t("ui.heidiTips.projectSettings.0.title"),
+      content: t("ui.heidiTips.projectSettings.0.content"),
       closable: true,
       link: {
-        label: "Learn more",
+        label: t("ui.heidiTips.learnMore"),
         url: "https://aws.amazon.com/marketplace/pp/prodview-wjac3msf77tny",
-        params: {
-          experiment: "project_settings_tip",
-          treatment: "aws_marketplace",
-        },
+        params: projectSettingsParams("aws_marketplace"),
       },
     },
     {
-      title: "Save time with Auto-Labeling",
-      content:
-        "Use automation to instantly label large-scale datasets without sacrificing quality in the Enterprise platform.",
+      title: t("ui.heidiTips.projectSettings.1.title"),
+      content: t("ui.heidiTips.projectSettings.1.content"),
       closable: true,
       link: {
-        label: "Learn more",
+        label: t("ui.heidiTips.learnMore"),
         url: "https://docs.humansignal.com/guide/prompts_overview#Auto-labeling-with-Prompts",
-        params: {
-          experiment: "project_settings_tip",
-          treatment: "auto_labeling",
-        },
+        params: projectSettingsParams("auto_labeling"),
       },
     },
     {
-      title: "Did you know?",
-      content:
-        "You can increase the quality of your labeled data with reviewer workflows and task agreement scores using Label Studio Enterprise.",
+      title: t("ui.heidiTips.didYouKnow"),
+      content: t("ui.heidiTips.projectSettings.2.content"),
       closable: true,
       link: {
-        label: "Learn more",
+        label: t("ui.heidiTips.learnMore"),
         url: "https://docs.humansignal.com/guide/quality",
-        params: {
-          experiment: "project_settings_tip",
-          treatment: "quality_and_agreement",
-        },
+        params: projectSettingsParams("quality_and_agreement"),
       },
     },
     {
-      title: "Evaluate GenAI models",
-      content:
-        "Combine automation plus human supervision to evaluate and ensure LLM quality in the Enterprise platform.",
+      title: t("ui.heidiTips.projectSettings.3.title"),
+      content: t("ui.heidiTips.projectSettings.3.content"),
       closable: true,
       link: {
-        label: "Learn more",
+        label: t("ui.heidiTips.learnMore"),
         url: "https://humansignal.com/evals/",
-        params: {
-          experiment: "project_settings_tip",
-          treatment: "evals",
-        },
+        params: projectSettingsParams("evals"),
       },
     },
     {
-      title: "Did you know?",
-      content:
-        "You can save time managing infrastructure and upgrades, plus access more features for automation, quality, and team management, by using the Enterprise cloud service.",
+      title: t("ui.heidiTips.didYouKnow"),
+      content: t("ui.heidiTips.projectSettings.4.content"),
       closable: true,
       link: {
-        label: "Learn more",
+        label: t("ui.heidiTips.learnMore"),
         url: "https://humansignal.com/platform/",
-        params: {
-          experiment: "project_settings_tip",
-          treatment: "infrastructure_and_upgrades",
-        },
+        params: projectSettingsParams("infrastructure_and_upgrades"),
       },
     },
     {
-      title: "Did you know?",
-      content: "Try Label Studio Starter Cloud, optimized for small teams and projects.",
+      title: t("ui.heidiTips.didYouKnow"),
+      content: t("ui.heidiTips.projectSettings.5.content"),
       link: {
-        label: "Learn more",
+        label: t("ui.heidiTips.learnMore"),
         url: "https://humansignal.com/pricing/",
-        params: {
-          experiment: "project_settings_tip",
-          treatment: "starter_cloud_live",
-        },
+        params: projectSettingsParams("starter_cloud_live"),
       },
     },
     {
-      title: "Did you know?",
-      content: "You can connect ML models using the backend SDK to save time with pre-labeling or active learning.",
+      title: t("ui.heidiTips.didYouKnow"),
+      content: t("ui.heidiTips.projectSettings.6.content"),
       closable: true,
       link: {
-        label: "Learn more",
+        label: t("ui.heidiTips.learnMore"),
         url: "https://labelstud.io/guide/ml",
-        params: {
-          experiment: "project_settings_tip",
-          treatment: "connect_ml_models",
-        },
+        params: projectSettingsParams("connect_ml_models"),
       },
     },
   ],
-};
+});

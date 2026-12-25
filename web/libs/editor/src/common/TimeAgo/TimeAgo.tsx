@@ -1,9 +1,37 @@
-import { format, formatDistanceToNow } from "date-fns";
+import { format } from "date-fns";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { formatDate, getLocale, useLocale } from "@humansignal/core";
 
 const SECS = 1000;
 const MINS = 60 * SECS;
+
+const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
+  ["year", 365 * 24 * 3600],
+  ["month", 30 * 24 * 3600],
+  ["week", 7 * 24 * 3600],
+  ["day", 24 * 3600],
+  ["hour", 3600],
+  ["minute", 60],
+];
+
+const formatRelativeTime = (fromTS: number, now: number): string => {
+  const locale = getLocale();
+  const diffSeconds = Math.round((fromTS - now) / 1000);
+
+  if (Math.abs(diffSeconds) < 1) {
+    return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(0, "second");
+  }
+
+  const formatter = new Intl.RelativeTimeFormat(locale, { numeric: "always" });
+  for (const [unit, seconds] of RELATIVE_UNITS) {
+    if (Math.abs(diffSeconds) >= seconds) {
+      return formatter.format(Math.round(diffSeconds / seconds), unit);
+    }
+  }
+
+  return formatter.format(diffSeconds, "second");
+};
 
 // Each stage is a tuple of limit and step
 // limit is a time from base date, until which stage is active.
@@ -31,6 +59,7 @@ type TimeAgoProps = React.ComponentPropsWithoutRef<"time"> & {
 };
 
 export const TimeAgo = ({ date, ...rest }: TimeAgoProps) => {
+  useLocale();
   const [timestamp, forceUpdate] = useState(Date.now());
   const fromTS = useMemo(() => {
     return new Date(date).valueOf();
@@ -52,15 +81,14 @@ export const TimeAgo = ({ date, ...rest }: TimeAgoProps) => {
     };
   }, [date, timestamp]);
 
-  // Replace the longer english text when less than a minute in time. This is done this way due to a limiting API
-  // with the date-fns function. If we require an entire overhaul to the messaging for the en-US locale, revisit this and replace with an entire locale override option.
-  const text =
-    formatDistanceToNow(fromTS, { addSuffix: true }) === "less than a minute ago"
-      ? "seconds ago"
-      : formatDistanceToNow(fromTS, { addSuffix: true });
+  const text = formatRelativeTime(fromTS, Date.now());
 
   return (
-    <time dateTime={format(fromTS, "yyyy-MM-dd'T'HH:mm:ss.SSSxxx")} title={format(fromTS, "PPpp")} {...rest}>
+    <time
+      dateTime={format(fromTS, "yyyy-MM-dd'T'HH:mm:ss.SSSxxx")}
+      title={formatDate(fromTS, { dateStyle: "medium", timeStyle: "short" })}
+      {...rest}
+    >
       {text}
     </time>
   );

@@ -1,3 +1,4 @@
+import { setLocale } from "@humansignal/core";
 import "../dropdown/dropdown";
 import { fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
@@ -16,6 +17,8 @@ const createMockDropdownElement = () => {
   };
   return mockElement as any;
 };
+
+beforeEach(() => setLocale("en-US"));
 
 describe("TaxonomySelectionChip", () => {
   const levelOptions = [

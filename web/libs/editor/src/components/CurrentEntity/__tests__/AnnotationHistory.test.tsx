@@ -1,7 +1,10 @@
 import { act, fireEvent, render } from "@testing-library/react";
 import { observable, runInAction } from "mobx";
 import { Provider } from "mobx-react";
+import { setLocale } from "@humansignal/core";
 import { AnnotationHistory } from "../AnnotationHistory";
+
+beforeEach(() => setLocale("en-US"));
 
 // BROS-1302: indicator must use the `history-item` BEM block the CSS styles.
 

@@ -10,15 +10,20 @@ import { cn } from "../../utils/bem";
 import EditorSettings from "../../core/settings/editorsettings";
 import * as TagSettings from "./TagSettings";
 import { ModalWindow, Toggle, Typography } from "@humansignal/ui";
-import { ff, isAnnotatorRole } from "@humansignal/core";
+import { ff, isAnnotatorRole, useT } from "@humansignal/core";
 import { getProjectHotkeysSettingsPath, getProjectIdFromPathname } from "@humansignal/core/lib/utils/hotkeysProject";
 
+const MESSAGE_KEY_PATTERN = /^[a-z][a-zA-Z0-9]*(\.[a-zA-Z0-9_]+)+$/;
+
+const localizeSetting = (value, t) => (typeof value === "string" && MESSAGE_KEY_PATTERN.test(value) ? t(value) : value);
+
 const HotkeysDescription = () => {
+  const t = useT();
   const projectId = getProjectIdFromPathname(window.location.pathname);
   const customizationPath = projectId ? getProjectHotkeysSettingsPath(projectId) : "/user/account/hotkeys";
   const columns = [
-    { title: "Shortcut", dataIndex: "combo", key: "combo" },
-    { title: "Description", dataIndex: "descr", key: "descr" },
+    { title: t("editor.panels.shortcut"), dataIndex: "combo", key: "combo" },
+    { title: t("editor.panels.description"), dataIndex: "descr", key: "descr" },
   ];
 
   const keyNamespaces = Hotkey.namespaces();
@@ -42,7 +47,7 @@ const HotkeysDescription = () => {
             </div>
           );
         }),
-        descr: descr[k],
+        descr: localizeSetting(descr[k], t),
       }));
 
   return (
@@ -53,7 +58,7 @@ const HotkeysDescription = () => {
             return null;
           }
           return (
-            <Tabs.TabPane key={ns} tab={data.description ?? ns}>
+            <Tabs.TabPane key={ns} tab={localizeSetting(data.description ?? ns, t)}>
               <Table columns={columns} dataSource={getData(data.descriptions)} size="small" />
             </Tabs.TabPane>
           );
@@ -66,7 +71,7 @@ const HotkeysDescription = () => {
         href={customizationPath}
         className="text-primary-content hover:underline hover:text-primary-content-hover"
       >
-        {projectId ? "Customize for this project" : "Customize hotkeys"}
+        {projectId ? t("editor.panels.customizeForProject") : t("editor.panels.customizeHotkeys")}
       </Typography>
     </div>
   );
@@ -93,6 +98,7 @@ const SettingsTag = ({ children }) => {
 };
 
 const GeneralSettings = observer(({ store }) => {
+  const t = useT();
   const showVerticalLayoutToggle =
     ff.isActive(ff.FF_FIT_ANNOTATIONS_VERTICAL_LAYOUT) && store.hasInterface("annotations:tabs") && !isAnnotatorRole();
   const isVerticalLayout = store.settings.annotationsListLayout === "vertical";
@@ -105,20 +111,20 @@ const GeneralSettings = observer(({ store }) => {
             <>
               <div className={cn("settings__label").toClassName()}>
                 <div className={cn("settings__label").elem("title").toClassName()}>
-                  {EditorSettings[obj].newUI.title}
+                  {localizeSetting(EditorSettings[obj].newUI.title, t)}
                   {EditorSettings[obj].newUI.tags?.split(",").map((tag) => (
                     <SettingsTag key={tag}>{tag}</SettingsTag>
                   ))}
                 </div>
                 <div className={cn("settings__label").elem("description").toClassName()}>
-                  {EditorSettings[obj].newUI.description}
+                  {localizeSetting(EditorSettings[obj].newUI.description, t)}
                 </div>
               </div>
               <Toggle
                 key={index}
                 checked={store.settings[obj]}
                 onChange={store.settings[EditorSettings[obj].onChangeEvent]}
-                description={EditorSettings[obj].description}
+                description={localizeSetting(EditorSettings[obj].description, t)}
               />
             </>
           </label>
@@ -128,10 +134,10 @@ const GeneralSettings = observer(({ store }) => {
         <label className={cn("settings").elem("field").toClassName()}>
           <div className={cn("settings__label").toClassName()}>
             <div className={cn("settings__label").elem("title").toClassName()}>
-              Display annotations in vertical panel
+              {t("editor.panels.displayAnnotationsInVerticalPanel")}
             </div>
             <div className={cn("settings__label").elem("description").toClassName()}>
-              Shows annotations as a vertical list on the left side of the labeling UI
+              {t("editor.panels.displayAnnotationsInVerticalPanelDescription")}
             </div>
           </div>
           <Toggle
@@ -139,8 +145,8 @@ const GeneralSettings = observer(({ store }) => {
             onChange={(event) =>
               store.settings.setAnnotationsListLayout(event.target.checked ? "vertical" : "horizontal")
             }
-            description="Display annotations in vertical panel"
-            aria-label="Display annotations in vertical panel"
+            description={t("editor.panels.displayAnnotationsInVerticalPanel")}
+            aria-label={t("editor.panels.displayAnnotationsInVerticalPanel")}
             data-testid="annotations-list-layout-toggle"
           />
         </label>
@@ -150,18 +156,18 @@ const GeneralSettings = observer(({ store }) => {
 });
 
 const Settings = {
-  General: { name: "General", component: GeneralSettings },
-  Hotkeys: { name: "Hotkeys", component: HotkeysDescription },
+  General: { nameKey: "editor.panels.general", component: GeneralSettings },
+  Hotkeys: { nameKey: "editor.panels.hotkeys", component: HotkeysDescription },
 };
 
 const DEFAULT_ACTIVE = Object.keys(Settings)[0];
 
 const DEFAULT_MODAL_SETTINGS = {
   name: "settings-modal",
-  title: "Labeling Interface Settings",
 };
 
 export default observer(({ store }) => {
+  const t = useT();
   const availableSettings = useMemo(() => {
     const availableTags = Object.values(store.annotationStore.names.toJSON());
     const settingsScreens = Object.values(TagSettings);
@@ -181,13 +187,13 @@ export default observer(({ store }) => {
 
   const settingsTabs = (
     <Tabs defaultActiveKey={DEFAULT_ACTIVE}>
-      {Object.entries(Settings).map(([key, { name, component }]) => (
-        <Tabs.TabPane tab={name} key={key}>
+      {Object.entries(Settings).map(([key, { nameKey, component }]) => (
+        <Tabs.TabPane tab={t(nameKey)} key={key}>
           <div {...paneProps(key)}>{React.createElement(component, { store })}</div>
         </Tabs.TabPane>
       ))}
       {availableSettings.map((Page) => (
-        <Tabs.TabPane tab={Page.title} key={Page.tagName}>
+        <Tabs.TabPane tab={localizeSetting(Page.title, t)} key={Page.tagName}>
           <div {...paneProps(Page.tagName)}>
             <Page store={store} />
           </div>
@@ -203,7 +209,7 @@ export default observer(({ store }) => {
       onOpenChange={(open) => {
         if (!open && store.showingSettings) store.toggleSettings();
       }}
-      title={DEFAULT_MODAL_SETTINGS.title}
+      title={t("editor.panels.labelingInterfaceSettings")}
       size="large"
       contentClassName="max-w-[568px]"
       bodyClassName="min-h-0 p-0"

@@ -1,4 +1,5 @@
 import { forwardRef, type ReactNode } from "react";
+import { useT } from "@humansignal/core";
 import { IconClose } from "@humansignal/icons";
 import { cn } from "../../utils/utils";
 import { EnterpriseBadge } from "../enterprise-badge/enterprise-badge";
@@ -84,11 +85,11 @@ export interface EnterpriseUpgradeOverlayProps {
 export const EnterpriseUpgradeOverlay = forwardRef<HTMLDivElement, EnterpriseUpgradeOverlayProps>(
   (
     {
-      title = "Get access to Enterprise Features",
-      description = "This feature is available within the Enterprise plan. Contact our sales team to get access to this and more!",
+      title,
+      description,
       learnMoreUrl = "https://docs.humansignal.com",
-      primaryButtonLabel = "Contact Sales",
-      secondaryButtonLabel = "Learn more",
+      primaryButtonLabel,
+      secondaryButtonLabel,
       showLearnMore = true,
       onContactSales,
       onLearnMore,
@@ -98,6 +99,11 @@ export const EnterpriseUpgradeOverlay = forwardRef<HTMLDivElement, EnterpriseUpg
     },
     ref,
   ) => {
+    const t = useT();
+    const resolvedTitle = title ?? t("ui.enterpriseUpgrade.title");
+    const resolvedDescription = description ?? t("ui.enterpriseUpgrade.description");
+    const resolvedPrimaryLabel = primaryButtonLabel ?? t("ui.enterpriseUpgrade.primaryButton");
+    const resolvedSecondaryLabel = secondaryButtonLabel ?? t("ui.enterpriseUpgrade.learnMore");
     const handleContactSales = () => {
       onContactSales?.();
     };
@@ -120,7 +126,7 @@ export const EnterpriseUpgradeOverlay = forwardRef<HTMLDivElement, EnterpriseUpg
               variant="neutral"
               size="small"
               onClick={onClose}
-              aria-label="Close"
+              aria-label={t("ui.close")}
             >
               <IconClose />
             </Button>
@@ -131,20 +137,20 @@ export const EnterpriseUpgradeOverlay = forwardRef<HTMLDivElement, EnterpriseUpg
             </div>
 
             <Typography variant="headline" size="medium" className={styles.title}>
-              {title}
+              {resolvedTitle}
             </Typography>
 
             <Typography variant="body" size="medium" className={styles.description}>
-              {description}
+              {resolvedDescription}
             </Typography>
 
             <div className={styles.actions}>
               <Button onClick={handleContactSales} size="medium">
-                {primaryButtonLabel}
+                {resolvedPrimaryLabel}
               </Button>
               {showLearnMore && (
                 <Button onClick={handleLearnMore} variant="primary" look="outlined" size="medium">
-                  {secondaryButtonLabel}
+                  {resolvedSecondaryLabel}
                 </Button>
               )}
             </div>

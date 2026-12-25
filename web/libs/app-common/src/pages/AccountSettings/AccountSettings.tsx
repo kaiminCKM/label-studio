@@ -1,7 +1,7 @@
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@humansignal/ui";
 import { useMemo, isValidElement } from "react";
 import { Redirect, Route, Switch, useParams, useRouteMatch } from "react-router-dom";
-import { useUpdatePageTitle, createTitleFromSegments } from "@humansignal/core";
+import { useUpdatePageTitle, createTitleFromSegments, t, useLocale } from "@humansignal/core";
 import { useAccountSettingsExtension } from "./extensions";
 import styles from "./AccountSettings.module.css";
 import { accountSettingsSections } from "./sections";
@@ -20,6 +20,7 @@ const AccountSettingsSection = () => {
   const { permissions, user } = useAuth();
   const { extraSections = [] } = useAccountSettingsExtension();
   const { sectionId } = useParams<{ sectionId: string }>();
+  const locale = useLocale();
   const settings = useAtomValue(settingsAtom);
   // The same page padding as organization settings, with the cards in a centred column inside it.
   const shellClassName = clsx("flex min-h-full flex-1 flex-col p-wide", {
@@ -31,18 +32,18 @@ const AccountSettingsSection = () => {
     return settings.data && !("error" in settings.data)
       ? accountSettingsSections(settings.data, permissions, extraSections, user)
       : [];
-  }, [settings.data, permissions, extraSections, user]);
+  }, [settings.data, permissions, extraSections, user, locale]);
 
   const currentSection = useMemo(
     () => resolvedSections.find((section) => section.id === sectionId),
-    [resolvedSections, sectionId],
+    [resolvedSections, sectionId, locale],
   );
 
   const pageTitleText = useMemo(() => {
-    if (!currentSection) return "My Account";
+    if (!currentSection) return t("account.title");
 
     if (typeof currentSection.title === "string") {
-      return createTitleFromSegments([currentSection.title, "My Account"]);
+      return createTitleFromSegments([currentSection.title, t("account.title")]);
     }
 
     const titleFromId = currentSection.id
@@ -50,8 +51,8 @@ const AccountSettingsSection = () => {
       .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
       .join(" ");
 
-    return createTitleFromSegments([titleFromId, "My Account"]);
-  }, [currentSection]);
+    return createTitleFromSegments([titleFromId, t("account.title")]);
+  }, [currentSection, locale]);
 
   useUpdatePageTitle(pageTitleText);
 
@@ -102,11 +103,12 @@ const AccountSettingsPage = () => {
   const { sectionId } = useParams<{ sectionId: string }>();
   const { permissions, user } = useAuth();
   const { extraSections = [] } = useAccountSettingsExtension();
+  const locale = useLocale();
   const resolvedSections = useMemo(() => {
     return settings.data && !("error" in settings.data)
       ? accountSettingsSections(settings.data, permissions, extraSections, user)
       : [];
-  }, [settings.data, permissions, extraSections, user]);
+  }, [settings.data, permissions, extraSections, user, locale]);
 
   const menuItems = useMemo(
     () =>
@@ -116,7 +118,7 @@ const AccountSettingsPage = () => {
         active: sectionId === id,
         exact: true,
       })),
-    [resolvedSections, sectionId],
+    [resolvedSections, sectionId, locale],
   );
 
   return (
@@ -133,12 +135,12 @@ const AccountSettingsPage = () => {
   );
 };
 
-AccountSettingsPage.title = "My Account";
+AccountSettingsPage.title = () => t("account.title");
 AccountSettingsPage.path = "/user/account";
 AccountSettingsPage.exact = false;
 AccountSettingsPage.routes = () => [
   {
-    title: () => "My Account",
+    title: () => t("account.title"),
     path: "/account",
     component: () => <Redirect to={AccountSettingsPage.path} />,
   },

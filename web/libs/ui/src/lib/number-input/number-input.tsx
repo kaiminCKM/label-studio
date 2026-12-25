@@ -1,4 +1,5 @@
 import { CaretDownIcon, CaretUpIcon, MinusIcon, PlusIcon } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import clsx from "clsx";
 import { type FocusEvent, forwardRef, type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { type ControlSize, controlIconWeight } from "../../ds-manifest/control-sizes";
@@ -91,6 +92,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
     },
     ref,
   ) => {
+    const t = useT();
     const controlled = value !== undefined;
     const [inner, setInner] = useState<number | null>(defaultValue);
     const current = controlled ? (value ?? null) : inner;
@@ -144,7 +146,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
         size="smaller"
         tabIndex={-1}
         className={clsx(styles.step, compact && styles.compactStep)}
-        aria-label={direction === 1 ? "Increase" : "Decrease"}
+        aria-label={direction === 1 ? t("ui.increase") : t("ui.decrease")}
         disabled={!editable || (direction === 1 ? atMax : atMin)}
         onClick={() => stepBy(direction)}
         icon={

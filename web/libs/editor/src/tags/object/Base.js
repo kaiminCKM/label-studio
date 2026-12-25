@@ -1,5 +1,6 @@
 import { types } from "mobx-state-tree";
 import { isMatch } from "@humansignal/core/lib/utils/lodash-replacements";
+import { t } from "@humansignal/core";
 import InfoModal from "../../components/Infomodal/Infomodal";
 import { AnnotationMixin } from "../../mixins/AnnotationMixin";
 import { FF_DEV_3391, isFF } from "../../utils/feature-flags";
@@ -80,7 +81,7 @@ const ObjectBase = types
         if (exceeded.length) {
           const label = exceeded[0];
 
-          InfoModal.warning(`You can't use ${label.value} more than ${label.maxUsages} time(s)`);
+          InfoModal.warning(t("editor.errors.maxUsagesExceeded", { value: label.value, max: label.maxUsages }));
         }
         self.annotation.unselectAll();
       }

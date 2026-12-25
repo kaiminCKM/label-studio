@@ -4,12 +4,15 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "mobx-react";
+import { setLocale } from "@humansignal/core";
 import Tree from "../../../core/Tree";
 import Registry from "../../../core/Registry";
 import "../../visual/View";
 import "../../object/RichText/index";
 import InfoModal from "../../../components/Infomodal/Infomodal";
 import { HtxDateTime } from "../DateTime";
+
+setLocale("en-US");
 
 beforeEach(() => {
   spyOn(InfoModal, "warning").mockImplementation(() => {});

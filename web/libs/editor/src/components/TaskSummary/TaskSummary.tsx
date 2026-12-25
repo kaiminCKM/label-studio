@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { observer } from "mobx-react";
+import { formatNumber, useT } from "@humansignal/core";
 import type { MSTAnnotation, MSTControlTag, MSTStore } from "../../stores/types";
 import { emitAnnotationTabSelected } from "../../utils/labelingTelemetry";
 import { fetchTaskAgreementDistribution } from "./Aggregation";
@@ -20,6 +21,7 @@ interface Annotation {
 }
 
 const TaskSummary = observer(({ annotations: all, store: annotationStore }: TaskSummaryProps) => {
+  const t = useT();
   const task = annotationStore.store.task;
   const taskId = task?.id;
   const agreementQueryEnabled = taskId != null;
@@ -107,8 +109,7 @@ const TaskSummary = observer(({ annotations: all, store: annotationStore }: Task
     endpointAgreementNum !== undefined &&
     roundAgreementDisplay(taskAgreementNum) !== roundAgreementDisplay(endpointAgreementNum);
 
-  const agreementMismatchTooltip =
-    "The task API and agreement endpoint currently show different scores; they should align after background processing finishes.";
+  const agreementMismatchTooltip = t("editor.panels.agreementMismatchTooltip");
 
   const annotationCount = annotations.filter((a) => a.type === "annotation").length;
   const predictionCount = annotations.filter((a) => a.type === "prediction").length;
@@ -118,33 +119,40 @@ const TaskSummary = observer(({ annotations: all, store: annotationStore }: Task
     ...(agreementHeadlineLoading || typeof agreementPercent === "number"
       ? [
           {
-            title: "Agreement",
+            title: t("editor.panels.agreement"),
             loading: agreementHeadlineLoading,
             // 2 decimals but without trailing zeros
-            value: agreementHeadlineLoading ? "" : `${roundAgreementDisplay(agreementPercent as number)}%`,
-            info: "Overall agreement over all submitted annotations",
+            value: agreementHeadlineLoading
+              ? ""
+              : formatNumber(roundAgreementDisplay(agreementPercent as number) / 100, {
+                  style: "percent",
+                  maximumFractionDigits: 2,
+                }),
+            info: t("editor.panels.overallAgreementInfo"),
             valueWarningTooltip: agreementTaskAndEndpointDiffer ? agreementMismatchTooltip : undefined,
           },
         ]
       : []),
     {
-      title: "Annotations",
+      title: t("editor.panels.annotations"),
       loading: agreementHeadlineLoading,
       value: agreementHeadlineLoading ? 0 : annotationCount,
-      info: "Number of submitted annotations. Table shows only submitted results, not current drafts.",
+      info: t("editor.panels.annotationsInfo"),
     },
     {
-      title: "Predictions",
+      title: t("editor.panels.predictions"),
       loading: agreementHeadlineLoading,
       value: agreementHeadlineLoading ? 0 : predictionCount,
-      info: "Number of predictions. They are not included in the agreement calculation.",
+      info: t("editor.panels.predictionsInfo"),
     },
   ];
 
   return (
     <div>
       <div className="mb-base">
-        <h2 className="mt-base text-headline-small font-semibold text-neutral-content">Task Summary</h2>
+        <h2 className="mt-base text-headline-small font-semibold text-neutral-content">
+          {t("editor.panels.taskSummary")}
+        </h2>
         <NumbersSummary values={values} />
       </div>
       <div className="mb-relaxed">
@@ -157,7 +165,9 @@ const TaskSummary = observer(({ annotations: all, store: annotationStore }: Task
         />
       </div>
       <div className="mb-relaxed">
-        <h2 className="mb-base text-headline-small font-semibold text-neutral-content">Task Data</h2>
+        <h2 className="mb-base text-headline-small font-semibold text-neutral-content">
+          {t("editor.panels.taskData")}
+        </h2>
         <DataSummary data_types={dataTypes} />
       </div>
     </div>

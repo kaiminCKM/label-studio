@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { render, screen, within } from "@testing-library/react";
+import { setLocale } from "@humansignal/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { MSTAnnotation } from "../../../stores/types";
 import { LabelingSummary } from "../LabelingSummary";
@@ -66,6 +67,7 @@ const createAnnotation = (id: string): MSTAnnotation =>
 
 describe("LabelingSummary – horizontal scroll regression", () => {
   beforeEach(() => {
+    setLocale("en-US");
     window.APP_SETTINGS.feature_flags = {};
   });
 

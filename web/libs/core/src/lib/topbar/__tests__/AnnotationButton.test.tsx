@@ -1,8 +1,13 @@
 import { createRef } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { format } from "date-fns";
+import { setLocale } from "@humansignal/core";
 import { AnnotationButton, formatTooltipAnnotationId } from "../AnnotationButton";
 import type { AnnotationActionHandlers, AnnotationCapabilities, SharedAnnotation } from "../types";
+
+beforeEach(() => {
+  setLocale("en-US");
+});
 
 const fullCapabilities: AnnotationCapabilities = {
   groundTruthEnabled: true,

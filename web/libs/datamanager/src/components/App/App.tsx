@@ -11,6 +11,7 @@ import "./App.prefix.css";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@humansignal/core/lib/utils/query-client";
 import { AuthProvider } from "@humansignal/core/providers/AuthProvider";
+import { useT } from "@humansignal/core";
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
@@ -49,6 +50,7 @@ interface AppComponentProps {
  * Main Component
  */
 const AppComponent: React.FC<AppComponentProps> = ({ app }) => {
+  const t = useT();
   const rootCN = cn("root");
   const rootClassName = rootCN.mod({ mode: app.SDK.mode }).toClassName();
 
@@ -61,10 +63,8 @@ const AppComponent: React.FC<AppComponentProps> = ({ app }) => {
               <div className={rootClassName}>
                 {app.crashed ? (
                   <div className={clsx(rootCN.toClassName(), rootClassName)}>
-                    <span className={rootCN.elem("header").toClassName()}>Oops...</span>
-                    <span className={rootCN.elem("description").toClassName()}>
-                      Project has been deleted or not yet created.
-                    </span>
+                    <span className={rootCN.elem("header").toClassName()}>{t("datamanager.app.oops")}</span>
+                    <span className={rootCN.elem("description").toClassName()}>{t("datamanager.app.deleted")}</span>
                   </div>
                 ) : app.loading ? (
                   <div className={cn("app-loader").toClassName()}>

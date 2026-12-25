@@ -29,11 +29,12 @@ import { Agreement } from "../../../CellViews/Agreement/Agreement";
 import { AgreementSelected } from "../../../CellViews/AgreementSelected";
 import { DotsSixVerticalIcon, IconChevronDown } from "@humansignal/icons";
 import { isActive, FF_UTC_428_CONSENSUS_CONTROL_TAG_AGREEMENT } from "@humansignal/core/lib/utils/feature-flags";
-import { isStarterCloudPlan } from "@humansignal/core";
+import { isStarterCloudPlan, useT } from "@humansignal/core";
 
 const tableHeadCN = cn("table-head");
 
 const DropdownWrapper = observer(({ column, cellViews, children, onChange, disabled, disabledTooltip }) => {
+  const t = useT();
   const types = ViewColumnType._types
     .map((t) => t.value)
     .filter((t) => {
@@ -58,7 +59,7 @@ const DropdownWrapper = observer(({ column, cellViews, children, onChange, disab
   return (
     <Dropdown.Trigger
       content={
-        <Menu title="Display as" size="compact" selectedKeys={[column.currentType]}>
+        <Menu title={t("datamanager.table.displayAs")} size="compact" selectedKeys={[column.currentType]}>
           {types.map((type) => {
             return (
               <Menu.Item key={type} onClick={() => onChange?.(column, type)}>
@@ -269,10 +270,8 @@ const DRAG_VERTICAL_TOLERANCE = 160;
 // Set on <html> while a column is dragged so the CSS can show the closed-hand cursor everywhere and block text selection.
 const DRAGGING_ATTRIBUTE = "data-column-dragging";
 
-const SCREEN_READER_INSTRUCTIONS =
-  "To reorder this column, press space or enter. While reordering, use the left and right arrow keys to move it, then press space or enter to drop it, or escape to cancel.";
-
-const getColumnLabel = (column) => (typeof column?.title === "string" && column.title ? column.title : "column");
+const getColumnLabel = (column, fallback) =>
+  typeof column?.title === "string" && column.title ? column.title : fallback;
 
 // Position of a keyboard drag, in viewport coordinates. There is no pointer, so the centre of the moved column (its
 // cell, which stays in place while dragging) plus the drag delta is used instead.
@@ -285,6 +284,7 @@ const getDragPointer = ({ delta }, cell) => {
 // One header cell. The whole cell starts a pointer drag (after a few px of movement, so clicks and the column menu
 // still work); the grip button is the keyboard activator (space/enter, then arrows).
 const DraggableHeaderCell = ({ columnId, label, disabled, isGhost, cellRefs, children }) => {
+  const t = useT();
   const { attributes, listeners, setNodeRef, setActivatorNodeRef } = useDraggable({ id: columnId, disabled });
   const setRefs = useCallback(
     (element) => {
@@ -314,7 +314,7 @@ const DraggableHeaderCell = ({ columnId, label, disabled, isGhost, cellRefs, chi
           {...attributes}
           onKeyDown={listeners?.onKeyDown}
           data-testid="column-drag-handle"
-          aria-label={`Reorder column ${label}`}
+          aria-label={t("datamanager.table.reorderColumn", { label })}
           className={tableHeadCN.elem("drag-handle").toClassName()}
         >
           <DotsSixVerticalIcon aria-hidden="true" />
@@ -343,6 +343,7 @@ export const TableHead = observer(
       ref,
     ) => {
       const { columns, headerRenderers, cellViews } = React.useContext(TableContext);
+      const t = useT();
       const states = useLocalStore(() => ({
         orderedColumns: {},
         setOrderedColumns(updatedColumns) {
@@ -604,37 +605,53 @@ export const TableHead = observer(
       );
 
       const accessibility = useMemo(() => {
-        const labelOf = (id) => getColumnLabel(columnsRef.current.find((col) => col.id === id));
+        const labelOf = (id) =>
+          getColumnLabel(
+            columnsRef.current.find((col) => col.id === id),
+            t("datamanager.table.column"),
+          );
         const total = () => columnsRef.current.length;
         const indexOf = (id) => columnsRef.current.findIndex((col) => col.id === id);
         let lastAnnounced = null;
 
         return {
-          screenReaderInstructions: { draggable: SCREEN_READER_INSTRUCTIONS },
+          screenReaderInstructions: { draggable: t("datamanager.table.srReorderInstructions") },
           announcements: {
             onDragStart: ({ active }) => {
               lastAnnounced = indexOf(active.id);
-              return `Picked up column ${labelOf(active.id)}, position ${lastAnnounced + 1} of ${total()}.`;
+              return t("datamanager.table.dragPickedUp", {
+                label: labelOf(active.id),
+                position: lastAnnounced + 1,
+                total: total(),
+              });
             },
             onDragMove: ({ active }) => {
               const position = positionRef.current;
 
               if (position === null || position === lastAnnounced) return undefined;
               lastAnnounced = position;
-              return `Column ${labelOf(active.id)}, position ${position + 1} of ${total()}.`;
+              return t("datamanager.table.dragMoved", {
+                label: labelOf(active.id),
+                position: position + 1,
+                total: total(),
+              });
             },
             onDragOver: () => undefined,
             onDragEnd: ({ active }) => {
               const position = positionRef.current;
 
               return position === null
-                ? `Column ${labelOf(active.id)} was not moved.`
-                : `Column ${labelOf(active.id)} dropped at position ${position + 1} of ${total()}.`;
+                ? t("datamanager.table.dragNotMoved", { label: labelOf(active.id) })
+                : t("datamanager.table.dragDropped", {
+                    label: labelOf(active.id),
+                    position: position + 1,
+                    total: total(),
+                  });
             },
-            onDragCancel: ({ active }) => `Reordering cancelled. Column ${labelOf(active.id)} was not moved.`,
+            onDragCancel: ({ active }) => t("datamanager.table.dragCancelled", { label: labelOf(active.id) }),
           },
         };
-      }, []);
+      }, [t]);
 
       useEffect(() => {
         ref.current?.addEventListener("mousedown", (event) => {
@@ -726,7 +743,7 @@ export const TableHead = observer(
               <DraggableHeaderCell
                 key={col.id}
                 columnId={col.id}
-                label={getColumnLabel(col)}
+                label={getColumnLabel(col, t("datamanager.table.column"))}
                 disabled={Boolean(stopInteractions)}
                 isGhost={states.draggedCol === col.id}
                 cellRefs={colRefs}

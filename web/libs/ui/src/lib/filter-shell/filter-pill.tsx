@@ -1,4 +1,5 @@
 import { IconClose } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import type { KeyboardEvent, MouseEvent } from "react";
 import { cnm } from "../../utils/utils";
 import { Tooltip } from "../Tooltip/Tooltip";
@@ -6,6 +7,7 @@ import styles from "./filter-pill.module.css";
 import type { FilterShellItem } from "./types";
 
 export const FilterPill = ({ id, label, pinned, active, control, controlId, onRemove }: FilterShellItem) => {
+  const t = useT();
   const activateControl = () => {
     const controlElement = document.getElementById(controlId);
     controlElement?.focus();
@@ -29,11 +31,11 @@ export const FilterPill = ({ id, label, pinned, active, control, controlId, onRe
     <div className={styles.pill} data-active={active ? "true" : undefined} data-testid={`filter-shell-pill-${id}`}>
       <div className={cnm(styles.name, !pinned && styles.nameWithRemove)}>
         {!pinned && (
-          <Tooltip title="Remove filter">
+          <Tooltip title={t("ui.removeFilter")}>
             <button
               type="button"
               className={styles.remove}
-              aria-label={`Remove ${label} filter`}
+              aria-label={t("ui.removeNamedFilter", { label })}
               data-testid={`filter-shell-${id}-remove`}
               onClick={(event) => {
                 event.preventDefault();

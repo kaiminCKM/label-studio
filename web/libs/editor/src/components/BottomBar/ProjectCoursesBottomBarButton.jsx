@@ -1,9 +1,11 @@
 import { observer } from "mobx-react";
 import { BookOpenTextIcon } from "@humansignal/icons";
 import { Button } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import { ProjectCoursesMenu } from "./ProjectCoursesMenu";
 
 export const ProjectCoursesBottomBarButton = observer(({ store }) => {
+  const t = useT();
   const courses = store.onDemandCourses ?? [];
 
   if (store.hideInstructionsForCourses !== true || courses.length === 0) {
@@ -18,7 +20,7 @@ export const ProjectCoursesBottomBarButton = observer(({ store }) => {
     <ProjectCoursesMenu courses={courses} onSelectCourse={handleSelectCourse}>
       <Button
         type="text"
-        aria-label="View project courses"
+        aria-label={t("editor.toolbar.viewProjectCourses")}
         size="small"
         variant="neutral"
         look="ghost"

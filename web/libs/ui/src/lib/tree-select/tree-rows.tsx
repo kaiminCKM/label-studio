@@ -1,4 +1,5 @@
 import { Fragment, memo, useCallback, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useT } from "@humansignal/core";
 import { FixedSizeList as List, type ListChildComponentProps, type ListOnItemsRenderedProps } from "react-window";
 
 import { CaretRightIcon, IconClosedBook, IconEmptyFolder } from "@humansignal/icons";
@@ -212,6 +213,7 @@ function TreeSelectBranch({
   indent = DEFAULT_INDENT,
   rowHeight = ROW_HEIGHT,
 }: TreeSelectBranchProps) {
+  const t = useT();
   const key = String(node.key);
   const hasChildren = !!node.children?.length;
   const showExpand = hasChildren || node.isLeaf === false;
@@ -309,7 +311,7 @@ function TreeSelectBranch({
               "[&>span]:!min-h-0 [&>span]:min-w-0 [&>span]:!flex-1 [&>span]:!justify-center [&>span]:!p-0 [&>span]:!px-0",
             )}
             aria-expanded={expanded}
-            aria-label={expanded ? "Collapse" : "Expand"}
+            aria-label={expanded ? t("ui.collapse") : t("ui.expand")}
             onClick={handleExpandClick}
             tabIndex={accessible ? -1 : undefined}
           >
@@ -465,7 +467,7 @@ function TreeSelectExtraRow({ row, indent, rowHeight }: { row: FlatNode; indent:
       className="flex w-full min-w-0 items-center pr-tight text-body-small text-neutral-content-subtle"
       style={{ paddingLeft: row.depth * indent + 2 + 24, height: rowHeight }}
     >
-      {row.kind === "footer" ? row.node.footer : <Spinner size="small" label="Loading" showLabel />}
+      {row.kind === "footer" ? row.node.footer : <Spinner size="small" showLabel />}
     </div>
   );
 }

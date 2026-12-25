@@ -40,6 +40,7 @@
  * }} DMConfig
  */
 
+import { t } from "@humansignal/core";
 import { inject, observer } from "mobx-react";
 import { destroy } from "mobx-state-tree";
 import { unmountComponentAtNode } from "react-dom";
@@ -86,9 +87,7 @@ export function labelingEditorLoadFailedMessage() {
     typeof navigator !== "undefined" &&
     (String(navigator.platform).startsWith("Mac") || navigator.platform === "iPhone");
 
-  return `Oops! We're having trouble loading this page. Please refresh the page by pressing ${
-    isMac ? "CMD" : "CTRL"
-  } + SHIFT + R. If this doesn't work, try closing and reopening your browser.`;
+  return t("datamanager.sdk.editorLoadFailed", { key: isMac ? "CMD" : "CTRL" });
 }
 
 const DEFAULT_TOOLBAR =

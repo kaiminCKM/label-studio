@@ -1,3 +1,4 @@
+import { setLocale } from "@humansignal/core";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { Field } from "../field/field";
 import { SELECT_LIST_ROW_CLASS, Select } from "./select";
@@ -116,6 +117,8 @@ function mockElementWidths({ scrollWidth, triggerWidth }: { scrollWidth: number;
     restorePrototypeDescriptor("offsetWidth", originalOffsetWidth);
   };
 }
+
+beforeEach(() => setLocale("en-US"));
 
 describe("Select Component", () => {
   beforeEach(() => {

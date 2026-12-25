@@ -1,8 +1,11 @@
-import { describe, expect, it, mock } from "bun:test";
+import { describe, expect, it, mock, beforeEach } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { createRef, useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { SearchInput } from "./search-input";
 import { Command, CommandInput } from "../../shad/components/ui/command";
+
+beforeEach(() => setLocale("en-US"));
 
 describe("SearchInput", () => {
   it("uses accessible placeholder contrast", async () => {

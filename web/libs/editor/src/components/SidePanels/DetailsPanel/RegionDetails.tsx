@@ -4,6 +4,7 @@ import { cn } from "../../../utils/bem";
 import { RegionEditor } from "./RegionEditor";
 import "./RegionDetails.prefix.css";
 import { JsonViewer, Typography } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 
 const TextResult: FC<{ mainValue: string[] }> = observer(({ mainValue }) => {
   return (
@@ -50,6 +51,7 @@ const ReactCodeResult: FC<{ mainValue: unknown }> = observer(({ mainValue }) => 
 });
 
 export const ResultItem: FC<{ result: any }> = observer(({ result }) => {
+  const t = useT();
   const { type, mainValue } = result;
   /**
    * @todo before fix this var was always false, so fix is left commented out
@@ -62,7 +64,7 @@ export const ResultItem: FC<{ result: any }> = observer(({ result }) => {
     if (type === "rating") {
       return (
         <div className={cn("region-meta").elem("result").toClassName()}>
-          <Typography size="small">Rating: </Typography>
+          <Typography size="small">{t("editor.panels.rating")}</Typography>
           <div className={cn("region-meta").elem("value").toClassName()}>
             <RatingResult mainValue={mainValue} />
           </div>
@@ -72,7 +74,7 @@ export const ResultItem: FC<{ result: any }> = observer(({ result }) => {
     if (type === "textarea") {
       return (
         <div className={cn("region-meta").elem("result").toClassName()}>
-          <Typography size="small">Text: </Typography>
+          <Typography size="small">{t("editor.panels.text")}</Typography>
           <div className={cn("region-meta").elem("value").toClassName()}>
             <TextResult mainValue={mainValue} />
           </div>
@@ -82,7 +84,7 @@ export const ResultItem: FC<{ result: any }> = observer(({ result }) => {
     if (type === "choices") {
       return (
         <div className={cn("region-meta").elem("result").toClassName()}>
-          <Typography size="small">Choices: </Typography>
+          <Typography size="small">{t("editor.panels.choices")}</Typography>
           <div className={cn("region-meta").elem("value").toClassName()}>
             <ChoicesResult mainValue={mainValue} />
           </div>
@@ -92,7 +94,7 @@ export const ResultItem: FC<{ result: any }> = observer(({ result }) => {
     if (type === "taxonomy") {
       return (
         <div className={cn("region-meta").elem("result").toClassName()}>
-          <Typography size="small">Taxonomy: </Typography>
+          <Typography size="small">{t("editor.panels.taxonomy")}</Typography>
           <div className={cn("region-meta").elem("value").toClassName()}>
             <ChoicesResult mainValue={mainValue.map((v: string[]) => v.join("/"))} />
           </div>
@@ -108,7 +110,7 @@ export const ResultItem: FC<{ result: any }> = observer(({ result }) => {
         </div>
       );
     }
-  }, [type, mainValue]);
+  }, [type, mainValue, t]);
 
   return content ? <div className={cn("region-meta").toClassName()}>{content}</div> : null;
 });
@@ -149,6 +151,7 @@ type RegionDetailsMetaProps = {
 
 export const RegionDetailsMeta: FC<RegionDetailsMetaProps> = observer(
   ({ region, editMode, cancelEditMode, enterEditMode }) => {
+    const t = useT();
     const input = useRef<HTMLTextAreaElement | null>();
 
     const saveMeta = (value: string) => {
@@ -169,7 +172,7 @@ export const RegionDetailsMeta: FC<RegionDetailsMetaProps> = observer(
         {editMode ? (
           <textarea
             ref={(el) => (input.current = el)}
-            placeholder="Meta"
+            placeholder={t("editor.panels.meta")}
             className={cn("detailed-region").elem("meta-text").toClassName()}
             value={region.meta.text}
             onChange={(e) => saveMeta(e.target.value)}

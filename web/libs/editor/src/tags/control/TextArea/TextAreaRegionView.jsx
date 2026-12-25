@@ -5,6 +5,7 @@ import { isAlive } from "mobx-state-tree";
 import { Button, Form, Input } from "antd";
 
 import { IconTrash } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import styles from "../../../components/HtxTextBox/HtxTextBox.module.css";
 import Registry from "../../../core/Registry";
 import { PER_REGION_MODES } from "../../../mixins/PerRegion";
@@ -16,6 +17,7 @@ const { TextArea } = Input;
 
 const HtxTextAreaResultLine = forwardRef(
   ({ idx, value, readOnly, onChange, onDelete, onFocus, validate, control, collapsed, canDelete = true }, ref) => {
+    const t = useT();
     const rows = Number.parseInt(control.rows);
     const isTextarea = rows > 1;
     const [stateValue, setStateValue] = useState(value ?? "");
@@ -82,7 +84,7 @@ const HtxTextAreaResultLine = forwardRef(
             className={cn("textarea-tag").elem("action").toClassName()}
             size="small"
             look="ghost"
-            aria-label="Delete Region"
+            aria-label={t("editor.actions.deleteRegion")}
             data-testid="textarea-region-delete"
             leading={<IconTrash />}
             onClick={() => {

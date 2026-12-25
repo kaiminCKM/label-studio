@@ -1,7 +1,10 @@
 /**
  * Unit tests for utils/messages (Codecov: messages -7.69% delta).
  */
+import { setLocale } from "@humansignal/core";
 import Messages from "../messages";
+
+setLocale("en-US");
 
 describe("messages", () => {
   it("exposes string constants", () => {

@@ -1,4 +1,5 @@
 import * as d3 from "d3";
+import { formatDate } from "@humansignal/core";
 import Utils from "../../../utils";
 import { defaultStyle } from "../../../core/Constants";
 
@@ -42,10 +43,10 @@ export const checkD3EventLoop = (event) => {
 };
 
 const formatDateDiff = (start, end) => {
-  const dates = [start.toLocaleDateString(), end.toLocaleDateString()];
+  const dates = [formatDate(start), formatDate(end)];
 
   if (dates[1] !== dates[0]) return dates;
-  return [start.toLocaleTimeString(), end.toLocaleTimeString()];
+  return [formatDate(start, { timeStyle: "medium" }), formatDate(end, { timeStyle: "medium" })];
 };
 
 export const formatRegion = (node) => {
@@ -59,4 +60,5 @@ export const formatRegion = (node) => {
   return node.instant ? ranges[0] : ranges.join("–");
 };
 
-export const formatTrackerTime = (time) => new Date(time).toUTCString();
+export const formatTrackerTime = (time) =>
+  formatDate(new Date(time), { dateStyle: "medium", timeStyle: "medium", timeZone: "UTC" });

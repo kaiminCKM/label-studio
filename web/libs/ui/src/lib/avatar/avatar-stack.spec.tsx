@@ -1,3 +1,4 @@
+import { setLocale } from "@humansignal/core";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { AvatarStack } from "./avatar-stack";
@@ -7,6 +8,8 @@ const people = (n: number) =>
 
 const stack = (testId = "stack") => screen.getByTestId(testId);
 const items = () => stack().querySelectorAll(":scope > .lsf-userpics__userpic");
+
+beforeEach(() => setLocale("en-US"));
 
 describe("AvatarStack", () => {
   it("shows every avatar and no tile when the people fit", () => {

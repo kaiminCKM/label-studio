@@ -1,4 +1,5 @@
 import { InfoIcon } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { forwardRef, type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
 import { Tooltip } from "../Tooltip/Tooltip";
@@ -48,6 +49,7 @@ export const Toggle = forwardRef<HTMLInputElement, ToggleProps>(
     },
     ref,
   ) => {
+    const t = useT();
     const initialChecked = useMemo(() => defaultChecked ?? checked ?? false, [defaultChecked, checked]);
     const [isChecked, setIsChecked] = useState<boolean>(defaultChecked ?? checked ?? false);
     useEffect(() => {
@@ -101,7 +103,7 @@ export const Toggle = forwardRef<HTMLInputElement, ToggleProps>(
           {label}
           {info && (
             <Tooltip title={info}>
-              <span className={styles.toggle__info} role="img" aria-label="More information">
+              <span className={styles.toggle__info} role="img" aria-label={t("ui.moreInformation")}>
                 <InfoIcon size={14} />
               </span>
             </Tooltip>

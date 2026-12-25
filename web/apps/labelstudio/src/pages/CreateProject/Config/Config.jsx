@@ -5,7 +5,7 @@ import { InfoIcon, TrashIcon } from "@humansignal/icons";
 import { useAPI } from "../../../providers/ApiProvider";
 import { cn } from "../../../utils/bem";
 import { Palette } from "../../../utils/colors";
-import { colorNames } from "@humansignal/core";
+import { colorNames, useT } from "@humansignal/core";
 import "./Config.prefix.css";
 import { Preview } from "./Preview";
 import { LARGE_CONFIG_MESSAGE, LARGE_CONFIG_TAG_THRESHOLD, countConfigTags } from "@humansignal/core";
@@ -20,8 +20,8 @@ import { useConfigResizer } from "./useConfigResizer";
 import { EditorResizer } from "./EditorResizer";
 
 const VIEW_OPTIONS = [
-  { value: "code", label: "Code" },
-  { value: "visual", label: "Visual" },
+  { value: "code", labelKey: "settings.config.view.code" },
+  { value: "visual", labelKey: "settings.config.view.visual" },
 ];
 
 const wizardClass = cn("wizard");
@@ -40,6 +40,7 @@ const configClass = cn("configure");
  */
 const AdaptivePreview = React.memo(
   ({ config, editorConfig, hasPendingUpdate, onUpdatePreview, isUpdating, previewKey, ...previewProps }) => {
+    const t = useT();
     // Use editor config for tag count when provided so banner appears as soon as user pastes large content
     const configForTagCount = editorConfig !== undefined ? editorConfig : config;
     const tagCount = useMemo(() => countConfigTags(configForTagCount || ""), [configForTagCount]);
@@ -58,7 +59,7 @@ const AdaptivePreview = React.memo(
               {LARGE_CONFIG_MESSAGE}
             </Typography>
             <Button size="small" onClick={onUpdatePreview} waiting={isUpdating} disabled={isUpdating}>
-              {isUpdating ? "Updating..." : "Update Preview"}
+              {t(isUpdating ? "settings.config.updating" : "settings.config.updatePreview")}
             </Button>
           </div>
           <Preview key={previewKeyProp} config={config} {...previewProps} />
@@ -70,23 +71,26 @@ const AdaptivePreview = React.memo(
   },
 );
 
-const EmptyConfigPlaceholder = () => (
-  <div className={configClass.elem("empty-config").toClassName()}>
-    <Typography variant="body" size="small">
-      Your labeling configuration is empty. It is required to label your data.
-    </Typography>
-    <Typography variant="body" size="small">
-      Start from one of our predefined templates or create your own config on the Code panel. The labeling config is
-      XML-based and you can{" "}
-      <a href="https://labelstud.io/tags/" target="_blank" rel="noreferrer">
-        read about the available tags in our documentation
-      </a>
-      .
-    </Typography>
-  </div>
-);
+const EmptyConfigPlaceholder = () => {
+  const t = useT();
+  return (
+    <div className={configClass.elem("empty-config").toClassName()}>
+      <Typography variant="body" size="small">
+        {t("settings.config.emptyTitle")}
+      </Typography>
+      <Typography variant="body" size="small">
+        {t("settings.config.emptyDescPrefix")}
+        <a href="https://labelstud.io/tags/" target="_blank" rel="noreferrer">
+          {t("settings.config.emptyDescLink")}
+        </a>
+        .
+      </Typography>
+    </div>
+  );
+};
 
 const Label = ({ label, template, color }) => {
+  const t = useT();
   const value = label.getAttribute("value");
 
   return (
@@ -117,7 +121,7 @@ const Label = ({ label, template, color }) => {
         size="smaller"
         variant="negative"
         onClick={() => template.removeLabel(label)}
-        aria-label="delete label"
+        aria-label={t("settings.config.deleteLabelAria")}
         className="hidden !p-0 z-10 absolute right-0 [&_span]:!p-0 group-hover:inline-flex"
         leading={<TrashIcon size={16} weight="bold" />}
       />
@@ -126,6 +130,7 @@ const Label = ({ label, template, color }) => {
 };
 
 const ConfigureControl = ({ control, template }) => {
+  const t = useT();
   const refLabels = React.useRef();
   const tagname = control.tagName;
 
@@ -149,14 +154,20 @@ const ConfigureControl = ({ control, template }) => {
       <div className={configClass.elem("add-labels").toClassName()}>
         <TextArea
           name="labels"
-          label={tagname === "Choices" ? "Add choices" : "Add label names"}
-          description="Use new line as a separator to add multiple labels"
+          label={tagname === "Choices" ? t("settings.config.addChoices") : t("settings.config.addLabelNames")}
+          description={t("settings.config.addLabelsDescription")}
           rows={5}
           ref={refLabels}
           onKeyPress={onKeyPress}
         />
-        <Button type="button" size="small" look="outlined" onClick={onAddLabels} aria-label="Add labels">
-          Add
+        <Button
+          type="button"
+          size="small"
+          look="outlined"
+          onClick={onAddLabels}
+          aria-label={t("settings.config.addLabelsAria")}
+        >
+          {t("settings.config.add")}
         </Button>
       </div>
       <div className={configClass.elem("current-labels").toClassName()}>
@@ -166,7 +177,8 @@ const ConfigureControl = ({ control, template }) => {
           size="medium"
           className={configClass.elem("current-labels-header").toClassName()}
         >
-          {tagname === "Choices" ? "Choices" : "Labels"} ({control.children.length})
+          {tagname === "Choices" ? t("settings.config.choices") : t("settings.config.labels")} (
+          {control.children.length})
         </Typography>
         <ul className={configClass.elem("labels-list").toClassName()}>
           {Array.from(control.children).map((label) => (
@@ -184,6 +196,7 @@ const ConfigureControl = ({ control, template }) => {
 };
 
 const ConfigureSettings = ({ template }) => {
+  const t = useT();
   const { settings } = template;
 
   if (!settings) return null;
@@ -279,7 +292,7 @@ const ConfigureSettings = ({ template }) => {
     <ul className={configClass.elem("settings").toClassName()}>
       <li>
         <Typography as="h4" variant="label" size="medium">
-          Configure settings
+          {t("settings.config.configureSettings")}
         </Typography>
         <ul className={configClass.elem("object-settings").toClassName()}>{items}</ul>
       </li>
@@ -289,6 +302,7 @@ const ConfigureSettings = ({ template }) => {
 
 // configure value source for `obj` object tag
 const ConfigureColumn = ({ template, obj, columns }) => {
+  const t = useT();
   const valueAttr = obj.hasAttribute("valueList") ? "valueList" : "value";
   const value = obj.getAttribute(valueAttr)?.replace(/^\$/, "");
   // if there is a value set already and it's not in the columns
@@ -343,21 +357,21 @@ const ConfigureColumn = ({ template, obj, columns }) => {
     const columnOptions =
       columns?.map((column) => ({
         value: column,
-        label: column === DEFAULT_COLUMN ? "<imported file>" : `$${column}`,
+        label: column === DEFAULT_COLUMN ? t("settings.config.importedFile") : `$${column}`,
       })) ?? [];
     if (!columns?.length) {
-      columnOptions.push({ value, label: "<imported file>" });
+      columnOptions.push({ value, label: t("settings.config.importedFile") });
     }
-    columnOptions.push({ value: "-", label: "<set manually>" });
+    columnOptions.push({ value: "-", label: t("settings.config.setManually") });
     return columnOptions;
   }, [columns, value]);
 
   return (
     <div className={configClass.elem("column").toClassName()}>
-      Use {obj.tagName.toLowerCase()}
-      {template.objects > 1 && ` for ${obj.getAttribute("name")}`}
-      {" from "}
-      {columns?.length > 0 && columns[0] !== DEFAULT_COLUMN && "field "}
+      {t("settings.config.use")} {obj.tagName.toLowerCase()}
+      {template.objects > 1 && t("settings.config.for", { name: obj.getAttribute("name") })}
+      {t("settings.config.from")}
+      {columns?.length > 0 && columns[0] !== DEFAULT_COLUMN && t("settings.config.field")}
       <Select
         triggerClassName="border"
         onChange={selectValue}
@@ -372,7 +386,7 @@ const ConfigureColumn = ({ template, obj, columns }) => {
           onChange={handleChange}
           onBlur={handleBlur}
           onKeyDown={handleKeyDown}
-          aria-label="Data field name"
+          aria-label={t("settings.config.dataFieldName")}
           wrapperClassName="flex-1 min-w-40"
         />
       )}
@@ -381,22 +395,22 @@ const ConfigureColumn = ({ template, obj, columns }) => {
 };
 
 const ConfigureColumns = ({ columns, template }) => {
+  const t = useT();
   if (!template.objects.length) return null;
 
   return (
     <div className={configClass.elem("object").toClassName()}>
       <Typography as="h4" variant="label" size="medium">
-        Configure data
+        {t("settings.config.configureData")}
       </Typography>
       {template.objects.length > 1 && columns?.length > 0 && columns.length < template.objects.length && (
         <Typography variant="body" size="small" className={configClass.elem("object-error").toClassName()}>
-          This template requires more data than you have for now
+          {t("settings.config.templateNeedsMoreData")}
         </Typography>
       )}
       {columns?.length === 0 && (
         <Typography variant="body" size="small" className={configClass.elem("object-error").toClassName()}>
-          To select which field(s) to label you need to upload the data. Alternatively, you can provide it using Code
-          mode.
+          {t("settings.config.uploadDataHint")}
         </Typography>
       )}
       {template.objects.map((obj) => (
@@ -419,6 +433,7 @@ const Configurator = ({
   warning,
   hasChanges,
 }) => {
+  const t = useT();
   const [configure, setConfigure] = React.useState(isEmptyConfig(config) ? "code" : "visual");
   const [visualLoaded, loadVisual] = React.useState(configure === "visual");
   const [waiting, setWaiting] = React.useState(false);
@@ -593,7 +608,7 @@ const Configurator = ({
         setTemplate(config);
       } catch (e) {
         setParserError({
-          detail: "Parser error",
+          detail: t("settings.config.parserError"),
           validation_errors: [e.message],
         });
       }
@@ -668,7 +683,8 @@ const Configurator = ({
       >
         <div className="flex flex-col">
           <Typography as="h1" variant="headline" size="medium">
-            Labeling Interface{hasChanges ? " *" : ""}
+            {t("settings.menu.labelingInterface")}
+            {hasChanges ? " *" : ""}
           </Typography>
           <header>
             <Button
@@ -677,16 +693,16 @@ const Configurator = ({
               onClick={onBrowse}
               size="small"
               look="outlined"
-              aria-label="Browse templates"
+              aria-label={t("settings.config.browseTemplates")}
             >
-              Browse Templates
+              {t("settings.config.browseTemplates")}
             </Button>
             <SegmentedControl
               size="small"
               className="ml-auto"
-              aria-label="Editor view"
+              aria-label={t("settings.config.editorViewAria")}
               data-testid="labeling-config-view"
-              options={VIEW_OPTIONS}
+              options={VIEW_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelKey) }))}
               selectedOption={configure}
               onChange={onSelect}
             />
@@ -745,11 +761,16 @@ const Configurator = ({
               <div className="flex items-center gap-tight">
                 {saved && (
                   <Typography variant="label" size="small" className="text-positive-content">
-                    Saved!
+                    {t("settings.config.savedBang")}
                   </Typography>
                 )}
-                <Button className="w-[120px]" onClick={onSave} waiting={waiting} aria-label="Save configuration">
-                  {waiting ? "Saving..." : "Save"}
+                <Button
+                  className="w-[120px]"
+                  onClick={onSave}
+                  waiting={waiting}
+                  aria-label={t("settings.config.saveConfigurationAria")}
+                >
+                  {t(waiting ? "settings.common.saving" : "settings.common.save")}
                 </Button>
                 <UnsavedChanges hasChanges={hasChanges} onSave={onSave} />
               </div>
@@ -770,7 +791,7 @@ const Configurator = ({
               data-testid="preview-updating-placeholder"
             >
               <div className={configClass.elem("preview-updating").toClassName()}>
-                <Typography color="secondary">Updating preview…</Typography>
+                <Typography color="secondary">{t("settings.config.updatingPreview")}</Typography>
               </div>
             </div>
           ) : (

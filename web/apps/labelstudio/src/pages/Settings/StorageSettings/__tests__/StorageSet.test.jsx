@@ -1,6 +1,8 @@
-import { afterAll, afterEach, describe, expect, it, mock, spyOn } from "bun:test";
+import { afterAll, afterEach, beforeEach, describe, expect, it, mock, spyOn } from "bun:test";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { ff } from "@humansignal/core";
+import { ff, setLocale } from "@humansignal/core";
+
+beforeEach(() => setLocale("en-US"));
 import { cn } from "../../../../utils/bem";
 
 // AsyncPage reads the bare `location` while its module loads, which this app's test setup does not define.
@@ -11,6 +13,7 @@ const realStorageProviderForm = { ...(await import("@humansignal/app-common/bloc
 
 afterAll(() => {
   mock.module("@humansignal/app-common/blocks/StorageProviderForm", () => realStorageProviderForm);
+  setLocale("zh-CN");
 });
 
 mock.module("@humansignal/app-common/blocks/StorageProviderForm", () => ({

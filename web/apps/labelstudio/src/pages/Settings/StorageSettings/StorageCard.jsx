@@ -1,4 +1,5 @@
 import { useCallback, useContext, useEffect, useState } from "react";
+import { useT } from "@humansignal/core";
 import { Card, Menu } from "../../../components";
 import { Button, Dropdown } from "@humansignal/ui";
 import { ApiContext } from "../../../providers/ApiProvider";
@@ -6,6 +7,7 @@ import { StorageSummary } from "./StorageSummary";
 import { IconEllipsisVertical } from "@humansignal/icons";
 
 export const StorageCard = ({ rootClass, target, storage, onEditStorage, onDeleteStorage, storageTypes }) => {
+  const t = useT();
   const [syncing, setSyncing] = useState(false);
   const api = useContext(ApiContext);
   const [storageData, setStorageData] = useState({ ...storage });
@@ -39,18 +41,18 @@ export const StorageCard = ({ rootClass, target, storage, onEditStorage, onDelet
 
   return (
     <Card
-      header={storageData.title ?? `Untitled ${storageData.type}`}
+      header={storageData.title ?? t("settings.storage.untitled", { type: storageData.type })}
       extra={
         <Dropdown.Trigger
           align="right"
           content={
             <Menu size="compact" style={{ width: 110 }}>
-              <Menu.Item onClick={() => onEditStorage(storageData)}>Edit</Menu.Item>
-              <Menu.Item onClick={() => onDeleteStorage(storageData)}>Delete</Menu.Item>
+              <Menu.Item onClick={() => onEditStorage(storageData)}>{t("settings.storage.menu.edit")}</Menu.Item>
+              <Menu.Item onClick={() => onDeleteStorage(storageData)}>{t("settings.storage.menu.delete")}</Menu.Item>
             </Menu>
           }
         >
-          <Button look="ghost" className="-ml-3" aria-label="Storage options">
+          <Button look="ghost" className="-ml-3" aria-label={t("settings.storage.menu.aria")}>
             <IconEllipsisVertical />
           </Button>
         </Dropdown.Trigger>
@@ -69,14 +71,12 @@ export const StorageCard = ({ rootClass, target, storage, onEditStorage, onDelet
             waiting={syncing}
             onClick={startSync}
             disabled={notSyncedYet}
-            aria-label="Sync Storage"
+            aria-label={t("settings.storage.syncStorage")}
           >
-            Sync Storage
+            {t("settings.storage.syncStorage")}
           </Button>
           {notSyncedYet && (
-            <div className={rootClass.elem("sync-count").toClassName()}>
-              Syncing may take some time, please refresh the page to see the current status.
-            </div>
+            <div className={rootClass.elem("sync-count").toClassName()}>{t("settings.storage.syncingHint")}</div>
           )}
         </div>
       </div>

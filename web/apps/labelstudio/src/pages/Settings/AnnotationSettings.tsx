@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { Card, Typography } from "@humansignal/ui";
-import { createTitleFromSegments, useUpdatePageTitle } from "@humansignal/core";
+import { createTitleFromSegments, t, useT, useUpdatePageTitle } from "@humansignal/core";
 import { useContext, useEffect, useState } from "react";
 import {
   Form,
@@ -11,7 +11,6 @@ import {
   FormSelect,
   FormTextArea,
   FormToggle,
-  settingsSaved,
   useAppForm,
   useFormValue,
 } from "@humansignal/app-common/forms";
@@ -39,6 +38,7 @@ const schema = z.object({
 /** The live models and the stored prediction sets of the project, as options of one Select. */
 const useModelVersionOptions = (projectId: number, enabled: boolean) => {
   const api = useAPI();
+  const t = useT();
   const [state, setState] = useState<{ loading: boolean; options: ModelOption[] }>({ loading: true, options: [] });
 
   useEffect(() => {
@@ -52,31 +52,32 @@ const useModelVersionOptions = (projectId: number, enabled: boolean) => {
       .then((versions) => {
         if (!current) return;
         const live = (versions?.live ?? []).map((item: any) => ({
-          group: "Models",
+          group: t("settings.annotation.group.models"),
           value: item.title,
           label: `${item.title} (${item.readable_state})`,
         }));
         const stored = (versions?.static ?? []).map((item: any) => ({
-          group: "Predictions",
+          group: t("settings.annotation.group.predictions"),
           value: item.model_version,
-          label: `${item.model_version} (${item.count} predictions)`,
+          label: `${item.model_version} (${t("settings.annotation.predictionCount", { count: item.count })})`,
         }));
         setState({ loading: false, options: [...live, ...stored] });
       });
     return () => {
       current = false;
     };
-  }, [api, enabled, projectId]);
+  }, [api, enabled, projectId, t]);
 
   return state;
 };
 
 export const AnnotationSettings = () => {
+  const t = useT();
   const context = useContext(ProjectContext);
   const project = context.project as Project;
   const { fetchProject } = context;
 
-  useUpdatePageTitle(createTitleFromSegments([project?.title, "Annotation Settings"]));
+  useUpdatePageTitle(createTitleFromSegments([project?.title, t("settings.annotation.title")]));
 
   const form = useAppForm({
     schema,
@@ -91,7 +92,7 @@ export const AnnotationSettings = () => {
     // The model is part of the request only while predictions prelabel tasks, as its field shows only then.
     prepareData: ({ model_version, ...values }) =>
       values.show_collab_predictions ? { ...values, model_version: model_version ?? "" } : values,
-    ...settingsSaved,
+    savedMessage: t("settings.common.savedMessage"),
     onSuccess: () => fetchProject(project.id, true),
   });
   const usePredictions = useFormValue(form, "show_collab_predictions");
@@ -100,46 +101,56 @@ export const AnnotationSettings = () => {
   return (
     <div className="flex w-full max-w-[40rem] flex-col gap-wide">
       <Typography variant="headline" size="medium">
-        Annotation Settings
+        {t("settings.annotation.title")}
       </Typography>
       <Card>
         <Card.Content>
           <Form form={form}>
             <FormSection
-              title="Labeling Instructions"
-              description="Write instructions to help users complete labeling tasks. The instruction field supports HTML markup and it allows use of images, iframes (pdf)."
+              title={t("settings.annotation.instructionsTitle")}
+              description={t("settings.annotation.instructionsDesc")}
             >
-              <FormToggle form={form} name="show_instruction" label="Show before labeling" />
-              <FormTextArea form={form} name="expert_instruction" aria-label="Labeling instructions" rows={5} />
+              <FormToggle form={form} name="show_instruction" label={t("settings.annotation.showBeforeLabeling")} />
+              <FormTextArea
+                form={form}
+                name="expert_instruction"
+                aria-label={t("settings.annotation.instructionsAria")}
+                rows={5}
+              />
             </FormSection>
-            <FormSection title="Prelabeling">
+            <FormSection title={t("settings.annotation.prelabelingTitle")}>
               <FormToggle
                 form={form}
                 name="show_collab_predictions"
-                label="Use predictions to prelabel tasks"
-                description="Enable and select which set of predictions to use for prelabeling."
+                label={t("settings.annotation.usePredictions")}
+                description={t("settings.annotation.usePredictionsDesc")}
               />
               {usePredictions && (
                 <div className={formDependent}>
                   <FormSelect
                     form={form}
                     name="model_version"
-                    label="Select which predictions or which model you want to use:"
+                    label={t("settings.annotation.selectModel")}
                     options={models.options}
                     groupBy="group"
                     isLoading={models.loading}
                     disabled={!models.loading && models.options.length === 0}
-                    placeholder={
+                    placeholder={t(
                       !models.loading && models.options.length === 0
-                        ? "No model or predictions available"
-                        : "Please select model or predictions"
-                    }
+                        ? "settings.annotation.noModels"
+                        : "settings.annotation.selectModelPlaceholder",
+                    )}
                   />
                 </div>
               )}
             </FormSection>
             <FormMessage />
-            <FormActions data-testid="annotation-settings-save-button" />
+            <FormActions
+              saveLabel={t("settings.common.save")}
+              savingLabel={t("settings.common.saving")}
+              savedLabel={t("settings.common.saved")}
+              data-testid="annotation-settings-save-button"
+            />
           </Form>
         </Card.Content>
       </Card>
@@ -147,5 +158,5 @@ export const AnnotationSettings = () => {
   );
 };
 
-AnnotationSettings.title = "Annotation";
+AnnotationSettings.title = () => t("settings.menu.annotation");
 AnnotationSettings.path = "/annotation";

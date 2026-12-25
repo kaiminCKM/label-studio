@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { setLocale } from "@humansignal/core";
 import { Controls, ControlButton } from "../Controls";
 import { TimelineContext } from "../Context";
 import * as configControlModule from "../Controls/ConfigControl";
@@ -53,6 +54,7 @@ function renderControls(
 
 describe("Controls", () => {
   beforeEach(() => {
+    setLocale("en-US");
     mock.clearAllMocks();
     mockTimeDurationControl.mockClear();
 

@@ -71,6 +71,8 @@ def create_file_upload(user, project, file):
             instance.file.write(clean_xml.encode())
             instance.file.truncate()
     instance.save()
+    instance.file_size = instance.file.size
+    instance.save(update_fields=['file_size'])
     return instance
 
 

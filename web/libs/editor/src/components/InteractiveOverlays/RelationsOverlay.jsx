@@ -4,6 +4,7 @@ import { createRef, forwardRef, PureComponent, useEffect, useRef } from "react";
 import { useState } from "react";
 import AutoSizer from "react-virtualized-auto-sizer";
 
+import { subscribeLocale, t } from "@humansignal/core";
 import { FF_DEV_3391, isFF } from "../../utils/feature-flags";
 import { isDefined } from "../../utils/utilities";
 import NodesConnector from "./NodesConnector";
@@ -185,10 +186,20 @@ class RelationsOverlay extends PureComponent {
   /** @type {React.RefObject<HTMLElement>} */
   rootNode = createRef();
   timer = null;
+  unsubscribeLocale = null;
   state = {
     shouldRender: false,
     shouldRenderConnections: Math.random(),
   };
+
+  componentDidMount() {
+    this.unsubscribeLocale = subscribeLocale(() => this.forceUpdate());
+  }
+
+  componentWillUnmount() {
+    this.unsubscribeLocale?.();
+    this.unsubscribeLocale = null;
+  }
 
   componentDidUpdate() {
     if (this.rootNode.current && !this.state.shouldRender) {
@@ -224,7 +235,7 @@ class RelationsOverlay extends PureComponent {
             xmlns="http://www.w3.org/2000/svg"
             style={style}
           >
-            <title>{this.state.shouldRender ? "Arrow Marker" : ""}</title>
+            <title>{this.state.shouldRender ? t("editor.actions.arrowMarker") : ""}</title>
             {this.state.shouldRender && this.renderRelations(relations, visible, hasHighlight, highlighted)}
             {
               // moving a highlighted relation into the foreground

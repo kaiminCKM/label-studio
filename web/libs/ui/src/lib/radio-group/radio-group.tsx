@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import { InfoIcon } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { Field, type FieldChromeProps } from "../field/field";
 import { Tooltip } from "../Tooltip/Tooltip";
 import styles from "./radio-group.module.css";
@@ -132,6 +133,7 @@ export interface RadioProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
 /** One option of a RadioGroup. */
 export const Radio = forwardRef<HTMLInputElement, RadioProps>(
   ({ value, label, description, info, icon, disabled, className, onChange, ...props }, ref) => {
+    const t = useT();
     const group = useContext(RadioGroupContext);
     if (!group) throw new Error("Radio must be rendered inside a RadioGroup");
     const isDisabled = disabled || group.disabled;
@@ -166,7 +168,7 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(
             {label}
             {info && (
               <Tooltip title={info}>
-                <span className={styles.info} role="img" aria-label="More information">
+                <span className={styles.info} role="img" aria-label={t("ui.moreInformation")}>
                   <InfoIcon size={14} />
                 </span>
               </Tooltip>

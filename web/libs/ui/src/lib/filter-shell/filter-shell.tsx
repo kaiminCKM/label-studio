@@ -1,4 +1,5 @@
 import { FunnelSimpleIcon } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { Button } from "../button/button";
 import { Select } from "../select/select";
 import { FilterPill } from "./filter-pill";
@@ -9,11 +10,12 @@ export const FilterShell = ({
   filters,
   addFilter,
   onReset,
-  resetLabel = "Reset",
+  resetLabel,
   resetDisabled = false,
   trailing,
-  "aria-label": ariaLabel = "Filters",
+  "aria-label": ariaLabel,
 }: FilterShellProps) => {
+  const t = useT();
   const addFilterOptions =
     addFilter?.options.map(({ id, label, group }) => ({
       value: id,
@@ -22,7 +24,7 @@ export const FilterShell = ({
     })) ?? [];
 
   return (
-    <div role="region" aria-label={ariaLabel} className={styles.shell}>
+    <div role="region" aria-label={ariaLabel ?? t("ui.filtersAria")} className={styles.shell}>
       <div className={styles.filters}>
         {addFilter && (
           <Select
@@ -30,17 +32,17 @@ export const FilterShell = ({
             searchable
             groupBy="group"
             isInline
-            placeholder="Add Filter"
-            searchPlaceholder={addFilter.searchPlaceholder ?? "Search filters"}
+            placeholder={t("ui.addFilter")}
+            searchPlaceholder={addFilter.searchPlaceholder ?? t("ui.searchFilters")}
             disabled={addFilter.disabled || addFilterOptions.length === 0}
             dataTestid="filter-shell-add-filter"
             triggerClassName={styles.addFilterTrigger}
-            triggerProps={{ "aria-label": "Add Filter" }}
+            triggerProps={{ "aria-label": t("ui.addFilter") }}
             value={null}
             renderSelected={() => (
               <span className={styles.addFilterLabel}>
                 <FunnelSimpleIcon size={20} aria-hidden="true" className={styles.addFilterIcon} />
-                Add Filter
+                {t("ui.addFilter")}
               </span>
             )}
             onChange={(id) => addFilter.onSelect(id)}
@@ -60,7 +62,7 @@ export const FilterShell = ({
             disabled={resetDisabled}
             onClick={onReset}
           >
-            {resetLabel}
+            {resetLabel ?? t("common.reset")}
           </Button>
         )}
         {trailing}

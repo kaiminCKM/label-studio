@@ -4,9 +4,11 @@ import { APIProxy } from "./index";
 describe("APIProxy path-parameter URL encoding", () => {
   const originalFetch = globalThis.fetch;
   let recordedUrls: string[];
+  let requestFinished: ReturnType<typeof mock>;
 
   beforeEach(() => {
     recordedUrls = [];
+    requestFinished = mock((_response: Response, _options?: { suppressUnauthorizedRedirect?: boolean }) => {});
     globalThis.fetch = mock(async (input: RequestInfo | URL) => {
       const url = typeof input === "string" ? input : input.toString();
       recordedUrls.push(url);
@@ -93,5 +95,19 @@ describe("APIProxy path-parameter URL encoding", () => {
     await api.invoke("thing", {});
 
     expect(new URL(recordedUrls[0]).pathname).toBe("/api/things");
+  });
+
+  it("passes unauthorized redirect suppression to the request-finished callback", async () => {
+    const api = new APIProxy({
+      gateway: "http://localhost/api",
+      endpoints: { preferences: "/current-user/preferences" },
+      onRequestFinished: requestFinished,
+    });
+    globalThis.fetch = mock(async () => new Response("{}", { status: 401 })) as any;
+
+    await api.invoke("preferences", {}, { suppressUnauthorizedRedirect: true });
+
+    expect(requestFinished).toHaveBeenCalledTimes(1);
+    expect(requestFinished.mock.calls[0]?.[1]).toEqual({ suppressUnauthorizedRedirect: true });
   });
 });

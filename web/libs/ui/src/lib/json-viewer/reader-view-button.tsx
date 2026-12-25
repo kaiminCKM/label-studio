@@ -1,5 +1,6 @@
 import { type FC, useState } from "react";
 import { IconBookOpenText } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { Button } from "../button/button";
 import { Tooltip } from "../Tooltip/Tooltip";
 import { ReaderViewModal } from "./reader-view-modal";
@@ -20,6 +21,7 @@ export interface ReaderViewButtonProps {
  * Only renders for string values exceeding the threshold.
  */
 export const ReaderViewButton: FC<ReaderViewButtonProps> = ({ nodeData, threshold }) => {
+  const t = useT();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   // Only show button for strings exceeding threshold
@@ -38,13 +40,13 @@ export const ReaderViewButton: FC<ReaderViewButtonProps> = ({ nodeData, threshol
 
   return (
     <>
-      <Tooltip title="Open Reader View">
+      <Tooltip title={t("ui.openReaderView")}>
         <Button
           look="ghost"
           onClick={handleClick}
           className="jer-edit-button"
           size="small"
-          aria-label="Open Reader View"
+          aria-label={t("ui.openReaderView")}
           leading={<IconBookOpenText width={20} height={20} />}
         />
       </Tooltip>

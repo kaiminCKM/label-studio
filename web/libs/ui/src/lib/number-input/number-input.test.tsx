@@ -1,9 +1,12 @@
-import { describe, expect, it, mock } from "bun:test";
+import { describe, expect, it, mock, beforeEach } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { createRef, useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { NumberInput } from "./number-input";
 
 const field = () => screen.getByRole("spinbutton") as HTMLInputElement;
+
+beforeEach(() => setLocale("en-US"));
 
 describe("NumberInput", () => {
   it("reports numbers, not strings, and null when emptied", () => {

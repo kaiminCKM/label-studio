@@ -1,5 +1,6 @@
 import { flow, types } from "mobx-state-tree";
 import { createRef } from "react";
+import { t } from "@humansignal/core";
 import Constants from "../../../core/Constants";
 import { customTypes } from "../../../core/CustomTypes";
 import { errorBuilder } from "../../../core/DataValidator/ConfigValidator";
@@ -19,10 +20,10 @@ import ObjectBase from "../Base";
 import DomManager from "./domManager";
 
 const WARNING_MESSAGES = {
-  dataTypeMistmatch: () => "Do not put text directly in task data if you use valueType=url.",
-  badURL: (url) => `URL (${escapeHtml(url)}) is not valid.`,
-  secureMode: () => 'In SECURE MODE valueType is set to "url" by default.',
-  loadingError: (url, error) => `Loading URL (${url}) unsuccessful: ${error}`,
+  dataTypeMistmatch: () => t("editor.errors.richtextDataTypeMismatch"),
+  badURL: (url) => t("editor.errors.invalidUrl", { url: escapeHtml(url) }),
+  secureMode: () => t("editor.errors.richtextSecureMode"),
+  loadingError: (url, error) => t("editor.errors.richtextLoadingError", { url: escapeHtml(url), error }),
 };
 
 /**

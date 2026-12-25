@@ -1,3 +1,4 @@
+import { useT } from "@humansignal/core";
 import { StorageProviderForm } from "@humansignal/app-common/blocks/StorageProviderForm";
 import { Button, ConfirmDialog, Spinner } from "@humansignal/ui";
 import { useAtomValue } from "jotai";
@@ -25,6 +26,7 @@ export const StorageSet = forwardRef(
     },
     ref,
   ) => {
+    const t = useT();
     const [pendingConfirm, setPendingConfirm] = useState(null);
     const api = useContext(ApiContext);
     const project = useAtomValue(projectAtom);
@@ -34,13 +36,19 @@ export const StorageSet = forwardRef(
 
     const showStorageFormModal = useCallback(
       (storage) => {
-        const action = storage ? "Edit" : "Connect";
-        const actionTarget = target === "export" ? "Target" : "Source";
-        const title = `${action} ${actionTarget} Storage`;
+        const title = t(
+          storage
+            ? target === "export"
+              ? "settings.storage.editTargetStorage"
+              : "settings.storage.editSourceStorage"
+            : target === "export"
+              ? "settings.storage.connectTargetStorage"
+              : "settings.storage.connectSourceStorage",
+        );
 
         setStorageDialog({ storage, title });
       },
-      [project, fetchStorages, target, rootClass],
+      [target, t],
     );
 
     const onEditStorage = useCallback(
@@ -62,8 +70,8 @@ export const StorageSet = forwardRef(
     const onDeleteStorage = useCallback(
       async (storage) => {
         setPendingConfirm({
-          title: "Deleting storage",
-          children: "This action cannot be undone. Are you sure?",
+          title: t("settings.storage.deletingTitle"),
+          children: t("settings.storage.confirmIrreversible"),
           buttonLook: "negative",
           onOk: async () => {
             const response = await api.callApi("deleteStorage", {
@@ -78,7 +86,7 @@ export const StorageSet = forwardRef(
           },
         });
       },
-      [fetchStorages],
+      [fetchStorages, t],
     );
 
     return (
@@ -89,7 +97,7 @@ export const StorageSet = forwardRef(
             disabled={loading}
             look="outlined"
             data-testid={`add-${target === "export" ? "target" : "source"}-storage-button`}
-            aria-label={`Add ${target === "export" ? "Target" : "Source"} Storage`}
+            aria-label={t(target === "export" ? "settings.storage.addTarget" : "settings.storage.addSource")}
           >
             {buttonLabel}
           </Button>

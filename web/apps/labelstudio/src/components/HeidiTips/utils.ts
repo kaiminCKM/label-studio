@@ -1,4 +1,4 @@
-import { defaultTipsCollection } from "./content";
+import { getDefaultTipsCollection } from "./content";
 import type { Tip, TipsCollection } from "./types";
 
 const STORE_KEY = "heidi_ignored_tips";
@@ -89,7 +89,7 @@ export const loadLiveTipsCollection = () => {
   }
 
   // Default local content
-  return defaultTipsCollection;
+  return getDefaultTipsCollection();
 };
 
 export function getRandomTip(collection: keyof TipsCollection): Tip | null {

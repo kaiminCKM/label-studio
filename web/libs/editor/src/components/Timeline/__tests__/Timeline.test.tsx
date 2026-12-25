@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { setLocale } from "@humansignal/core";
 import type { FC, MouseEvent } from "react";
 import { Timeline } from "../Timeline";
 import type { TimelineViewProps } from "../Types";
@@ -29,6 +30,7 @@ describe("Timeline", () => {
   const ownLocalStorage = Object.getOwnPropertyDescriptor(window, "localStorage");
 
   beforeEach(() => {
+    setLocale("en-US");
     mock.clearAllMocks();
     (viewsModule.default as any).frames = {
       View: MockView,

@@ -1,3 +1,4 @@
+import { setLocale } from "@humansignal/core";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import * as codeViewModule from "./CodeView";
 import { TaskSourceDialog } from "./TaskSourceDialog";
@@ -6,6 +7,8 @@ const source = {
   task: { id: 42, data: { text: "Hello" }, annotations: [], predictions: [] },
   onTaskLoad: mock(async () => ({ id: 42, data: { text: "Hello" } })),
 };
+
+beforeEach(() => setLocale("en-US"));
 
 describe("TaskSourceDialog", () => {
   beforeEach(() => {

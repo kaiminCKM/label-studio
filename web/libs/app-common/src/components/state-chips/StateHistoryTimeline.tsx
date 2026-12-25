@@ -4,6 +4,7 @@
 
 import { Avatar, Timeline } from "@humansignal/ui";
 import type { StateHistoryItem } from "../../hooks/useStateHistory";
+import { useT } from "@humansignal/core";
 import { formatStateName, formatTimestamp, formatUserName } from "./utils";
 import { getStateVisuals } from "./state-visuals";
 
@@ -52,6 +53,7 @@ export interface TimelineItemProps {
  * `@humansignal/ui`; the state-to-colour mapping (`getStateVisuals`) and the current/past split stay here.
  */
 export function TimelineItem({ item, index, isLast = false }: TimelineItemProps) {
+  const t = useT();
   const isCurrent = index === 0;
   const stateLabel = formatStateName(item.state);
   const visuals = getStateVisuals(stateLabel);
@@ -74,7 +76,7 @@ export function TimelineItem({ item, index, isLast = false }: TimelineItemProps)
       meta={
         <>
           {isSystem ? (
-            <span className="shrink-0">System</span>
+            <span className="shrink-0">{t("common.system")}</span>
           ) : (
             <span className="flex min-w-0 items-center gap-tighter">
               <Avatar

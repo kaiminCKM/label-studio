@@ -1,7 +1,10 @@
-import { describe, expect, it, mock } from "bun:test";
+import { beforeEach, describe, expect, it, mock } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { createRef, useState } from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Input } from "./input";
+
+beforeEach(() => setLocale("en-US"));
 
 describe("Input", () => {
   it("forwards its ref to the native input, so a form can read the value from the DOM", () => {

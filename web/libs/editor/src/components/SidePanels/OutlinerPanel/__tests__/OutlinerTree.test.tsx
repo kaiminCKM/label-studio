@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Provider } from "mobx-react";
+import { setLocale } from "@humansignal/core";
 import { OutlinerTree } from "../OutlinerTree";
 import * as bemModule from "../../../../utils/bem";
 import * as registryModule from "../../../../core/Registry";
@@ -42,6 +43,7 @@ beforeAll(() => {
 });
 
 beforeEach(() => {
+  setLocale("en-US");
   mockObserve.mockClear();
   mockUnobserve.mockClear();
   mockDisconnect.mockClear();

@@ -1,16 +1,17 @@
 import { useCallback, useMemo, useState } from "react";
-import { useUpdatePageTitle, createTitleFromSegments } from "@humansignal/core";
+import { t, useT, useUpdatePageTitle, createTitleFromSegments } from "@humansignal/core";
 import { useProject } from "../../providers/ProjectProvider";
 import { isEmptyString } from "../../utils/helpers";
 import { ConfigPage } from "../CreateProject/Config/Config";
 
 export const LabelingSettings = () => {
+  const t = useT();
   const { project, updateProject } = useProject();
   const [config, setConfig] = useState("");
   const [essentialDataChanged, setEssentialDataChanged] = useState(false);
   const hasChanges = config !== project.label_config;
 
-  useUpdatePageTitle(createTitleFromSegments([project?.title, "Labeling Interface Settings"]));
+  useUpdatePageTitle(createTitleFromSegments([project?.title, t("settings.labeling.pageTitle")]));
 
   const saveConfig = useCallback(async () => {
     const res = await updateProject({
@@ -65,5 +66,5 @@ export const LabelingSettings = () => {
   );
 };
 
-LabelingSettings.title = "Labeling Interface";
+LabelingSettings.title = () => t("settings.menu.labelingInterface");
 LabelingSettings.path = "/labeling";

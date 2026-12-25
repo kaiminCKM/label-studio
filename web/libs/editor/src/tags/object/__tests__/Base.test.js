@@ -4,6 +4,9 @@
 import { types } from "mobx-state-tree";
 import ObjectTag from "../Base";
 import InfoModal from "../../../components/Infomodal/Infomodal";
+import { setLocale } from "@humansignal/core";
+
+setLocale("en-US");
 
 const mockUnselectAll = mock();
 const mockRegionStore = { regions: [] };

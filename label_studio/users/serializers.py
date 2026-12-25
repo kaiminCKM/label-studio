@@ -362,6 +362,7 @@ class AnonymizedUserPrimaryKeyRelatedField(serializers.PrimaryKeyRelatedField):
 
 class UserPreferencesSerializer(serializers.Serializer):
     theme = serializers.ChoiceField(choices=('light', 'dark', 'system'), required=False)
+    locale = serializers.ChoiceField(choices=('zh-CN', 'en-US'), required=False)
 
     def to_internal_value(self, data):
         if not isinstance(data, dict):

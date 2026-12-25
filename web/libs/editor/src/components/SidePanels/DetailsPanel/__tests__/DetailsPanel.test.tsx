@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { setLocale } from "@humansignal/core";
 import * as bemModule from "../../../../utils/bem";
 import * as commentsModule from "../../../Comments/Comments";
 import * as annotationHistoryModule from "../../../CurrentEntity/AnnotationHistory";
@@ -15,6 +16,7 @@ const injectedStore = { hasInterface: () => false };
 
 describe("DetailsPanel", () => {
   beforeEach(() => {
+    setLocale("en-US");
     spyOn(bemModule, "cn").mockImplementation((block: string) => ({
       elem: (elem: string) => ({
         toClassName: () => `dm-${block}__${elem}`,

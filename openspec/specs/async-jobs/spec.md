@@ -262,7 +262,7 @@
 
 #### Scenario: S36 总纲 4.5 回填统一任务契约
 
-- **GIVEN** `docs/roadmap/README.md` 4.5 节仍为 T06 占位说明
+- **GIVEN** `docs/roadmaps/maizhishu/README.md` 4.5 节仍为 T06 占位说明
 - **WHEN** 完成本变更的文档回填任务
 - **THEN** 4.5 节包含统一任务表与明细表字段、任务状态机与合法流转、`allowed_actions` 与同步模式降级口径、`/api/jobs/...` 接口契约、结果跳转规则、任务类型注册协议，以及启用 Redis 与消费 `default` 队列的 rqworker 运行前置说明
 

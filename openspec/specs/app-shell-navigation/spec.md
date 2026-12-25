@@ -96,7 +96,7 @@
 
 - **GIVEN** 导航配置位于 `web/apps/labelstudio/src/components/AppShell/`
 - **WHEN** 渲染左侧一级导航
-- **THEN** 每个菜单项声明 `permission` 字段，已登记标识取自 `docs/roadmap/README.md` 第 4.3 节，未登记的 `system.*` 项为 `null` 并由 T07 回填
+- **THEN** 每个菜单项声明 `permission` 字段，已登记标识取自 `docs/roadmaps/maizhishu/README.md` 第 4.3 节，未登记的 `system.*` 项为 `null` 并由 T07 回填
 - **AND** 权限过滤钩子存在但默认不生效，所有菜单项可见且可点击
 - **AND** 后续接入权限过滤时无需改动侧栏布局组件
 
@@ -120,4 +120,4 @@
 - **GIVEN** T01 改动完成
 - **WHEN** 执行 `cd web && bunx biome check <改动路径>`
 - **THEN** 命令退出码为 0，无 lint 错误
-- **AND** `docs/roadmap/screenshots/` 下存在至少一张 `T01-骨架-*.png` 本地真实运行界面截图，截图显示左侧一级导航与顶栏面包屑/铃铛/账号区域
+- **AND** `docs/roadmaps/maizhishu/screenshots/` 下存在至少一张 `T01-骨架-*.png` 本地真实运行界面截图，截图显示左侧一级导航与顶栏面包屑/铃铛/账号区域

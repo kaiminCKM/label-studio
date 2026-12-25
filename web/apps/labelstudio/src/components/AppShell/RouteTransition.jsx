@@ -1,10 +1,12 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Spinner } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import { useFixedLocation } from "../../providers/RoutesProvider";
 
 const ROUTE_PROGRESS_DURATION = 300;
 
 export const RouteTransition = ({ children }) => {
+  const t = useT();
   const location = useFixedLocation();
   const firstRender = useRef(true);
   const [pending, setPending] = useState(false);
@@ -29,7 +31,7 @@ export const RouteTransition = ({ children }) => {
       <Suspense
         fallback={
           <div className="lsf-app-shell-page-fallback">
-            <Spinner size="medium" label="页面加载中" />
+            <Spinner size="medium" label={t("ui.pageLoading")} />
           </div>
         }
       >

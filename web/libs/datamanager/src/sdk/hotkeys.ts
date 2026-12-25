@@ -1,6 +1,14 @@
 import { useHotkeys } from "react-hotkeys-hook";
-import { pascalCase } from "@humansignal/core";
+import { type MessageKey, pascalCase, t } from "@humansignal/core";
 import { keymap } from "./keymap";
+
+const TITLE_KEYS: Record<string, MessageKey> = {
+  "dm.focus-previous": "datamanager.keymap.focusPreviousTask",
+  "dm.focus-next": "datamanager.keymap.focusNextTask",
+  "dm.close-labeling": "datamanager.keymap.focusClosedTask",
+  "dm.open-labeling": "datamanager.keymap.focusOpenTask",
+  "dm.toggle-bulk-sidebar-minimization": "datamanager.keymap.toggleBulkSidebar",
+};
 
 export type Hotkey = {
   title: string;
@@ -55,7 +63,9 @@ export const useShortcut = (
     dependencies,
   );
 
-  const title = action.title + (options.showShortcut ? `: [ ${readableShortcut(shortcut)} ]` : "");
+  const titleKey = TITLE_KEYS[actionName];
+  const title =
+    (titleKey ? t(titleKey) : action.title) + (options.showShortcut ? `: [ ${readableShortcut(shortcut)} ]` : "");
 
   return title;
 };

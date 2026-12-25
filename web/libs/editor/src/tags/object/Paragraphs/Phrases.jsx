@@ -5,6 +5,7 @@ import styles from "./Paragraphs.module.css";
 import { FF_NER_SELECT_ALL, isFF } from "../../../utils/feature-flags";
 import { IconPause, IconPlay, IconLsLabeling } from "@humansignal/icons";
 import { useRef, useCallback, useEffect, useState } from "react";
+import { useT } from "@humansignal/core";
 
 const formatTime = (seconds) => {
   if (isNaN(seconds)) return "";
@@ -21,6 +22,7 @@ const formatTime = (seconds) => {
 };
 
 export const Phrases = observer(({ item, playingId, activeRef, setIsInViewPort, hasSelectedLabels }) => {
+  const t = useT();
   const [animationKeyFrame, setAnimationKeyFrame] = useState(null);
   const [seek, setSeek] = useState(0);
   const [isSeek, setIsSeek] = useState(null);
@@ -206,7 +208,7 @@ export const Phrases = observer(({ item, playingId, activeRef, setIsInViewPort, 
           <Button
             look="ghost"
             className={styles.playNewUi}
-            aria-label={isPlaying ? "pause" : "play"}
+            aria-label={isPlaying ? t("editor.actions.pause") : t("editor.panels.play")}
             disabled={!withAudio}
             icon={isPlaying ? <IconPause /> : <IconPlay />}
             onClick={(e) => {
@@ -233,7 +235,7 @@ export const Phrases = observer(({ item, playingId, activeRef, setIsInViewPort, 
         >
           {isFF(FF_NER_SELECT_ALL) && (
             <Tooltip
-              title={hasSelectedLabels ? "Label whole utterance" : "Select a label first to enable labeling"}
+              title={hasSelectedLabels ? t("editor.actions.labelWholeUtterance") : t("editor.actions.selectLabelFirst")}
               placement="top"
             >
               <span className={styles.selectAllBtnWrapper}>
@@ -243,7 +245,11 @@ export const Phrases = observer(({ item, playingId, activeRef, setIsInViewPort, 
                   variant="neutral"
                   disabled={!hasSelectedLabels}
                   className={styles.selectAllBtn}
-                  aria-label={hasSelectedLabels ? "Label whole utterance" : "Label whole utterance (disabled)"}
+                  aria-label={
+                    hasSelectedLabels
+                      ? t("editor.actions.labelWholeUtterance")
+                      : t("editor.actions.labelWholeUtteranceDisabled")
+                  }
                   onClick={(_e) => {
                     if (hasSelectedLabels) {
                       item.selectAndAnnotatePhrase?.(idx);

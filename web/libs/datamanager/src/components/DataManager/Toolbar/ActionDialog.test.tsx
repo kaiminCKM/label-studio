@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it, mock } from "bun:test";
+import { beforeEach, afterEach, describe, expect, it, mock } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { ActionDialog, type ActionDialogProps } from "./ActionDialog";
 
@@ -28,6 +29,8 @@ afterEach(() => cleanup());
 
 // The expected bodies were recorded from the old Data Manager form builder (Form.Builder + assembleFormData)
 // with the same fields, before the dialog moved to the form kit.
+beforeEach(() => setLocale("en-US"));
+
 describe("Data Manager action dialog", () => {
   it("sends the described fields with their starting values", async () => {
     const actions = store();

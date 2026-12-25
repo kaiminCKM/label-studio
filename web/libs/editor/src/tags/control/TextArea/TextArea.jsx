@@ -5,6 +5,7 @@ import { observer } from "mobx-react";
 import { destroy, isAlive, types } from "mobx-state-tree";
 import { IconPlus } from "@humansignal/icons";
 
+import { t, useT } from "@humansignal/core";
 import InfoModal from "../../../components/Infomodal/Infomodal";
 import Registry from "../../../core/Registry";
 import Tree from "../../../core/Tree";
@@ -187,11 +188,11 @@ const Model = types
       },
 
       requiredModal() {
-        InfoModal.warning(self.requiredmessage || `Input for the textarea "${self.name}" is required.`);
+        InfoModal.warning(self.requiredmessage || t("editor.errors.textareaRequired", { name: self.name }));
       },
 
       uniqueModal() {
-        InfoModal.warning("There is already an entry with that text. Please enter unique text.");
+        InfoModal.warning(t("editor.errors.textareaDuplicate"));
       },
 
       setResult(value) {
@@ -372,6 +373,7 @@ const TextAreaModel = types.compose(
 );
 
 const HtxTextArea = observer(({ item }) => {
+  const translate = useT();
   const rows = Number.parseInt(item.rows);
   const onFocus = useCallback(
     (ev, model) => {
@@ -450,9 +452,9 @@ const HtxTextArea = observer(({ item }) => {
         >
           <Form.Item style={itemStyle}>
             {rows === 1 ? (
-              <Input {...props} aria-label="TextArea Input" data-testid="textarea-input" />
+              <Input {...props} aria-label={translate("editor.panels.textAreaInput")} data-testid="textarea-input" />
             ) : (
-              <TextArea {...props} aria-label="TextArea Input" data-testid="textarea-input" />
+              <TextArea {...props} aria-label={translate("editor.panels.textAreaInput")} data-testid="textarea-input" />
             )}
             {showAddButton && (
               <div
@@ -472,7 +474,12 @@ const HtxTextArea = observer(({ item }) => {
                     className="text-neutral-content-subtler"
                     data-testid="textarea-character-count"
                   >
-                    {item._value?.length ?? 0} {pluralize(item._value?.length ?? 0, "character", "characters")}
+                    {item._value?.length ?? 0}{" "}
+                    {pluralize(
+                      item._value?.length ?? 0,
+                      translate("editor.actions.character"),
+                      translate("editor.actions.characters"),
+                    )}
                   </Typography>
 
                   {/* Region count - use submissionsNum computed view */}
@@ -488,7 +495,11 @@ const HtxTextArea = observer(({ item }) => {
                       >
                         {item.submissionsNum}
                         {item.maxsubmissions && ` / ${item.maxsubmissions}`}{" "}
-                        {pluralize(item.submissionsNum, "submission", "submissions")}
+                        {pluralize(
+                          item.submissionsNum,
+                          translate("editor.actions.submission"),
+                          translate("editor.actions.submissions"),
+                        )}
                       </Typography>
                     </>
                   )}
@@ -503,7 +514,7 @@ const HtxTextArea = observer(({ item }) => {
                       className="text-neutral-content-subtler italic"
                       data-testid="textarea-instruction"
                     >
-                      Press Shift + Enter to Add
+                      {translate("editor.actions.textAreaInstruction")}
                     </Typography>
                   )}
 
@@ -518,7 +529,7 @@ const HtxTextArea = observer(({ item }) => {
                       htmlType="submit"
                       data-testid="textarea-add-button"
                     >
-                      Add
+                      {translate("editor.actions.add")}
                     </Button>
                   </Form.Item>
                 </div>

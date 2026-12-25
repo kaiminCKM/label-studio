@@ -1,3 +1,4 @@
+import { useT } from "@humansignal/core";
 import clsx from "clsx";
 import {
   type ChangeEvent,
@@ -76,6 +77,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
     },
     forwardedRef,
   ) => {
+    const t = useT();
     const ref = useRef<HTMLTextAreaElement>(null);
     useImperativeHandle(forwardedRef, () => ref.current as HTMLTextAreaElement);
     const { focusVisible, handlers } = useFieldFocus<HTMLTextAreaElement>(onFocus, onBlur);
@@ -157,7 +159,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
             aria-multiline="true"
             aria-readonly="true"
             aria-disabled="true"
-            aria-roledescription="saved secret"
+            aria-roledescription={t("ui.savedSecretAria")}
             aria-label={typeof label === "string" ? label : props["aria-label"]}
             data-testid={(props as Record<string, unknown>)["data-testid"] as string | undefined}
             className={clsx(styles.textarea, styles.savedSecret, className)}
@@ -198,7 +200,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
             onClick={saved ? startReplacing : cancelReplacing}
             data-testid={saved ? "stored-secret-change" : "stored-secret-cancel"}
           >
-            {saved ? "Change" : "Cancel"}
+            {saved ? t("ui.change") : t("ui.cancel")}
           </Button>
         )}
       </div>,

@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { render, screen, waitFor } from "@testing-library/react";
+import { setLocale } from "@humansignal/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { MSTAnnotation, MSTStore } from "../../../stores/types";
 import TaskSummaryV2 from "../TaskSummaryV2";
@@ -74,6 +75,7 @@ describe("TaskSummaryV2 — fallback when agreement is unavailable", () => {
   let restoreFetch: () => void;
 
   beforeEach(() => {
+    setLocale("en-US");
     restoreFetch = installFetchMock({
       "/summary/": {
         task: { id: 1, agreement: null },

@@ -10,6 +10,7 @@
  */
 
 import { useCallback, useMemo } from "react";
+import { formatNumber, useLocale, useT } from "@humansignal/core";
 import { cnm, Tooltip, Select, Badge, Button } from "@humansignal/ui";
 import { StarIcon } from "@humansignal/icons";
 import type { DimensionInfo, GroundTruthCell, GroundTruthSource } from "./types";
@@ -81,6 +82,8 @@ const GroundTruthCellComponent = ({
   colSize,
   labelColors,
 }: GroundTruthCellComponentProps) => {
+  const t = useT();
+  const locale = useLocale();
   // Build Select-compatible options from backend labels only (dimension.labels).
   // When no config labels exist, fall back to observed values. Counts from
   // valueCounts are shown when available.
@@ -95,10 +98,10 @@ const GroundTruthCellComponent = ({
       const count = countByValue.get(val);
       return {
         value: val,
-        label: count !== undefined ? `${val} (${count})` : val,
+        label: count !== undefined ? `${val} (${formatNumber(count)})` : val,
       };
     });
-  }, [options, dimension.labels]);
+  }, [options, dimension.labels, locale]);
 
   const allowMultiselect = dimension.allowMultiselect ?? false;
 
@@ -126,7 +129,7 @@ const GroundTruthCellComponent = ({
         className="px-base py-tight align-top text-label-small text-neutral-content-subtlest italic border-t-2 border-neutral-border-bold bg-neutral-surface"
         style={colSize ? { minWidth: colSize } : undefined}
       >
-        <Tooltip title={`${dimension.controlTag} can't be used for most common answer`}>
+        <Tooltip title={t("editor.panels.controlTagNotForMostCommon", { controlTag: dimension.controlTag })}>
           <span className="cursor-default">N/A</span>
         </Tooltip>
       </td>
@@ -166,9 +169,9 @@ const GroundTruthCellComponent = ({
       value={selectValue}
       multiple={allowMultiselect}
       onChange={handleChange as (value: unknown) => void}
-      placeholder="Select"
+      placeholder={t("editor.panels.select")}
       searchable
-      searchPlaceholder="Search values"
+      searchPlaceholder={t("editor.panels.searchValues")}
       triggerClassName="!bg-transparent !border-none !shadow-none !px-0 !py-0 !h-auto !min-h-0 !w-auto !gap-tightest !text-label-small [&>svg]:!w-3 [&>svg]:!h-3"
       contentClassName="min-w-[160px]"
       renderSelected={(selectedOptions?, placeholder?: string) => {
@@ -185,15 +188,11 @@ const GroundTruthCellComponent = ({
             labelColors={labelColors}
           />
         );
-        return isPreselected ? (
-          <Tooltip title="Pre-selected from the most common answer. Click to confirm or change.">{chips}</Tooltip>
-        ) : (
-          chips
-        );
+        return isPreselected ? <Tooltip title={t("editor.panels.preSelectedMostCommon")}>{chips}</Tooltip> : chips;
       }}
       footer={
         <Button variant="neutral" look="outlined" size="small" disabled={!isResolved} onClick={onClearCell}>
-          Clear
+          {t("editor.panels.clear")}
         </Button>
       }
     />
@@ -206,7 +205,9 @@ const GroundTruthCellComponent = ({
     >
       {selectEl}
       {!dimension.isRequired && (
-        <div className="text-label-smallest text-neutral-content-subtler italic mt-tightest">optional</div>
+        <div className="text-label-smallest text-neutral-content-subtler italic mt-tightest">
+          {t("editor.panels.optional")}
+        </div>
       )}
     </td>
   );
@@ -230,58 +231,62 @@ export const MajorityVoteRow = ({
   mostCommonCounts,
   getColSize,
   dimensionLabelColors,
-}: MajorityVoteRowProps) => (
-  <tr>
-    <td
-      className="px-base py-tight align-middle text-label-small font-semibold text-neutral-content bg-neutral-background border-t border-r border-neutral-border sticky left-0 z-10"
-      style={{ minWidth: getColSize?.("annotator") ?? 160 }}
-    >
-      Most Common Answer
-    </td>
-    {dimensions.map((dim) => {
-      if (!dim.isCategorical) {
+}: MajorityVoteRowProps) => {
+  const t = useT();
+
+  return (
+    <tr>
+      <td
+        className="px-base py-tight align-middle text-label-small font-semibold text-neutral-content bg-neutral-background border-t border-r border-neutral-border sticky left-0 z-10"
+        style={{ minWidth: getColSize?.("annotator") ?? 160 }}
+      >
+        {t("editor.panels.mostCommonAnswer")}
+      </td>
+      {dimensions.map((dim) => {
+        if (!dim.isCategorical) {
+          return (
+            <td
+              key={dim.dimensionId}
+              className="px-base py-tight align-middle text-label-small text-neutral-content-subtlest italic bg-neutral-background border-t border-neutral-border"
+              style={{ minWidth: getColSize?.(`dim-${dim.dimensionId}`) }}
+            >
+              <Tooltip title={t("editor.panels.controlTagNotForMostCommon", { controlTag: dim.controlTag })}>
+                <span className="cursor-default">N/A</span>
+              </Tooltip>
+            </td>
+          );
+        }
+
+        const value = mostCommonValues.get(dim.dimensionId);
+        const count = mostCommonCounts.get(dim.dimensionId);
+        const countLabel = count ? `(${formatNumber(count.count)}/${formatNumber(count.total)})` : null;
+
         return (
           <td
             key={dim.dimensionId}
-            className="px-base py-tight align-middle text-label-small text-neutral-content-subtlest italic bg-neutral-background border-t border-neutral-border"
+            className="px-base py-tight align-middle text-label-small bg-neutral-background border-t border-neutral-border"
             style={{ minWidth: getColSize?.(`dim-${dim.dimensionId}`) }}
           >
-            <Tooltip title={`${dim.controlTag} can't be used for most common answer`}>
-              <span className="cursor-default">N/A</span>
-            </Tooltip>
+            {value !== null && value !== undefined ? (
+              <div className="flex flex-wrap items-center gap-tighter">
+                <ValueChips
+                  value={value}
+                  className="flex flex-wrap gap-tighter"
+                  labelColors={dimensionLabelColors?.get(dim.name)}
+                />
+                {countLabel && (
+                  <span className="text-neutral-content-subtler text-label-smallest font-normal">{countLabel}</span>
+                )}
+              </div>
+            ) : (
+              <span className={cnm(VALUE_CHIP_CLASS, "text-neutral-content-subtler")}>—</span>
+            )}
           </td>
         );
-      }
-
-      const value = mostCommonValues.get(dim.dimensionId);
-      const count = mostCommonCounts.get(dim.dimensionId);
-      const countLabel = count ? `(${count.count}/${count.total})` : null;
-
-      return (
-        <td
-          key={dim.dimensionId}
-          className="px-base py-tight align-middle text-label-small bg-neutral-background border-t border-neutral-border"
-          style={{ minWidth: getColSize?.(`dim-${dim.dimensionId}`) }}
-        >
-          {value !== null && value !== undefined ? (
-            <div className="flex flex-wrap items-center gap-tighter">
-              <ValueChips
-                value={value}
-                className="flex flex-wrap gap-tighter"
-                labelColors={dimensionLabelColors?.get(dim.name)}
-              />
-              {countLabel && (
-                <span className="text-neutral-content-subtler text-label-smallest font-normal">{countLabel}</span>
-              )}
-            </div>
-          ) : (
-            <span className={cnm(VALUE_CHIP_CLASS, "text-neutral-content-subtler")}>—</span>
-          )}
-        </td>
-      );
-    })}
-  </tr>
-);
+      })}
+    </tr>
+  );
+};
 
 // ---------------------------------------------------------------------------
 // Main Row Component
@@ -301,6 +306,8 @@ export const GroundTruthRow = ({
   currentUserName,
   dimensionLabelColors,
 }: GroundTruthRowProps) => {
+  const t = useT();
+
   return (
     <tr
       className={disabled ? "opacity-50 pointer-events-none" : undefined}
@@ -316,24 +323,24 @@ export const GroundTruthRow = ({
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-tighter font-medium">
               <StarIcon size={16} className="flex-shrink-0 text-accent-canteloupe-base" />
-              <span className="mr-tighter">Ground Truth</span>
+              <span className="mr-tighter">{t("editor.panels.groundTruth")}</span>
               {status === "draft" ? (
                 <Badge variant="neutral" shape="square">
-                  draft
+                  {t("editor.toolbar.annotationHistoryDraft")}
                 </Badge>
               ) : status === "saved" ? (
                 <Badge variant="positive" shape="square">
-                  Saved
+                  {t("common.saved")}
                 </Badge>
               ) : null}
             </div>
             {annotatorName ? (
               <div className="text-label-smallest font-normal truncate text-neutral-content-subtler pl-wide">
-                by {annotatorName}
+                {t("editor.panels.byAnnotator", { name: annotatorName })}
               </div>
             ) : status === "draft" && currentUserName ? (
               <div className="text-label-smallest font-normal truncate text-neutral-content-subtler pl-wide">
-                by {currentUserName}
+                {t("editor.panels.byAnnotator", { name: currentUserName })}
               </div>
             ) : null}
           </div>

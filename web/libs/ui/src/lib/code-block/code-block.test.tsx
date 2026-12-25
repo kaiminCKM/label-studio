@@ -1,6 +1,9 @@
-import { describe, expect, it, mock } from "bun:test";
+import { describe, expect, it, mock, beforeEach } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { CodeBlock } from "./code-block";
+
+beforeEach(() => setLocale("en-US"));
 
 describe("CodeBlock", () => {
   it("copies without submitting the form it sits in", () => {

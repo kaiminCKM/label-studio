@@ -1,6 +1,6 @@
 import { type ConfirmDialogContent, ToastType, useToast } from "@humansignal/ui";
 // @ts-ignore
-import { useAPI } from "@humansignal/core";
+import { t, useAPI } from "@humansignal/core";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type CustomHotkeys, effectiveHotkeys, mergeCustomHotkeys } from "../hotkeys/effectiveHotkeys";
 import {
@@ -32,12 +32,12 @@ interface ApiRequestError {
 export type HotkeyScope = { kind: "account" } | { kind: "project"; projectId: number };
 
 export const getResetSuccessMessage = (projectId: number | undefined): string =>
-  projectId === undefined
-    ? "All hotkeys and settings have been reset to defaults and saved"
-    : "This project's hotkey override has been reset and saved";
+  projectId === undefined ? t("account.hotkeys.resetSuccessDefaults") : t("account.hotkeys.resetSuccessProject");
 
 export const getSaveSuccessMessage = (sectionName: string, projectId: number | undefined): string =>
-  projectId === undefined ? `${sectionName} account defaults saved` : `${sectionName} project override saved`;
+  projectId === undefined
+    ? t("account.hotkeys.saveSuccessAccount", { section: sectionName })
+    : t("account.hotkeys.saveSuccessProject", { section: sectionName });
 
 const isApiFailure = (response: HotkeyApiResponse | null): boolean =>
   response === null || Boolean(response.error) || response.$meta?.ok === false;
@@ -242,7 +242,7 @@ export const useHotkeys = (scope: HotkeyScope = { kind: "account" }) => {
           }
           return {
             ok: false,
-            error: response?.error || "Failed to save hotkeys",
+            error: response?.error || t("account.hotkeys.failedToSave"),
             data: response,
             projectAccessLost,
           };
@@ -267,7 +267,7 @@ export const useHotkeys = (scope: HotkeyScope = { kind: "account" }) => {
         const operation = isReset ? "resetting" : "saving";
         console.error(`Error ${operation} hotkeys:`, error);
 
-        let errorMessage = `Failed to ${isReset ? "reset" : "save"} hotkeys`;
+        let errorMessage = isReset ? t("account.hotkeys.failedToReset") : t("account.hotkeys.failedToSave");
         if (error && typeof error === "object" && "response" in error) {
           const err = error as ApiRequestError;
           if (projectId !== undefined && isProjectAccessStatus(err.response?.status)) {
@@ -275,14 +275,16 @@ export const useHotkeys = (scope: HotkeyScope = { kind: "account" }) => {
             setIsReadOnly(true);
           }
           if (err.response?.status === 400) {
-            errorMessage = err.response.data?.error || `Invalid ${isReset ? "reset request" : "hotkeys configuration"}`;
+            errorMessage =
+              err.response.data?.error ||
+              (isReset ? t("account.hotkeys.invalidResetRequest") : t("account.hotkeys.invalidConfig"));
           } else if (err.response?.status === 401) {
-            errorMessage = "Authentication required";
+            errorMessage = t("account.hotkeys.authRequired");
           } else if (err.response?.status >= 500) {
-            errorMessage = "Server error - please try again later";
+            errorMessage = t("account.hotkeys.serverError");
           }
         } else if (error && typeof error === "object" && "request" in error) {
-          errorMessage = "Network error - please check your connection";
+          errorMessage = t("account.hotkeys.networkError");
         }
 
         return {
@@ -297,12 +299,17 @@ export const useHotkeys = (scope: HotkeyScope = { kind: "account" }) => {
   const handleResetToDefaults = useCallback(
     (onSuccess?: () => void) => {
       setResetConfirm({
-        title: projectId === undefined ? "Reset Hotkeys to Defaults?" : "Reset Project Hotkey Override?",
+        title:
+          projectId === undefined
+            ? t("account.hotkeys.resetConfirmTitle")
+            : t("account.hotkeys.resetProjectConfirmTitle"),
         children:
           projectId === undefined
-            ? "Are you sure you want to reset all hotkeys and settings to their default values? This action cannot be undone."
-            : "Are you sure you want to reset only this project's hotkey override? Your account defaults and other projects will not be changed.",
-        okText: projectId === undefined ? "Reset to Defaults" : "Reset Project Override",
+            ? t("account.hotkeys.resetConfirmBody")
+            : t("account.hotkeys.resetProjectConfirmBody"),
+        okText:
+          projectId === undefined ? t("account.hotkeys.resetToDefaults") : t("account.hotkeys.resetProjectOverride"),
+        cancelText: t("common.cancel"),
         buttonLook: "negative",
         size: "small",
         onOk: async () => {
@@ -321,15 +328,15 @@ export const useHotkeys = (scope: HotkeyScope = { kind: "account" }) => {
               onSuccess?.();
             } else if (toast) {
               toast.show({
-                message: `Failed to save reset hotkeys: ${result.error || "Unknown error"}`,
+                message: t("account.hotkeys.saveFailedReset", { error: result.error || t("common.unknownError") }),
                 type: ToastType.error,
               });
             }
           } catch (error: unknown) {
             if (toast) {
-              const errorMessage = error instanceof Error ? error.message : "Unknown error";
+              const errorMessage = error instanceof Error ? error.message : t("common.unknownError");
               toast.show({
-                message: `Error resetting hotkeys: ${errorMessage}`,
+                message: t("account.hotkeys.errorResetting", { error: errorMessage }),
                 type: ToastType.error,
               });
             }
@@ -363,7 +370,7 @@ export const useHotkeys = (scope: HotkeyScope = { kind: "account" }) => {
 
     if (toast) {
       toast.show({
-        message: "Hotkeys exported successfully",
+        message: t("account.hotkeys.exportSuccess"),
         type: ToastType.info,
       });
     }
@@ -379,14 +386,14 @@ export const useHotkeys = (scope: HotkeyScope = { kind: "account" }) => {
 
         const result = await saveHotkeysToAPI(importedHotkeys, importedSettings);
         if (!result.ok) {
-          throw new Error(result.error || "Failed to save imported hotkeys");
+          throw new Error(result.error || t("account.hotkeys.failedImport"));
         }
 
         setHotkeys(importedHotkeys);
 
         if (toast) {
           toast.show({
-            message: "Hotkeys imported successfully",
+            message: t("account.hotkeys.importSuccess"),
             type: ToastType.info,
           });
         }
@@ -396,9 +403,9 @@ export const useHotkeys = (scope: HotkeyScope = { kind: "account" }) => {
         return true;
       } catch (error: unknown) {
         if (toast) {
-          const errorMessage = error instanceof Error ? error.message : "Unknown error";
+          const errorMessage = error instanceof Error ? error.message : t("common.unknownError");
           toast.show({
-            message: `Error importing hotkeys: ${errorMessage}`,
+            message: t("account.hotkeys.errorImporting", { error: errorMessage }),
             type: ToastType.error,
           });
         }

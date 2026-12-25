@@ -1,5 +1,6 @@
 import { observer } from "mobx-react";
 import { forwardRef, useCallback, useMemo } from "react";
+import { useT } from "@humansignal/core";
 import { cn } from "../../utils/bem";
 import messages from "../../utils/messages";
 import { ErrorMessage } from "../ErrorMessage/ErrorMessage";
@@ -25,6 +26,7 @@ export const SNAP_TO_PIXEL_MODE = {
 
 export const Image = observer(
   forwardRef(({ imageEntity, imageTransform, updateImageSize, usedValue, size, overlay }, ref) => {
+    const t = useT();
     const imageSize = useMemo(() => {
       return {
         width: size.width === 1 ? "100%" : size.width,
@@ -61,8 +63,7 @@ export const Image = observer(
             // Remount per page: pages with identical URLs share one cached blob URL, so the
             // <img> src wouldn't change and `load` would never fire for the new page (FIT-3163)
             key={imageEntity.id}
-            // biome-ignore lint/a11y/noRedundantAlt: alt="image" is intentional for accessibility
-            alt="image"
+            alt={t("editor.actions.imageAlt")}
             ref={ref}
             src={imageEntity.currentSrc}
             onLoad={onLoad}
@@ -77,9 +78,11 @@ export const Image = observer(
 );
 
 const ImageProgress = observer(({ downloading, progress, error, src, usedValue }) => {
+  const t = useT();
+
   return downloading ? (
     <div className={cn("image-progress").toClassName()}>
-      <div className={cn("image-progress").elem("message").toClassName()}>Downloading image</div>
+      <div className={cn("image-progress").elem("message").toClassName()}>{t("editor.actions.downloadingImage")}</div>
       <progress
         className={cn("image-progress").elem("bar").toClassName()}
         value={progress}
@@ -97,6 +100,7 @@ const imgDefaultProps = { crossOrigin: "anonymous" };
 
 const ImageRenderer = observer(
   forwardRef(({ src, onLoad, onError, imageTransform, isLoaded }, ref) => {
+    const t = useT();
     const imageStyles = useMemo(() => {
       // We can't just skip rendering the image because we need its dimensions to be set
       // so we just hide it with 0x0 dimensions.
@@ -117,20 +121,26 @@ const ImageRenderer = observer(
     }, [imageTransform, isLoaded]);
 
     return (
-      // biome-ignore lint/a11y/noRedundantAlt: alt="image" is intentional for accessibility
-      <img {...imgDefaultProps} ref={ref} alt="image" src={src} onLoad={onLoad} onError={onError} style={imageStyles} />
+      <img
+        {...imgDefaultProps}
+        ref={ref}
+        alt={t("editor.actions.imageAlt")}
+        src={src}
+        onLoad={onLoad}
+        onError={onError}
+        style={imageStyles}
+      />
     );
   }),
 );
 
 const ImageLoadingError = ({ src, value }) => {
-  const error = useMemo(() => {
-    return messages.ERR_LOADING_HTTP({
-      url: src,
-      error: "",
-      attr: value,
-    });
-  }, [src]);
+  useT();
+  const error = messages.ERR_LOADING_HTTP({
+    url: src,
+    error: "",
+    attr: value,
+  });
 
   return <ErrorMessage error={error} />;
 };

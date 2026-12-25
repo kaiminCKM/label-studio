@@ -1,5 +1,8 @@
+import { setLocale } from "@humansignal/core";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+
+beforeEach(() => setLocale("en-US"));
 
 // AsyncPage reads the bare `location` while its module loads, which this app's test setup does not define.
 globalThis.location ??= window.location;

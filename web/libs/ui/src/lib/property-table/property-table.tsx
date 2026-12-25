@@ -1,3 +1,4 @@
+import { useT } from "@humansignal/core";
 import { useState, forwardRef, type HTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "../accordion/accordion";
 import { Typography } from "../typography/typography";
@@ -104,8 +105,9 @@ export function PropertyList({
 }: Omit<HTMLAttributes<HTMLTableElement>, "children"> & {
   items: { label: string; value: ReactNode }[];
 }) {
+  const t = useT();
   return (
-    <PropertyTable {...props} columns={["Property", "Value"]} hideHeader>
+    <PropertyTable {...props} columns={[t("ui.property"), t("ui.value")]} hideHeader>
       {items.map(({ label, value }) => (
         <PropertyTableRow key={label} label={label} values={[value]} />
       ))}
@@ -280,16 +282,17 @@ export function PropertyFooter({
   editable?: boolean;
   instructionsId?: string;
 }) {
+  const t = useT();
   return (
     <footer className={styles.footer}>
       {children && (
-        <PropertySection title="Source details" defaultOpen={false}>
+        <PropertySection title={t("ui.sourceDetails")} defaultOpen={false}>
           {children}
         </PropertySection>
       )}
       {editable && (
         <Typography id={instructionsId} size="smaller" className={styles.keyboardHint}>
-          <kbd>Enter</kbd> apply · <kbd>Esc</kbd> cancel
+          <kbd>Enter</kbd> {t("ui.keyboardApply")} · <kbd>Esc</kbd> {t("ui.keyboardCancel")}
         </Typography>
       )}
     </footer>
@@ -305,10 +308,10 @@ export function PropertyPreview({
   applyDisabled,
   cancelDisabled,
   actions,
-  applyContent = "Apply",
-  cancelContent = "Cancel",
-  cancelLabel = "Cancel edit",
-  applyLabel = "Apply edit",
+  applyContent,
+  cancelContent,
+  cancelLabel,
+  applyLabel,
 }: {
   title: string;
   label: string;
@@ -323,6 +326,7 @@ export function PropertyPreview({
   cancelLabel?: string;
   applyLabel?: string;
 }) {
+  const t = useT();
   return (
     <Card size="compact" className={styles.preview} role="region" aria-label={label}>
       <div className={styles.sectionHeader}>
@@ -331,7 +335,7 @@ export function PropertyPreview({
         </Typography>
         {onApply && (
           <Badge variant="neutral" size="small" shape="square">
-            Not applied
+            {t("ui.notApplied")}
           </Badge>
         )}
       </div>
@@ -339,19 +343,24 @@ export function PropertyPreview({
       <div className={styles.previewActions}>
         {actions}
         {onCancel && (
-          <PropertyButton variant="neutral" aria-label={cancelLabel} onClick={onCancel} disabled={cancelDisabled}>
-            {cancelContent}
+          <PropertyButton
+            variant="neutral"
+            aria-label={cancelLabel ?? t("ui.cancelEdit")}
+            onClick={onCancel}
+            disabled={cancelDisabled}
+          >
+            {cancelContent ?? t("ui.cancel")}
           </PropertyButton>
         )}
         {onApply && (
           <PropertyButton
             variant="primary"
             look="filled"
-            aria-label={applyLabel}
+            aria-label={applyLabel ?? t("ui.applyEdit")}
             disabled={applyDisabled}
             onClick={onApply}
           >
-            {applyContent}
+            {applyContent ?? t("ui.apply")}
           </PropertyButton>
         )}
       </div>

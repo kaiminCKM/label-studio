@@ -27,6 +27,7 @@ import AutoSizer from "react-virtualized-auto-sizer";
 import { Button } from "@humansignal/ui";
 import { IconChevronLeft, IconChevronRight, PlusIcon } from "@humansignal/icons";
 import { cnb as cn } from "../utils/bem";
+import { useT } from "../i18n";
 import { AnnotationButton } from "./AnnotationButton";
 import type {
   AnnotationActionHandlers,
@@ -121,6 +122,8 @@ function AddAnnotationRow({
   disabled?: boolean;
   disabledTooltip?: string;
 }) {
+  const t = useT();
+
   const handleClick = useCallback(
     (event: React.MouseEvent) => {
       event.preventDefault();
@@ -142,8 +145,8 @@ function AddAnnotationRow({
   );
 
   const label = disabled
-    ? (disabledTooltip ?? "Creating annotations is not available here")
-    : "Create a new annotation";
+    ? (disabledTooltip ?? t("editor.toolbar.creatingAnnotationsUnavailable"))
+    : t("editor.toolbar.newAnnotation");
 
   return (
     <div
@@ -160,7 +163,9 @@ function AddAnnotationRow({
       <div className={cn("annotations-carousel").elem("addNewRowIcon").toClassName()}>
         <PlusIcon size={16} aria-hidden="true" />
       </div>
-      <span className={cn("annotations-carousel").elem("addNewRowLabel").toClassName()}>New Annotation</span>
+      <span className={cn("annotations-carousel").elem("addNewRowLabel").toClassName()}>
+        {t("editor.toolbar.newAnnotationLabel")}
+      </span>
     </div>
   );
 }
@@ -181,6 +186,7 @@ export function AnnotationsCarousel({
   emptyState,
   onNavigationIntent,
 }: SharedAnnotationsCarouselProps) {
+  const t = useT();
   const isVertical = layout === "vertical";
   const renderRow = useMemo<AnnotationRenderItem>(
     () =>
@@ -440,7 +446,7 @@ export function AnnotationsCarousel({
           <div className={cn("annotations-carousel").elem("carousel-controls").toClassName()}>
             <Button
               disabled={isLeftDisabled}
-              aria-label="Carousel left"
+              aria-label={t("editor.toolbar.carouselLeft")}
               size="small"
               variant="neutral"
               onClick={scrollLeft}
@@ -449,7 +455,7 @@ export function AnnotationsCarousel({
             </Button>
             <Button
               disabled={isRightDisabled}
-              aria-label="Carousel right"
+              aria-label={t("editor.toolbar.carouselRight")}
               size="small"
               variant="neutral"
               onClick={scrollRight}
@@ -480,7 +486,7 @@ export function AnnotationsCarousel({
         <div className={cn("annotations-carousel").elem("carousel-controls").toClassName()}>
           <Button
             disabled={isLeftDisabledOriginal}
-            aria-label="Carousel left"
+            aria-label={t("editor.toolbar.carouselLeft")}
             size="small"
             variant="neutral"
             onClick={(e) => !isLeftDisabledOriginal && updatePosition(e, true)}
@@ -489,7 +495,7 @@ export function AnnotationsCarousel({
           </Button>
           <Button
             disabled={isRightDisabledOriginal}
-            aria-label="Carousel right"
+            aria-label={t("editor.toolbar.carouselRight")}
             size="small"
             variant="neutral"
             onClick={(e) => !isRightDisabledOriginal && updatePosition(e, false)}

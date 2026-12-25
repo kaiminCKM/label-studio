@@ -1,7 +1,13 @@
 import type { FC } from "react";
 import { cn } from "@humansignal/ui";
 import { FormSection, formControlCell, useFormValues } from "../../../forms";
-import type { FieldDefinition, LayoutRow, MessageDefinition, ProviderConfig } from "../types/common";
+import {
+  resolveText,
+  type FieldDefinition,
+  type LayoutRow,
+  type MessageDefinition,
+  type ProviderConfig,
+} from "../types/common";
 import { getFieldsForRow, isFieldVisible } from "../types/provider";
 import type { StorageForm, StorageTarget, StorageValues } from "../values";
 import { FieldRenderer } from "./field-renderer";
@@ -109,7 +115,7 @@ export const ProviderForm = ({ form, provider, isEditMode = false, target }: Pro
     <>
       {blocks.map((block) =>
         block.group ? (
-          <FormSection key={`${block.group}:${block.rows[0].key}`} title={block.group}>
+          <FormSection key={`${block.group}:${block.rows[0].key}`} title={resolveText(block.group)}>
             {block.rows.map((row) => renderRow(row, true))}
           </FormSection>
         ) : (

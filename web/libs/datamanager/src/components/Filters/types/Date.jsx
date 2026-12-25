@@ -2,6 +2,7 @@ import { format, isValid } from "date-fns";
 import { observer } from "mobx-react";
 import React from "react";
 import { DateRangePicker, DateRangePickerTrigger, Input } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 
 /** An ISO string as the picker's numbers, in local time; without `time`, the day alone. */
 const toNumbers = (iso, time) => {
@@ -20,6 +21,7 @@ const toIso = (numbers, time) => {
 };
 
 const RangeInput = ({ value, time, onChange, disabled, size }) => {
+  const t = useT();
   const selected = React.useMemo(() => {
     const start = toNumbers(value?.min, time);
     const end = toNumbers(value?.max, time);
@@ -36,7 +38,7 @@ const RangeInput = ({ value, time, onChange, disabled, size }) => {
       alignment="bottom-left"
       className="w-full"
       dataTestId="filter-date-range"
-      triggerProps={{ "aria-label": "Date range" }}
+      triggerProps={{ "aria-label": t("datamanager.filter.dateRange") }}
     >
       <DateRangePicker
         // The picker keeps its own selection: start it again from the filter whenever the filter changes.
@@ -53,6 +55,7 @@ const RangeInput = ({ value, time, onChange, disabled, size }) => {
 
 /** One date, or a date and a time: the design system's Input with the browser's date picker. */
 const SingleInput = ({ value, time, onChange, disabled, size }) => {
+  const t = useT();
   const date = value ? new Date(value) : null;
   const shown = date && isValid(date) ? format(date, time ? "yyyy-MM-dd'T'HH:mm" : "yyyy-MM-dd") : "";
 
@@ -61,7 +64,7 @@ const SingleInput = ({ value, time, onChange, disabled, size }) => {
       type={time ? "datetime-local" : "date"}
       size={size}
       className="min-w-[100px]"
-      aria-label="Date"
+      aria-label={t("datamanager.filter.date")}
       value={shown}
       disabled={disabled}
       onChange={(event) => {

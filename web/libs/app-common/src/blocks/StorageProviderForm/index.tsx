@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useT } from "@humansignal/core";
 import { ModalWindow, Stepper, type StepperStep } from "@humansignal/ui";
 import { Form, FormMessage, useAppForm, useFormValues } from "../../forms";
 import { emitAppCommonEvent } from "../../utils/appCommonTelemetry";
@@ -6,6 +7,7 @@ import { FormFooter, type WizardIntent } from "./components/form-footer";
 import { isOk, useStorageApi } from "./hooks/useStorageApi";
 import { type StepKind, wizardSchema } from "./schemas";
 import { PreviewStep, ProviderDetailsStep, ProviderSelectionStep, ReviewStep } from "./Steps";
+import { resolveText } from "./types/common";
 import type { ProviderConfig } from "./types/provider";
 import {
   createValues,
@@ -33,10 +35,10 @@ interface StorageProviderFormProps {
 }
 
 const STEP_TITLES: Record<StepKind, string> = {
-  provider: "Select Provider",
-  connection: "Configure Connection",
-  preview: "Import Settings & Preview",
-  review: "Review & Confirm",
+  provider: "settings.storageForm.step.provider",
+  connection: "settings.storageForm.step.connection",
+  preview: "settings.storageForm.step.preview",
+  review: "settings.storageForm.step.review",
 };
 
 /** A stored storage keeps its provider; only an import storage previews and reviews what it will bring in. */
@@ -47,21 +49,13 @@ const stepsFor = (isEditMode: boolean, target: StorageTarget): StepKind[] => [
 ];
 
 /** What the dialog says under its title: the dialog has no heading of its own for the step. */
-const stepDescription = (step: StepKind, config?: ProviderConfig) =>
+const stepDescription = (step: StepKind, t: ReturnType<typeof useT>, config?: ProviderConfig) =>
   ({
-    provider: "Select the cloud storage service where your data is stored",
-    connection: config?.description.trim(),
-    preview: "Set up filters for your files and preview what will be synchronized",
-    review: "Review your connection details and confirm to start importing",
+    provider: t("settings.storageForm.stepDesc.provider"),
+    connection: resolveText(config?.description)?.trim(),
+    preview: t("settings.storageForm.stepDesc.preview"),
+    review: t("settings.storageForm.stepDesc.review"),
   })[step];
-
-const formatSize = (bytes: number) => {
-  if (bytes === 0) return "0 Bytes";
-  const k = 1024;
-  const sizes = ["Bytes", "KB", "MB", "GB", "TB", "PB"];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return `${Number.parseFloat((bytes / k ** i).toFixed(2))} ${sizes[i]}`;
-};
 
 export const StorageProviderForm = ({
   onSubmit,
@@ -75,6 +69,14 @@ export const StorageProviderForm = ({
   open = true,
   dataTestId,
 }: StorageProviderFormProps) => {
+  const t = useT();
+  const formatSize = (bytes: number) => {
+    if (bytes === 0) return `0 ${t("settings.storageForm.sizeUnit.bytes")}`;
+    const k = 1024;
+    const sizes = [t("settings.storageForm.sizeUnit.bytes"), "KB", "MB", "GB", "TB", "PB"];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return `${Number.parseFloat((bytes / k ** i).toFixed(2))} ${sizes[i]}`;
+  };
   const isEditMode = Boolean(storage);
   const target = givenTarget || "import";
   const steps = useMemo(() => stepsFor(isEditMode, target), [isEditMode, target]);
@@ -197,17 +199,17 @@ export const StorageProviderForm = ({
   };
 
   // A provider's title may break over two lines on its card; in the dialog title it is one line.
-  const providerName = step === "provider" ? null : config?.title.replace(/\s+/g, " ").trim();
+  const providerName = step === "provider" ? null : resolveText(config?.title)?.replace(/\s+/g, " ").trim();
 
   const stepperSteps = useMemo(
     (): StepperStep[] =>
       steps.map((kind, index) => ({
         id: `storage-step-${index}`,
-        label: STEP_TITLES[kind],
+        label: t(STEP_TITLES[kind]),
         completed: index < stepIndex,
         canNavigate: isEditMode || index < stepIndex,
       })),
-    [steps, stepIndex, isEditMode],
+    [steps, stepIndex, isEditMode, t],
   );
 
   return (
@@ -216,7 +218,7 @@ export const StorageProviderForm = ({
       onOpenChange={(isOpen) => !isOpen && onClose()}
       // Once a provider is chosen the title names it, so every later step says which storage it is for.
       title={providerName ? `${title}: ${providerName}` : title}
-      description={stepDescription(step, config)}
+      description={stepDescription(step, t, config)}
       size="large"
       closeOnScrimClick={false}
       dataTestId={dataTestId}
@@ -239,7 +241,7 @@ export const StorageProviderForm = ({
       <Form form={form} autoComplete="off">
         <div className="flex justify-center">
           <Stepper
-            aria-label="Storage setup progress"
+            aria-label={t("settings.storageForm.stepperAria")}
             className="w-auto"
             steps={stepperSteps}
             currentStepIndex={stepIndex}

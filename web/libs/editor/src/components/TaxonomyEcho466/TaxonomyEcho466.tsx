@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 
 import { IconChevronDown, IconEllipsis, IconEmptyFolder, IconSearch } from "@humansignal/icons";
 import { Button, EmptyState, Popover, TaxonomySelectionList, Tooltip, Typography } from "@humansignal/ui";
+import { t, useLocale, useT } from "@humansignal/core";
 
 import { TaxonomySearch, type TaxonomySearchRef } from "./TaxonomySearch";
 import { TaxonomyTree, type TaxonomyTreeNode } from "./taxonomy-tree";
@@ -89,6 +90,7 @@ type UserLabelsTreeContext = {
 };
 
 function TaxonomyInlineAddLabel({ onCommit, onCancel }: { onCommit: (name: string) => void; onCancel: () => void }) {
+  const translate = useT();
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -127,8 +129,8 @@ function TaxonomyInlineAddLabel({ onCommit, onCancel }: { onCommit: (name: strin
       className="h-6 w-full min-w-0 rounded-smallest border border-neutral-border bg-neutral-background px-tighter text-body-small text-neutral-content outline-none focus:ring-2 focus:ring-primary-focus"
       onKeyDown={onInteraction}
       onBlur={onInteraction}
-      placeholder="New label"
-      aria-label="New taxonomy label"
+      placeholder={translate("editor.actions.newLabel")}
+      aria-label={translate("editor.actions.newTaxonomyLabel")}
     />
   );
 }
@@ -561,7 +563,7 @@ const convert = (
           size="smaller"
           className="shrink-0 rounded-smallest text-neutral-content-subtle"
           data-taxonomy-row-actions-trigger="true"
-          aria-label="Taxonomy row actions"
+          aria-label={t("editor.actions.taxonomyRowActions")}
           aria-haspopup="menu"
           onClick={(e) => {
             e.stopPropagation();
@@ -603,6 +605,7 @@ const TaxonomyEcho466 = ({
   options,
   isEditable = true,
 }: TaxonomyProps) => {
+  const locale = useLocale();
   const refInput = useRef<TaxonomySearchRef>(null);
   const [filteredTreeData, setFilteredTreeData] = useState<TaxonomyTreeNode[]>([]);
   const [expandedKeys, setExpandedKeys] = useState<string[]>([]);
@@ -742,6 +745,7 @@ const TaxonomyEcho466 = ({
     options.showFullPath,
     selectedDescendantCountByPrefix,
     selectedValuesKey,
+    locale,
   ]);
   const displayed = useMemo(() => {
     if (!options.leafsOnly) {
@@ -975,15 +979,15 @@ const TaxonomyEcho466 = ({
             <IconEmptyFolder className="text-neutral-content-subtle" aria-hidden />
           )
         }
-        title={isSearchActive ? "No matching results" : "No options available"}
+        title={isSearchActive ? t("editor.actions.noMatchingResults") : t("editor.actions.noOptionsAvailable")}
         description={
           isSearchActive
             ? treeData.length === 0
-              ? `Nothing matches "${searchPreview}". This taxonomy has no labels yet.`
-              : `Nothing matches "${searchPreview}". Try a different search.`
+              ? t("editor.actions.taxonomyNoMatchEmpty", { query: searchPreview })
+              : t("editor.actions.taxonomyNoMatch", { query: searchPreview })
             : onAddLabel && isEditable
-              ? "There are no labels yet. Use + Add below to create one."
-              : "There are no labels to choose from for this taxonomy."
+              ? t("editor.actions.taxonomyEmptyWithAdd")
+              : t("editor.actions.taxonomyEmpty")
         }
         className="max-w-sm"
       />
@@ -1024,7 +1028,7 @@ const TaxonomyEcho466 = ({
               {displayed.length === 0 ? (
                 <div className="flex items-center">
                   <Typography as="span" size="small" className="text-neutral-content-subtle">
-                    {options.placeholder || "Click to add..."}
+                    {options.placeholder || t("editor.actions.clickToAdd")}
                   </Typography>
                 </div>
               ) : (
@@ -1067,10 +1071,10 @@ const TaxonomyEcho466 = ({
                   size="small"
                   variant="neutral"
                   look="ghost"
-                  aria-label="Add new label"
+                  aria-label={t("editor.panels.addNewLabel")}
                   onClick={() => setAddingRootLabel(true)}
                 >
-                  + Add
+                  + {t("editor.actions.add")}
                 </Button>
               )}
             </div>
@@ -1104,7 +1108,7 @@ const TaxonomyEcho466 = ({
                   setRowActionsMenu(null);
                 }}
               >
-                Add inside
+                {t("editor.actions.addInside")}
               </Button>
               {rowActionsMenu.canDelete && onDeleteLabel ? (
                 <Button
@@ -1120,7 +1124,7 @@ const TaxonomyEcho466 = ({
                     setRowActionsMenu(null);
                   }}
                 >
-                  Delete
+                  {t("editor.actions.delete")}
                 </Button>
               ) : null}
             </div>,

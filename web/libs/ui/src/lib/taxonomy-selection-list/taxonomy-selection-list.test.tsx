@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, mock, spyOn } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { fireEvent, render, screen } from "@testing-library/react";
 
 import { TaxonomySelectionList } from "./taxonomy-selection-list";
+
+beforeEach(() => setLocale("en-US"));
 
 describe("TaxonomySelectionList", () => {
   beforeEach(() => {

@@ -48,6 +48,7 @@ class Export(ExportMixin, models.Model):
         upload_to=settings.DELAYED_EXPORT_DIR,
         null=True,
     )
+    file_size = models.BigIntegerField(default=0)
     md5 = models.CharField(
         _('md5 of file'),
         max_length=128,
@@ -260,6 +261,7 @@ class ConvertedFormat(models.Model):
         upload_to=settings.DELAYED_EXPORT_DIR,
         null=True,
     )
+    file_size = models.BigIntegerField(default=0)
     status = models.CharField(
         max_length=64,
         choices=Status.choices,

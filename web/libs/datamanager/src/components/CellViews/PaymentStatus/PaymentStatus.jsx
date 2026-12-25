@@ -1,5 +1,6 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { AvatarStack } from "@humansignal/ui";
+import { t, useT } from "@humansignal/core";
 import { cn } from "../../../utils/bem";
 import { keepOverflowClickInCell } from "../avatarStackCell";
 import "./PaymentStatus.prefix.css";
@@ -12,10 +13,10 @@ const STATUS_PRIORITY = ["approved", "in_payout", "paid", "excluded"];
 // payment" — the payments "approve" wording was renamed in the UI only, to disambiguate it from
 // review-approve and batch-approve. Keep the "approved" key (it's the value the API sends).
 const STATUS_CONFIG = {
-  approved: { variant: "mango", label: "Ready for payment" },
-  in_payout: { variant: "grape", label: "In batch" },
-  paid: { variant: "kiwi", label: "Paid" },
-  excluded: { variant: "sand", label: "Excluded" },
+  approved: { variant: "mango", labelKey: "datamanager.payment.ready" },
+  in_payout: { variant: "grape", labelKey: "datamanager.payment.inBatch" },
+  paid: { variant: "kiwi", labelKey: "datamanager.payment.paid" },
+  excluded: { variant: "sand", labelKey: "datamanager.payment.excluded" },
 };
 
 // Show a bounded number of distinct payees per cell so wide tasks stay readable in the grid.
@@ -59,27 +60,30 @@ export const payeeName = (group) =>
   [group.first_name, group.last_name].filter(Boolean).join(" ") ||
   group.username ||
   group.email ||
-  `User ${group.user_id}`;
+  t("datamanager.payment.userGroup", { id: group.user_id });
 
-const describeGroup = (group) => {
+const describeGroup = (group, tr) => {
   const roles = Array.from(group.workTypes)
-    .map((w) => (w === "annotation" ? "Annotator" : "Reviewer"))
+    .map((w) => (w === "annotation" ? tr("datamanager.payment.annotator") : tr("datamanager.payment.reviewer")))
     .join(", ");
   const allStatuses = Array.from(group.statuses)
-    .map((s) => STATUS_CONFIG[s]?.label || s)
+    .map((s) => (STATUS_CONFIG[s] ? tr(STATUS_CONFIG[s].labelKey) : s))
     .join(", ");
   // The name leads the tooltip; this follows it: identity, roles, and every status on the underlying items.
   return `${group.email ? `(${group.email}) ` : ""}— ${roles} · ${allStatuses}`;
 };
 
-const getAvatarProps = ({ group }) => {
-  const cfg = STATUS_CONFIG[pickDisplayStatus(group.statuses)] || STATUS_CONFIG.approved;
-  return { badge: { variant: cfg.variant, label: cfg.label, description: describeGroup(group) } };
-};
-
 // Data Manager cell: shows who is on the payment track for this task and at what lifecycle stage.
 export const PaymentStatus = (cell) => {
+  const tr = useT();
   const { value } = cell;
+  const getAvatarProps = useCallback(
+    ({ group }) => {
+      const cfg = STATUS_CONFIG[pickDisplayStatus(group.statuses)] || STATUS_CONFIG.approved;
+      return { badge: { variant: cfg.variant, label: tr(cfg.labelKey), description: describeGroup(group, tr) } };
+    },
+    [tr],
+  );
 
   const users = useMemo(
     () =>

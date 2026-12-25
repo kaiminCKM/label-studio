@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useRef, useState } from "react";
 import { IconClose } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { cn } from "../../utils/utils";
 import { Tooltip } from "../Tooltip/Tooltip";
 import styles from "./badge.module.css";
@@ -88,6 +89,7 @@ export const Badge = forwardRef<HTMLDivElement, BadgeProps>(
     },
     ref,
   ) => {
+    const t = useT();
     const normalizedVariant = normalizeVariant(variant);
     const isGradient = normalizedVariant === "gradient";
     const hasChildren = children != null && children !== "";
@@ -159,7 +161,10 @@ export const Badge = forwardRef<HTMLDivElement, BadgeProps>(
                   e.stopPropagation();
                   onClose(e);
                 }}
-                aria-label={closeLabel ?? (typeof children === "string" ? `Remove ${children}` : "Remove")}
+                aria-label={
+                  closeLabel ??
+                  (typeof children === "string" ? t("ui.removeNamed", { label: children }) : t("common.remove"))
+                }
               >
                 <IconClose />
               </button>

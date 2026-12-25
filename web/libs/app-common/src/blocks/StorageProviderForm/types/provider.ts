@@ -1,5 +1,12 @@
+import { t } from "@humansignal/core";
 import { z } from "zod";
-import type { FieldDefinition, MessageDefinition, ProviderConfig, VisibleWhen } from "./common";
+import {
+  resolveText,
+  type FieldDefinition,
+  type MessageDefinition,
+  type ProviderConfig,
+  type VisibleWhen,
+} from "./common";
 
 // Re-export ProviderConfig for convenience
 export type { ProviderConfig };
@@ -104,6 +111,7 @@ export function assembleSchema(fields: FieldDefinition[], isEditMode = false) {
     let fieldSchema = field.schema;
     const isRequired = isFieldRequired(field, isEditMode);
 
+    const requiredMessage = () => t("settings.storageForm.error.fieldRequired", { label: resolveText(field.label) });
     // For access keys in edit mode, make them optional and skip validation.
     // Fields with visibleWhen are validated at runtime via superRefine when shown.
     if (field.accessKey && isEditMode) {
@@ -111,22 +119,10 @@ export function assembleSchema(fields: FieldDefinition[], isEditMode = false) {
     } else if (isRequired && !field.visibleWhen) {
       // For required fields, ensure they have proper validation
       if (fieldSchema instanceof z.ZodString) {
-        fieldSchema = fieldSchema.min(1, `${field.label} is required`);
-      } else if (fieldSchema instanceof z.ZodNumber) {
-        // For numbers, we might want to add additional validation if needed
-        // For now, just ensure it's not optional
-        fieldSchema = fieldSchema.refine((val) => val !== undefined && val !== null, {
-          message: `${field.label} is required`,
-        });
-      } else if (fieldSchema instanceof z.ZodBoolean) {
-        // For booleans, ensure they're not optional
-        fieldSchema = fieldSchema.refine((val) => val !== undefined && val !== null, {
-          message: `${field.label} is required`,
-        });
+        fieldSchema = fieldSchema.min(1, requiredMessage());
       } else {
-        // For other types, ensure they're not optional
         fieldSchema = fieldSchema.refine((val) => val !== undefined && val !== null, {
-          message: `${field.label} is required`,
+          message: requiredMessage(),
         });
       }
     } else {
@@ -154,7 +150,7 @@ export function assembleSchema(fields: FieldDefinition[], isEditMode = false) {
       if (value === undefined || value === null || value === "") {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: `${field.label} is required`,
+          message: t("settings.storageForm.error.fieldRequired", { label: resolveText(field.label) }),
           path: [field.name],
         });
       }

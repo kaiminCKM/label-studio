@@ -1,3 +1,4 @@
+import { setLocale } from "@humansignal/core";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import * as transitionUtils from "@humansignal/core/lib/utils/transition";
 import { MultiTreeSelectDropdown } from "./multi-tree-select-dropdown";
@@ -14,6 +15,8 @@ type TransitionCallbacks = {
  * and it leaked into `dropdown.test.tsx` once `data-table.test.tsx` joined the suite.
  * Animate open/close synchronously; the spy is restored by preload `afterEach`.
  */
+beforeEach(() => setLocale("en-US"));
+
 beforeEach(() => {
   const runTransitionSync = (_element: unknown, callbacks: TransitionCallbacks) => {
     callbacks.beforeTransition?.();

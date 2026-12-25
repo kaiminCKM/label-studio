@@ -28,6 +28,8 @@ from drf_spectacular.utils import OpenApiExample, OpenApiParameter, OpenApiRespo
 from fsm.serializer_fields import fsm_state_fields_enabled
 from label_studio_sdk.label_interface.interface import LabelInterface
 from ml.serializers import MLBackendSerializer
+from projects.dashboard import build_dashboard
+from projects.dashboard_serializers import ProjectDashboardSerializer
 from projects.functions.next_task import get_next_task
 from projects.functions.search import search_projects
 from projects.functions.stream_history import (
@@ -52,15 +54,16 @@ from projects.serializers import (
     ProjectSerializer,
     ProjectSummarySerializer,
 )
+from rbac.permissions import RBACPermission
 from rest_framework import filters, generics, status
 from rest_framework.exceptions import NotFound
 from rest_framework.exceptions import ValidationError as RestValidationError
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.settings import api_settings
-from rest_framework.views import exception_handler
+from rest_framework.views import APIView, exception_handler
 from tasks.models import Annotation, Task
 from tasks.serializers import (
     NextTaskSerializer,
@@ -239,6 +242,26 @@ class ProjectListAPI(generics.ListCreateAPIView):
     @api_webhook(WebhookAction.PROJECT_CREATED)
     def post(self, request, *args, **kwargs):
         return super(ProjectListAPI, self).post(request, *args, **kwargs)
+
+
+class ProjectDashboardAPI(APIView):
+    permission_classes = [IsAuthenticated, RBACPermission]
+    permission_required = ViewClassPermission(GET='dashboard.view')
+
+    @extend_schema(
+        tags=['Projects'],
+        summary='Get dashboard overview',
+        description='Return organization-scoped project, task, activity, storage, and trend metrics.',
+        responses={
+            200: ProjectDashboardSerializer,
+            401: OpenApiResponse(description='Authentication required.'),
+            403: OpenApiResponse(description='The dashboard.view permission is required.'),
+        },
+    )
+    def get(self, request):
+        serializer = ProjectDashboardSerializer(data=build_dashboard(request.user.active_organization))
+        serializer.is_valid(raise_exception=True)
+        return Response(serializer.validated_data)
 
 
 @method_decorator(

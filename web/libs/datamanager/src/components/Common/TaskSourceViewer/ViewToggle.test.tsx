@@ -1,6 +1,9 @@
+import { setLocale } from "@humansignal/core";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ViewToggle } from "./ViewToggle";
+
+beforeEach(() => setLocale("en-US"));
 
 describe("ViewToggle Component", () => {
   describe("View Mode Toggle", () => {

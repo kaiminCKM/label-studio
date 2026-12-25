@@ -1,6 +1,7 @@
 import { inject, observer } from "mobx-react";
 import { SquaresFourIcon, ListIcon } from "@humansignal/icons";
 import { SegmentedControl, Tooltip } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 
 const viewInjector = inject(({ store }) => ({
   view: store.currentView,
@@ -8,12 +9,13 @@ const viewInjector = inject(({ store }) => ({
 
 export const ViewToggle = viewInjector(
   observer(({ view, size }) => {
+    const tr = useT();
     const isLocked = view?.isLockedByManager;
 
     const control = (
       <SegmentedControl
         size={size}
-        aria-label="View"
+        aria-label={tr("datamanager.toolbar.view")}
         data-testid="dm-view-toggle"
         selectedOption={view.type}
         onChange={(type) => view.setType(type)}
@@ -22,14 +24,14 @@ export const ViewToggle = viewInjector(
           {
             value: "list",
             label: <ListIcon weight="bold" />,
-            tooltip: isLocked ? undefined : "List view",
-            "aria-label": "Switch to list view",
+            tooltip: isLocked ? undefined : tr("datamanager.toolbar.listView"),
+            "aria-label": tr("datamanager.toolbar.switchToList"),
           },
           {
             value: "grid",
             label: <SquaresFourIcon weight="bold" />,
-            tooltip: isLocked ? undefined : "Grid view",
-            "aria-label": "Switch to grid view",
+            tooltip: isLocked ? undefined : tr("datamanager.toolbar.gridView"),
+            "aria-label": tr("datamanager.toolbar.switchToGrid"),
           },
         ]}
       />

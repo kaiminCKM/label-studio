@@ -1,8 +1,13 @@
-import { describe, expect, mock, test } from "bun:test";
+import { beforeEach, describe, expect, mock, test } from "bun:test";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { setLocale } from "@humansignal/core";
 import { CommentFormBase } from "../CommentFormBase";
 
 describe("CommentFormBase", () => {
+  beforeEach(() => {
+    setLocale("en-US");
+  });
+
   test("submits the trimmed comment from the button", () => {
     const onSubmit = mock();
     render(<CommentFormBase value="first" onSubmit={onSubmit} />);

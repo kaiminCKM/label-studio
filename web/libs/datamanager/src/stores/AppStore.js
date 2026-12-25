@@ -6,6 +6,7 @@ import {
   labelingDisplayViewFromLsf,
 } from "../utils/datamanagerTelemetry";
 import { FF_PROJECT_DM_COLUMN_DEFAULTS, isActive } from "@humansignal/core/lib/utils/feature-flags";
+import { t } from "@humansignal/core";
 import { History } from "../utils/history";
 import { isDefined } from "../utils/utils";
 import { Action } from "./Action";
@@ -391,13 +392,12 @@ export const AppStore = types
 
       if (self.LSF?.lsf?.annotationStore?.selected?.commentStore?.hasUnsaved) {
         self.showConfirm({
-          title: "You have unsaved changes",
-          children:
-            "There are comments which are not persisted. Please submit the annotation. Continuing will discard these comments.",
+          title: t("datamanager.store.unsavedTitle"),
+          children: t("datamanager.store.unsavedComments"),
           onOk() {
             nextAction();
           },
-          okText: "Discard and continue",
+          okText: t("datamanager.store.discardAndContinue"),
         });
         return;
       }
@@ -441,13 +441,12 @@ export const AppStore = types
 
       if (self.LSF?.lsf?.annotationStore?.selected?.commentStore?.hasUnsaved) {
         self.showConfirm({
-          title: "You have unsaved changes",
-          children:
-            "There are comments which are not persisted. Please submit the annotation. Continuing will discard these comments.",
+          title: t("datamanager.store.unsavedTitle"),
+          children: t("datamanager.store.unsavedComments"),
           onOk() {
             nextAction();
           },
-          okText: "Discard and continue",
+          okText: t("datamanager.store.discardAndContinue"),
         });
         return;
       }
@@ -473,12 +472,12 @@ export const AppStore = types
     confirmLabelingConfigured() {
       if (!self.labelingIsConfigured) {
         self.showConfirm({
-          title: "You're almost there!",
-          children: "Before you can annotate the data, set up labeling configuration",
+          title: t("datamanager.store.almostThereTitle"),
+          children: t("datamanager.store.setupLabeling"),
           onOk() {
             self.SDK.invoke("settingsClicked");
           },
-          okText: "Go to setup",
+          okText: t("datamanager.store.goToSetup"),
         });
         return false;
       }
@@ -922,9 +921,7 @@ export const AppStore = types
           const isAddOperation = result.column_operation === "add";
 
           self.SDK.invoke("toast", {
-            message: isAddOperation
-              ? "Column added. Refresh the page to see the new column."
-              : "Column updated. Use the Refresh button to see the latest data.",
+            message: isAddOperation ? t("datamanager.store.columnAdded") : t("datamanager.store.columnUpdated"),
             type: "success",
           });
           if (!isAddOperation) {
@@ -944,8 +941,8 @@ export const AppStore = types
       if (result.async) {
         const message =
           result.reload === false
-            ? "Your action is being processed in the background. Refresh to see the latest results."
-            : "Your action is being processed in the background.";
+            ? t("datamanager.store.actionBackgroundRefresh")
+            : t("datamanager.store.actionBackground");
         self.SDK.invoke("toast", { message, type: "info" });
       }
 

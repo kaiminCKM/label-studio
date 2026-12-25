@@ -1,3 +1,4 @@
+import { setLocale } from "@humansignal/core";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createRef } from "react";
 import { TableContext } from "../TableContext";
@@ -74,6 +75,8 @@ const pickUp = async (handle, code = "Space") => {
   pressKey(handle, code);
   await new Promise((resolve) => setTimeout(resolve, 0));
 };
+
+beforeEach(() => setLocale("en-US"));
 
 describe("TableHead column drag and drop (FIT-3307)", () => {
   afterEach(() => {

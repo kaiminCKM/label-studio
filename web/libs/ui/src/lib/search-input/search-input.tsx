@@ -1,4 +1,5 @@
 import { MagnifyingGlassIcon, XIcon } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { Slot } from "@radix-ui/react-slot";
 import { forwardRef, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import clsx from "clsx";
@@ -39,8 +40,9 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
     },
     ref,
   ) => {
+    const t = useT();
     const { focusVisible, handlers } = useFieldFocus<HTMLInputElement>(onFocus, onBlur);
-    const inputPlaceholder = placeholder ?? (asChild ? undefined : "Search...");
+    const inputPlaceholder = placeholder ?? (asChild ? undefined : t("ui.searchPlaceholder"));
     const Input = asChild ? Slot : "input";
     const inputRef = useRef<HTMLInputElement | null>(null);
     const setRefs = (node: HTMLInputElement | null) => {
@@ -100,7 +102,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
             variant="neutral"
             size="smaller"
             className={styles.clear}
-            aria-label="Clear search"
+            aria-label={t("ui.clearSearchInput")}
             icon={<XIcon weight={iconWeight ?? controlIconWeight(size)} />}
             onClick={clear}
           />

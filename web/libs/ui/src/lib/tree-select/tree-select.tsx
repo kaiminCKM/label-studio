@@ -1,4 +1,5 @@
 import { CaretDownIcon, MagnifyingGlassIcon } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { cnb as bem } from "@humansignal/core/lib/utils/bem";
 import {
   type CSSProperties,
@@ -177,7 +178,7 @@ export const TreeSelect = ({
   syncWidth = true,
   onToggle,
   searchable = false,
-  searchPlaceholder = "Search...",
+  searchPlaceholder,
   searchMode = "client",
   onSearch,
   searchFilter,
@@ -199,6 +200,7 @@ export const TreeSelect = ({
   emptyState,
   ...rows
 }: TreeSelectProps) => {
+  const t = useT();
   const isDropdown = display === "dropdown";
   const single = selection === "single";
   const cascade = selection === "multiple" && !preventAutoChildSelection;
@@ -460,7 +462,7 @@ export const TreeSelect = ({
     return () => clearTimeout(timer);
   }, [open, searchable]);
 
-  const treeLabel = ariaLabel ?? (isDropdown && !ariaLabelledBy ? (placeholder ?? "Options") : undefined);
+  const treeLabel = ariaLabel ?? (isDropdown && !ariaLabelledBy ? (placeholder ?? t("ui.options")) : undefined);
 
   const tree = isLoading ? (
     <div className="min-h-20 w-full p-wide" data-testid="tree-select-loading">
@@ -487,7 +489,7 @@ export const TreeSelect = ({
       emptyState={
         emptyState ??
         (searchable && query ? (
-          <div className="px-base py-tight text-body-small text-neutral-content-subtler">No results found.</div>
+          <div className="px-base py-tight text-body-small text-neutral-content-subtler">{t("ui.noResults")}</div>
         ) : undefined)
       }
       className={isDropdown ? undefined : className}
@@ -510,10 +512,10 @@ export const TreeSelect = ({
           size="small"
           className="flex-1"
           disabled={!hasPendingChanges}
-          aria-label="Apply tree selection"
+          aria-label={t("ui.applyTreeSelection")}
           data-testid="tree-select-apply"
         >
-          Apply
+          {t("ui.apply")}
         </Button>
       </div>
     ) : null;
@@ -544,8 +546,8 @@ export const TreeSelect = ({
             ref={searchRef}
             size="small"
             value={query}
-            placeholder={searchPlaceholder}
-            aria-label={searchPlaceholder}
+            placeholder={searchPlaceholder ?? t("ui.searchPlaceholder")}
+            aria-label={searchPlaceholder ?? t("ui.searchPlaceholder")}
             leading={<MagnifyingGlassIcon size={16} weight="bold" aria-hidden />}
             onChange={(event) => changeQuery(event.currentTarget.value)}
             onKeyDown={(event) => {

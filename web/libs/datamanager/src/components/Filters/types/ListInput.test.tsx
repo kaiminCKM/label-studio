@@ -1,5 +1,8 @@
+import { setLocale } from "@humansignal/core";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { ListInput, parseListInput } from "./ListInput";
+
+beforeEach(() => setLocale("en-US"));
 
 describe("parseListInput", () => {
   it("splits on newlines, commas, semicolons, tabs, and spaces", () => {

@@ -1,5 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { ApiContext } from "@humansignal/core";
+import { ApiContext, setLocale } from "@humansignal/core";
+
+beforeEach(() => setLocale("en-US"));
+afterAll(() => setLocale("zh-CN"));
 import { Form, useAppForm } from "../../../forms";
 import { ProviderForm } from "./provider-form";
 import type { FieldDefinition } from "../types/common";

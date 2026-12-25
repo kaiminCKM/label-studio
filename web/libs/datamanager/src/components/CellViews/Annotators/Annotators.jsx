@@ -10,11 +10,30 @@ import { Common } from "../../Filters/types";
 import { keepOverflowClickInCell } from "../avatarStackCell";
 import "./Annotators.prefix.css";
 import { UserSelect } from "../../Common/UserSelect";
+import { t, useLocale } from "@humansignal/core";
 
 export const REVIEW_BADGES = {
-  accepted: { variant: "kale", icon: <CheckIcon weight="bold" />, label: "Accepted review" },
-  rejected: { variant: "persimmon", icon: <XIcon weight="bold" />, label: "Rejected review" },
-  fixed: { variant: "grape", icon: <CheckIcon weight="bold" />, label: "Fixed review" },
+  accepted: {
+    variant: "kale",
+    icon: <CheckIcon weight="bold" />,
+    get label() {
+      return t("datamanager.review.accepted");
+    },
+  },
+  rejected: {
+    variant: "persimmon",
+    icon: <XIcon weight="bold" />,
+    get label() {
+      return t("datamanager.review.rejected");
+    },
+  },
+  fixed: {
+    variant: "grape",
+    icon: <CheckIcon weight="bold" />,
+    get label() {
+      return t("datamanager.review.fixed");
+    },
+  },
 };
 
 const COUNT_FIELDS = {
@@ -36,6 +55,7 @@ export const toStackUser = (entry) => {
 };
 
 export const Annotators = (cell) => {
+  useLocale();
   const { value, column, original: task } = cell;
   const sdk = useSDK();
   const isEnterprise = window.APP_SETTINGS.billing?.enterprise;

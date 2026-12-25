@@ -1,3 +1,4 @@
+import { t, useT } from "@humansignal/core";
 import { z } from "zod";
 import type { ProviderConfig } from "@humansignal/app-common/blocks/StorageProviderForm/types/provider";
 import { IconFolderOpen } from "@humansignal/icons";
@@ -15,27 +16,23 @@ const defaultPathExample = localFilesDocumentRoot
   : undefined;
 
 const pathSchema = defaultPathExample
-  ? z.string().min(1, "Path is required").default(defaultPathExample)
-  : z.string().min(1, "Path is required");
+  ? z.string().min(1, "settings.storageForm.error.pathRequired").default(defaultPathExample)
+  : z.string().min(1, "settings.storageForm.error.pathRequired");
 
 const LocalFilesServingWarning = () => {
+  const t = useT();
   if (localFilesServingEnabled) return null;
   return (
     <>
-      <Message variant="negative" title="Local file serving is disabled">
-        Set the "LOCAL_FILES_SERVING_ENABLED" environment variable to "true" and restart Label Studio to enable Local
-        Files storage. See the documentation for details:{" "}
+      <Message variant="negative" title={t("settings.storageForm.localFiles.disabledTitle")}>
+        {t("settings.storageForm.localFiles.disabledDesc")}
         <a href="https://labelstud.io/guide/storage.html#Local-storage" target="_blank" rel="noreferrer">
-          Local Storage documentation
+          {t("settings.storageForm.localFiles.disabledLink")}
         </a>
       </Message>
       {isCommunityEdition && (
         <Message variant="primary" className="mt-tight">
-          Tip: Create a "mydata" or "label-studio-data" directory next to the command you use to run Label Studio and
-          local file serving will be enabled automatically. If you run the Docker image, the app starts in
-          "/label-studio", so you can bind-mount your host folder to "/label-studio/mydata" or
-          "/label-studio/label-studio-data" inside the container to enable local file serving without extra
-          configuration.
+          {t("settings.storageForm.localFiles.tip")}
         </Message>
       )}
     </>
@@ -45,7 +42,7 @@ const LocalFilesServingWarning = () => {
 export const localFilesProvider: ProviderConfig = {
   name: "localfiles",
   title: "Local Files",
-  description: "Configure your local file storage connection with all required Label Studio settings",
+  description: () => t("settings.storageForm.provider.localFiles"),
   icon: () => (
     <IconFolderOpen
       width={40}
@@ -65,12 +62,12 @@ export const localFilesProvider: ProviderConfig = {
     {
       name: "path",
       type: "text",
-      label: "Absolute local path",
+      label: () => t("settings.storageForm.field.absoluteLocalPath"),
       required: true,
       placeholder: defaultPathExample || "/data/my-folder/subdirectory",
       schema: pathSchema,
       defaultValue: defaultPathExample,
-      description: `This path must be an absolute path on the host machine where Label Studio is running and start with \n"${localFilesDocumentRoot}" (LOCAL_FILES_DOCUMENT_ROOT).`,
+      description: () => t("settings.storageForm.field.localPathDesc", { root: localFilesDocumentRoot }),
     },
   ],
   layout: [{ fields: ["serving_warning"] }, { fields: ["path"] }],

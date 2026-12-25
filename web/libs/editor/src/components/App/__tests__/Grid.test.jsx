@@ -1,9 +1,12 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "mobx-react";
+import { setLocale } from "@humansignal/core";
 import Grid, { VirtualizedGrid, VirtualizedAnnotationPanel } from "../Grid";
 
 import { FF_DEV_3391 } from "../../../utils/feature-flags";
+
+setLocale("en-US");
 
 const ff = mockFF();
 

@@ -131,6 +131,6 @@
 
 - **GIVEN** 本地开发环境可运行且已完成实现
 - **WHEN** 检查交付文件
-- **THEN** `docs/roadmap/screenshots/` 下存在至少 2 张 `T03-主题-*.png` 文件，其中至少一张展示账号下拉的主题子菜单与「浅色 / 深色 / 跟随系统」选项，至少一张展示某主界面的深色态，且均为本地真实运行界面截图（非原型图）
-- **AND** `docs/roadmap/tasks/T03-深浅色主题统一.md` 顶部状态与验证记录已更新，`.codebuddy/changelog.md` 已按五段式登记谨慎区改动（`web/libs/ui/src/tokens/**`、`web/libs/editor/**`、`web/libs/datamanager/**` 如有、`label_studio/users/models.py` 与迁移）
+- **THEN** `docs/roadmaps/maizhishu/screenshots/` 下存在至少 2 张 `T03-主题-*.png` 文件，其中至少一张展示账号下拉的主题子菜单与「浅色 / 深色 / 跟随系统」选项，至少一张展示某主界面的深色态，且均为本地真实运行界面截图（非原型图）
+- **AND** `docs/roadmaps/maizhishu/tasks/T03-深浅色主题统一.md` 顶部状态与验证记录已更新，`.codebuddy/changelog.md` 已按五段式登记谨慎区改动（`web/libs/ui/src/tokens/**`、`web/libs/editor/**`、`web/libs/datamanager/**` 如有、`label_studio/users/models.py` 与迁移）
 - **AND** 本次新增文件已执行 `git add`（不自动 commit / push）

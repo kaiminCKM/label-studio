@@ -3,6 +3,7 @@ import { observer } from "mobx-react";
 import chroma from "chroma-js";
 import { Button } from "@humansignal/ui";
 import { IconCommentLinkTo, IconClose } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import { cn } from "../../../utils/bem";
 import { NodeIcon } from "../../Node/Node";
 import { RegionLabel } from "../../SidePanels/OutlinerPanel/RegionLabel";
@@ -18,6 +19,7 @@ type LinkStateProps = {
 };
 
 export const LinkState: FC<LinkStateProps> = ({ linking, region, result, onUnlink, interactive }) => {
+  const t = useT();
   const isVisible = linking || region;
   const mod = useMemo(() => {
     if (linking) return { action: true };
@@ -30,7 +32,7 @@ export const LinkState: FC<LinkStateProps> = ({ linking, region, result, onUnlin
       <div className={cn("link-state").elem("prefix").toClassName()}>
         <IconCommentLinkTo />
       </div>
-      {mod?.action && "Select an object to link it to this comment."}
+      {mod?.action && t("editor.panels.selectObjectToLink")}
       {mod?.display && <LinkedRegion region={region} result={result} onUnlink={onUnlink} interactive={interactive} />}
     </div>
   );
@@ -44,6 +46,7 @@ type LinkedRegionProps = {
 };
 
 const LinkedRegion: FC<LinkedRegionProps> = observer(({ region, result, interactive, onUnlink }) => {
+  const t = useT();
   const itemColor = region?.background ?? region?.getOneColor?.();
   const isClassification: boolean = region.classification;
 
@@ -111,7 +114,7 @@ const LinkedRegion: FC<LinkedRegionProps> = observer(({ region, result, interact
             look="ghost"
             leading={<IconClose />}
             onClick={onUnlink}
-            aria-label="Unlink comment"
+            aria-label={t("editor.panels.unlinkComment")}
           />
         </div>
       )}

@@ -1,10 +1,11 @@
+import { t } from "@humansignal/core";
 import { showInfoModal } from "./infomodal-dispatch";
 
 const DEFAULT_TITLES = {
-  error: "Error",
-  warning: "Warning",
-  success: "Success",
-  info: "Info",
+  error: () => t("common.error"),
+  warning: () => t("common.warning"),
+  success: () => t("editor.actions.success"),
+  info: () => t("common.info"),
 };
 
 const VARIANTS = ["error", "warning", "success", "info"];
@@ -14,7 +15,7 @@ const wrapper = (_type, value, title) => {
   showInfoModal({
     variant,
     content: value,
-    title: title ? title : DEFAULT_TITLES[variant],
+    title: title ? title : DEFAULT_TITLES[variant](),
   });
 };
 

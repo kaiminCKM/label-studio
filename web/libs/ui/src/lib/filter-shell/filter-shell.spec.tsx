@@ -1,3 +1,4 @@
+import { setLocale } from "@humansignal/core";
 import fs from "node:fs";
 import path from "node:path";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -16,6 +17,8 @@ global.ResizeObserver = class ResizeObserver {
 Element.prototype.scrollIntoView = mock();
 
 const FILTER_SHELL_DIR = path.join(import.meta.dir);
+
+beforeEach(() => setLocale("en-US"));
 
 describe("FilterShell", () => {
   it("exposes a named Filters region without a visible Filters: label", () => {

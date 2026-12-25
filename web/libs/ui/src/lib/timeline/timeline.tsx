@@ -1,4 +1,5 @@
 import { CaretDoubleDownIcon, CaretRightIcon } from "@humansignal/icons";
+import { useT } from "@humansignal/core";
 import {
   Children,
   type ComponentPropsWithoutRef,
@@ -169,6 +170,7 @@ function TimelineItem({
   "data-testid": dataTestId,
   id,
 }: TimelineItemProps) {
+  const t = useT();
   const generatedId = useId();
   const contentId = id ?? generatedId;
   const isStrong = emphasis === "strong";
@@ -259,7 +261,7 @@ function TimelineItem({
                 !isStrong && !markerColor && styles.markerSubtle,
               )}
               style={markerStyle}
-              aria-label={expandLabel ?? "Toggle"}
+              aria-label={expandLabel ?? t("ui.toggle")}
               aria-expanded={expanded}
               aria-controls={expanded ? contentId : undefined}
               onClick={() => onExpandedChange?.(!expanded)}
@@ -404,11 +406,12 @@ function TimelineLoadMore({
   isLoadingMore = false,
   onLoadMore,
   caption,
-  label = "Load more",
+  label,
   className,
   "data-testid": dataTestId = "timeline-load-more",
   connector = true,
 }: TimelineLoadMoreProps) {
+  const t = useT();
   if (!hasMore) {
     return null;
   }
@@ -432,7 +435,7 @@ function TimelineLoadMore({
           </span>
           <span className={styles.loadMoreText}>
             <Typography as="span" variant="label" size="small" className={styles.loadMoreLabel}>
-              {label}
+              {label ?? t("ui.loadMore")}
             </Typography>
             {caption ? (
               <Typography as="span" variant="body" size="smaller" className={styles.loadMoreCaption}>

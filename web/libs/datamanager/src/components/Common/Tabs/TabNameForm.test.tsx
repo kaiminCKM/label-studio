@@ -1,4 +1,5 @@
-import { describe, expect, it, mock } from "bun:test";
+import { beforeEach, describe, expect, it, mock } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { TabNameForm } from "./TabNameForm";
 
@@ -8,6 +9,8 @@ const setup = () => {
   render(<TabNameForm title="Default" onSave={onSave} onCancel={onCancel} />);
   return { onSave, onCancel, input: screen.getByLabelText("Tab name") as HTMLInputElement };
 };
+
+beforeEach(() => setLocale("en-US"));
 
 describe("TabNameForm", () => {
   it("saves the new name once on Enter", async () => {

@@ -1,6 +1,8 @@
 import clsx from "clsx";
 import { Button, Typography } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import { HotkeyItem } from "./Item";
+import { getLocalizedHotkeySectionDescription, getLocalizedHotkeySectionTitle } from "./utils";
 
 // Type definitions
 interface Hotkey {
@@ -73,6 +75,7 @@ export const HotkeySection = ({
   onToggleHotkey,
   hasChanges,
 }: HotkeySectionProps) => {
+  const t = useT();
   /**
    * Groups hotkeys by their subgroup property
    * Hotkeys without a subgroup are placed in the 'default' group
@@ -111,11 +114,11 @@ export const HotkeySection = ({
     <section className="flex flex-col gap-base pt-wide first:pt-0" data-testid={`hotkey-section-${section.id}`}>
       <div className="flex flex-col gap-tighter">
         <Typography variant="title" size="medium">
-          {section.title}
+          {getLocalizedHotkeySectionTitle(section)}
         </Typography>
-        {section.description && (
+        {getLocalizedHotkeySectionDescription(section) && (
           <Typography variant="body" size="small" className="text-neutral-content-subtle">
-            {section.description}
+            {getLocalizedHotkeySectionDescription(section)}
           </Typography>
         )}
       </div>
@@ -141,13 +144,15 @@ export const HotkeySection = ({
         ))}
 
         {hotkeys.length === 0 && (
-          <div className="py-wider text-center text-muted-foreground italic">No hotkeys in this section</div>
+          <div className="py-wider text-center text-muted-foreground italic">
+            {t("account.hotkeys.noHotkeysInSection")}
+          </div>
         )}
       </div>
 
       <div className="flex items-center justify-end">
         <Button variant="primary" onClick={handleSaveSection} disabled={!hasChanges}>
-          Save
+          {t("common.save")}
         </Button>
       </div>
     </section>

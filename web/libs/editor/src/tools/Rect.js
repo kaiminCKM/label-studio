@@ -1,4 +1,5 @@
 import { types } from "mobx-state-tree";
+import { t } from "@humansignal/core";
 
 import BaseTool, { DEFAULT_DIMENSIONS } from "./Base";
 import ToolMixin from "../mixins/Tool";
@@ -103,7 +104,7 @@ const _Tool = types
   })
   .views((self) => ({
     get viewTooltip() {
-      return "Rectangle";
+      return t("editor.toolbar.toolRegionRect");
     },
     get iconComponent() {
       return self.dynamic ? NodeViews.RectRegionModel.altIcon : NodeViews.RectRegionModel.icon;

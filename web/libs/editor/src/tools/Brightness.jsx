@@ -1,6 +1,7 @@
 import { observer } from "mobx-react";
 import { types } from "mobx-state-tree";
 
+import { useT } from "@humansignal/core";
 import BaseTool from "./Base";
 import Constants from "../core/Constants";
 import ToolMixin from "../mixins/Tool";
@@ -10,11 +11,13 @@ import { Range } from "../common/Range/Range";
 import { SunIcon } from "@humansignal/icons";
 
 const ToolView = observer(({ item }) => {
+  const t = useT();
+
   return (
     <Tool
       active={item.selected}
       ariaLabel="brightness"
-      label="Brightness"
+      label={t("editor.toolbar.toolBrightness")}
       controlsOnHover
       controls={[
         <Range

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import { IconGearNewUI, IconChevronLeft } from "@humansignal/icons";
 import { cn } from "../../utils/bem";
 import { Button } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 import { FieldsButton } from "../Common/FieldsButton";
 import { Icon } from "../Common/Icon/Icon";
 import { Resizer } from "../Common/Resizer/Resizer";
@@ -13,6 +14,7 @@ import "./Label.prefix.css";
 
 // Todo: consider renaming this file to something like LabelingWrapper as it is not a Label component
 const LabelingHeader = ({ SDK, onClick, isExplorerMode }) => {
+  const tr = useT();
   return (
     <div className={cn("label-view").elem("header").mod({ labelStream: !isExplorerMode }).toClassName()}>
       <Space size="large">
@@ -23,12 +25,12 @@ const LabelingHeader = ({ SDK, onClick, isExplorerMode }) => {
             onClick={onClick}
             style={{ fontSize: 18, padding: 0, color: "black" }}
           >
-            Back
+            {tr("datamanager.cell.back")}
           </Button>
         )}
 
         {isExplorerMode ? (
-          <FieldsButton multiSelect={true} icon={<Icon icon={IconGearNewUI} />} title={"Fields"} />
+          <FieldsButton multiSelect={true} icon={<Icon icon={IconGearNewUI} />} title={tr("datamanager.cell.fields")} />
         ) : null}
       </Space>
     </div>

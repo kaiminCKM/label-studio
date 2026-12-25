@@ -1,6 +1,7 @@
 import { Badge, Select, cnm } from "@humansignal/ui";
 import { SparkleIcon } from "@humansignal/icons";
 import { useCallback, useMemo } from "react";
+import { t, useT } from "@humansignal/core";
 
 // ── Adapters ─────────────────────────────────────────────────────────────────
 
@@ -65,7 +66,7 @@ export function columnsToPickerGroups(columns, filterFn) {
     result.push({ key: "__root__", title: null, items: rootItems });
   }
   if (agreementItems.length) {
-    result.push({ key: "__agreement__", title: "Agreement", items: agreementItems });
+    result.push({ key: "__agreement__", title: t("datamanager.filter.group.agreement"), items: agreementItems });
   }
   result.push(...groups.values());
   return result;
@@ -77,9 +78,9 @@ export function columnsToPickerGroups(columns, filterFn) {
  * for items shown in the "Recent" group.
  */
 export function getFilterGroupTitle(field) {
-  if (isAgreementAlias(field.alias)) return "Agreement";
+  if (isAgreementAlias(field.alias)) return t("datamanager.filter.group.agreement");
   if (field.parent) return field.parent.title;
-  return "Task";
+  return t("datamanager.filter.group.task");
 }
 
 /**
@@ -154,17 +155,25 @@ export function filtersToPickerGroups(availableFilters, recentEntries = []) {
       .filter(Boolean);
 
     if (recentItems.length > 0) {
-      result.push({ key: "__recent__", title: "Recent", items: recentItems });
+      result.push({ key: "__recent__", title: t("datamanager.filter.group.recent"), items: recentItems });
     }
   }
 
   // Ungrouped root filters are labelled "Task" so they have a visible section heading.
   // Sort within each semantic group A→Z by title. Recent stays in recency order.
   if (rootItems.length) {
-    result.push({ key: "__root__", title: "Task", items: sortPickerItemsByTitle(rootItems) });
+    result.push({
+      key: "__root__",
+      title: t("datamanager.filter.group.task"),
+      items: sortPickerItemsByTitle(rootItems),
+    });
   }
   if (agreementItems.length) {
-    result.push({ key: "__agreement__", title: "Agreement", items: sortPickerItemsByTitle(agreementItems) });
+    result.push({
+      key: "__agreement__",
+      title: t("datamanager.filter.group.agreement"),
+      items: sortPickerItemsByTitle(agreementItems),
+    });
   }
   for (const group of groups.values()) {
     result.push({ ...group, items: sortPickerItemsByTitle(group.items) });
@@ -191,7 +200,8 @@ function shouldShowBadge(col) {
  * regardless of the underlying readableType.  Returns null for all other columns.
  */
 function agreementBadgeLabel(col) {
-  if (typeof col.alias === "string" && col.alias.startsWith("dimension_agreement_")) return "agreement";
+  if (typeof col.alias === "string" && col.alias.startsWith("dimension_agreement_"))
+    return t("datamanager.filter.agreementBadge");
   return null;
 }
 
@@ -269,6 +279,7 @@ export const searchFilterByLabel = (option, queryString) => {
  * Option content for ColumnPicker: title + icon/tag + EnterpriseBadge.
  */
 export const ColumnPickerOptionContent = ({ option, truncate = false }) => {
+  const tr = useT();
   const { enterpriseBadge, icon, readableType, label, groupTitle } = option ?? {};
   const badge = icon ? (
     <div className="w-3.5 h-3.5 flex items-center justify-center flex-shrink-0 [&_svg]:max-w-full [&_svg]:max-h-full [&_svg]:w-full [&_svg]:h-full">
@@ -294,7 +305,7 @@ export const ColumnPickerOptionContent = ({ option, truncate = false }) => {
       <div className="flex items-center gap-tight flex-shrink-0 pointer-events-none">
         {enterpriseBadge && (
           <Badge variant="gradient" look="ghost" icon={<SparkleIcon weight="bold" />}>
-            Enterprise
+            {tr("datamanager.filter.enterprise")}
           </Badge>
         )}
         {badge}
@@ -354,13 +365,14 @@ export function ColumnPicker({
   onOpen,
   onClose,
 }) {
+  const tr = useT();
   const groups = useMemo(() => {
     if (columns) return columnsToPickerGroups(columns, columnFilter);
     if (availableFilters) return filtersToPickerGroups(availableFilters, recentEntries);
     return [];
     // columnFilter is intentionally omitted from deps — callers must pass a stable reference
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [columns, availableFilters, recentEntries]);
+  }, [columns, availableFilters, recentEntries, tr]);
 
   const flatOptions = useMemo(() => pickerGroupsToFlatOptions(groups), [groups]);
 
@@ -387,7 +399,7 @@ export function ColumnPicker({
       onChange={handleChange}
       multiple={multiple}
       searchable
-      searchPlaceholder="Search columns"
+      searchPlaceholder={tr("datamanager.filter.searchColumns")}
       searchFilter={searchFilterByLabel}
       groupBy="group"
       optionRenderer={ColumnPickerOptionContent}

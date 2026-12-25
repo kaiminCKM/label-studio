@@ -22,6 +22,7 @@ import { SharedStoreMixin } from "../../../mixins/SharedChoiceStore/mixin";
 import VisibilityMixin from "../../../mixins/Visibility";
 import { parseValue } from "../../../utils/data";
 import { isFF } from "../../../utils/feature-flags";
+import { t, useT } from "@humansignal/core";
 import { FF_ECHO_466_TAXONOMY_ANTD_REMOVAL } from "@humansignal/core/lib/utils/feature-flags";
 import ControlBase from "../Base";
 import ClassificationBase from "../ClassificationBase";
@@ -497,7 +498,7 @@ const Model = types
     },
 
     requiredModal() {
-      Infomodal.warning(self.requiredmessage || `Taxonomy "${self.name}" is required.`);
+      Infomodal.warning(self.requiredmessage || t("editor.errors.taxonomyRequired", { name: self.name }));
     },
 
     needsUpdate() {
@@ -545,7 +546,11 @@ const Model = types
       beforeSend() {
         if (self.maxusages && self.selected.length > self.maxusages)
           Infomodal.warning(
-            `The number of options selected (${self.selected.length}) exceed the maximum allowed (${self.maxusages}). To proceed, first unselect excess options for:\r\n • Taxonomy (${self.name})`,
+            t("editor.errors.taxonomyMaxSelected", {
+              count: self.selected.length,
+              max: self.maxusages,
+              name: self.name,
+            }),
           );
       },
     };
@@ -645,6 +650,7 @@ function taxonomyDisplaySelectedFromPaths(selectedPaths, pathSeparator, byPathSt
 }
 
 const HtxTaxonomy = observer(({ item }) => {
+  const translate = useT();
   const items = item.items;
   const pathSep = item.pathseparator;
   const taxonomyItemsByPathKey = useMemo(() => buildTaxonomyItemsByPathKey(items, pathSep), [items, pathSep]);
@@ -695,8 +701,7 @@ const HtxTaxonomy = observer(({ item }) => {
             className="w-full max-w-full"
             data-testid="taxonomy-api-allowAddLabels-warning"
           >
-            Invalid Taxonomy config: `allowAddLabels` cannot be used with `apiUrl`. Add/remove labels is disabled for
-            external taxonomies.
+            {translate("editor.errors.taxonomyAllowAddLabelsWithApi")}
           </Message>
         </div>
       ) : null}

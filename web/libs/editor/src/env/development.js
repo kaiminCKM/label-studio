@@ -5,6 +5,31 @@ import Messages from "../utils/messages";
 import { ClassificationMixed } from "../examples/classification_mixed";
 
 /**
+ * Keep built-in messages dynamic (evaluated on access) while allowing explicit overrides.
+ */
+function mergeMessages(overrides) {
+  const source = overrides ?? {};
+  const messages = {};
+
+  for (const key of Object.keys(Messages)) {
+    if (Object.hasOwn(source, key)) {
+      messages[key] = source[key];
+    } else {
+      Object.defineProperty(messages, key, {
+        enumerable: true,
+        get: () => Messages[key],
+      });
+    }
+  }
+
+  for (const key of Object.keys(source)) {
+    if (!Object.hasOwn(messages, key)) messages[key] = source[key];
+  }
+
+  return messages;
+}
+
+/**
  * Custom Data
  */
 // import { AllTypes } from "../examples/all_types";
@@ -78,7 +103,7 @@ function rootElement(element) {
 function configureApplication(params) {
   const options = {
     settings: params.settings || {},
-    messages: { ...Messages, ...params.messages },
+    messages: mergeMessages(params.messages),
     onSubmitAnnotation: params.onSubmitAnnotation ? params.onSubmitAnnotation : External.onSubmitAnnotation,
     onUpdateAnnotation: params.onUpdateAnnotation ? params.onUpdateAnnotation : External.onUpdateAnnotation,
     onDeleteAnnotation: params.onDeleteAnnotation ? params.onDeleteAnnotation : External.onDeleteAnnotation,

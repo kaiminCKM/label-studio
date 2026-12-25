@@ -14,6 +14,7 @@ import { ModelsPage } from "./Organization/Models/ModelsPage";
 import { PlaceholderPage } from "./Placeholder/PlaceholderPage";
 import { DesignSystemShowcasePage } from "./DesignSystemShowcase/DesignSystemShowcasePage";
 import { pages } from "@humansignal/app-common";
+import { t } from "@humansignal/core";
 
 const withNav = (page, nav) => {
   if (typeof page === "function") {
@@ -34,7 +35,7 @@ const withNav = (page, nav) => {
 const createPlaceholderPage = (path, nav) => ({
   path,
   exact: true,
-  title: nav.title,
+  title: () => t("projects.placeholder.title"),
   component: PlaceholderPage,
   nav,
 });
@@ -42,14 +43,14 @@ const createPlaceholderPage = (path, nav) => ({
 const appPages = [
   withNav(HomePage, {
     section: "home",
-    title: "首页",
+    title: "nav.item.home",
     permission: "dashboard.view",
     icon: IconHome,
     order: 10,
   }),
   withNav(ProjectsPage, {
     section: "data",
-    title: "项目",
+    title: "nav.item.projects",
     permission: "projects.view",
     icon: IconFolder,
     order: 20,
@@ -57,7 +58,7 @@ const appPages = [
   OrganizationPage,
   withNav(ModelsPage, {
     section: "models",
-    title: "模型仓库",
+    title: "nav.item.models",
     permission: "models.view",
     icon: IconModels,
     order: 30,
@@ -65,28 +66,28 @@ const appPages = [
   pages.AccountSettingsPage,
   createPlaceholderPage("/deliveries", {
     section: "deliveries",
-    title: "交付中心",
+    title: "nav.item.deliveries",
     permission: "deliveries.view",
     icon: IconFolderOpen,
     order: 40,
   }),
   createPlaceholderPage("/system/users", {
     section: "system",
-    title: "用户管理",
+    title: "nav.item.users",
     permission: null,
     icon: IconPeople,
     order: 50,
   }),
   createPlaceholderPage("/system/roles", {
     section: "system",
-    title: "角色管理",
+    title: "nav.item.roles",
     permission: null,
     icon: IconUserEdit,
     order: 60,
   }),
   createPlaceholderPage("/system/menus", {
     section: "system",
-    title: "菜单管理",
+    title: "nav.item.menus",
     permission: null,
     icon: IconList,
     order: 70,
@@ -97,7 +98,7 @@ const devPages = [
   {
     path: "/design-system",
     exact: true,
-    title: "设计系统",
+    title: () => t("projects.designSystem.title"),
     component: DesignSystemShowcasePage,
   },
 ];

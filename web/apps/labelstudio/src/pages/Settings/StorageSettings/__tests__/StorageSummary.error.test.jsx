@@ -1,6 +1,10 @@
-import { afterEach, describe, expect, it } from "bun:test";
+import { afterAll, afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { setLocale } from "@humansignal/core";
 import { StorageSummary } from "../StorageSummary";
+
+beforeEach(() => setLocale("en-US"));
+afterAll(() => setLocale("zh-CN"));
 
 // The error log dialog reads the bare `location` in some providers under this app's test setup.
 globalThis.location ??= window.location;

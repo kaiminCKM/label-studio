@@ -6,6 +6,7 @@
  * No Beautiful UI source was copied; colors and spacing use HS design tokens only.
  */
 import type { CSSProperties, HTMLAttributes } from "react";
+import { useT } from "@humansignal/core";
 import { cn } from "../../../utils/utils";
 import { Typography } from "../../typography/typography";
 import styles from "./ai-chat-loading.module.css";
@@ -83,21 +84,23 @@ export function AiChatLoadingIcon({ animation = "dots", className, ...rest }: Ai
 }
 
 export function AiChatLoading({
-  label = "Loading",
+  label,
   animation = "drive",
   elapsed,
   showElapsed,
   className,
   ...rest
 }: AiChatLoadingProps) {
+  const t = useT();
+  const resolvedLabel = label ?? t("ui.aiChat.loading");
   const shouldShowElapsed = showElapsed ?? elapsed != null;
-  const accessibleName = shouldShowElapsed && elapsed ? `${label}, ${elapsed}` : label;
+  const accessibleName = shouldShowElapsed && elapsed ? `${resolvedLabel}, ${elapsed}` : resolvedLabel;
 
   return (
     <div role="status" aria-label={accessibleName} className={cn(styles.root, className)} {...rest}>
       <AiChatLoadingIcon animation={animation} />
       <Typography variant="label" size="small" as="span" className={styles.label} aria-hidden="true">
-        {label}
+        {resolvedLabel}
       </Typography>
       {shouldShowElapsed && elapsed != null ? (
         <Typography variant="label" size="smaller" as="span" className={styles.elapsed}>

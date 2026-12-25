@@ -1,3 +1,4 @@
+import { setLocale } from "@humansignal/core";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { AiChatToolActivity } from "./ai-chat-tool-activity";
 
@@ -6,6 +7,8 @@ const items = [
   { id: "2", label: "Edit schedule", detail: "schedule.tsx", status: "running" as const },
   { id: "3", label: "Draft email", status: "failed" as const },
 ];
+
+beforeEach(() => setLocale("en-US"));
 
 describe("AiChatToolActivity", () => {
   it("renders summary and collapses items by default", () => {

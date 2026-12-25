@@ -2,6 +2,7 @@ import type React from "react";
 import { type FC, type MouseEvent, useCallback, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Toggle } from "@humansignal/ui";
+import { useT } from "@humansignal/core";
 
 import { IconConfig } from "@humansignal/icons";
 import { ControlButton } from "../Controls";
@@ -30,6 +31,7 @@ export const VideoConfigControl: FC<VideoConfigControlProps> = ({
   onLoopTimelineRegionChange,
   minSpeed = MIN_SPEED,
 }) => {
+  const t = useT();
   // Refs for positioning
   const modalRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLDivElement>(null);
@@ -159,21 +161,21 @@ export const VideoConfigControl: FC<VideoConfigControlProps> = ({
         style={{ opacity: 0, position: "fixed" }}
       >
         <div className={styles.scrollContent}>
-          <div className={styles.sectionHeader}>Playback Settings</div>
+          <div className={styles.sectionHeader}>{t("editor.panels.playbackSettings")}</div>
           <Slider
             min={minSpeed}
             max={MAX_SPEED}
             step={0.05}
             value={speed}
-            description={"Playback speed"}
-            info={"Increase or decrease the playback speed"}
+            description={t("editor.panels.playbackSpeed")}
+            info={t("editor.panels.playbackSpeedInfo")}
             onChange={handleChangePlaybackSpeed}
           />
           <div className={styles.toggle}>
             <Toggle
               checked={loopTimelineRegion}
               onChange={(e) => onLoopTimelineRegionChange(e.target.checked)}
-              label="Loop Timeline Regions"
+              label={t("editor.panels.loopTimelineRegions")}
               labelProps={{ size: "small" }}
             />
           </div>
@@ -186,7 +188,11 @@ export const VideoConfigControl: FC<VideoConfigControlProps> = ({
 
   return (
     <div className={styles.videoConfig} ref={buttonRef} onClick={handleContainerClick}>
-      <ControlButton look={configModal ? "filled" : undefined} onClick={handleButtonClick} aria-label="Video settings">
+      <ControlButton
+        look={configModal ? "filled" : undefined}
+        onClick={handleButtonClick}
+        aria-label={t("editor.panels.videoSettings")}
+      >
         {<IconConfig />}
       </ControlButton>
       {configModal && renderModal()}

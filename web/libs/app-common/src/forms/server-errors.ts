@@ -1,4 +1,4 @@
-import { getValidationErrors } from "@humansignal/core";
+import { getValidationErrors, t } from "@humansignal/core";
 
 /** Keys the API uses for an error that belongs to the whole request, not to one field. */
 const GENERAL_KEYS = new Set(["non_field_errors", "detail", "__all__"]);
@@ -61,7 +61,7 @@ export function readServerErrors(result: unknown, isOnScreen: (name: string) => 
 
   const response = isRecord(failure.response) ? failure.response : {};
   const detail = response.detail ?? failure.error;
-  return { fields, message: typeof detail === "string" && detail ? detail : "Could not save. Try again." };
+  return { fields, message: typeof detail === "string" && detail ? detail : t("ui.couldNotSaveTryAgain") };
 }
 
 /** The reason a save failed, as one sentence for a toast: the server's messages without field names, or null. */

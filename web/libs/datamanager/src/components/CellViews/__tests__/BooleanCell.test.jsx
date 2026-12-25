@@ -1,6 +1,9 @@
-import { describe, expect, it } from "bun:test";
+import { beforeEach, describe, expect, it } from "bun:test";
+import { setLocale } from "@humansignal/core";
 import { render } from "@testing-library/react";
 import { BooleanCell, GroundTruth } from "../BooleanCell";
+
+beforeEach(() => setLocale("en-US"));
 
 describe("BooleanCell", () => {
   it.each([

@@ -12,6 +12,7 @@ import "./TaxonomySearch.prefix.css";
 import { cn } from "../../utils/bem";
 import type { AntTaxonomyItem } from "./NewTaxonomy";
 import { debounce } from "@humansignal/core/lib/utils/debounce";
+import { useT } from "@humansignal/core";
 
 type TaxonomySearchProps = {
   treeData: AntTaxonomyItem[];
@@ -24,6 +25,7 @@ export type TaxonomySearchRef = {
 };
 
 const TaxonomySearch = React.forwardRef<TaxonomySearchRef, TaxonomySearchProps>(({ treeData, onChange }, ref) => {
+  const t = useT();
   useImperativeHandle(ref, (): TaxonomySearchRef => {
     return {
       resetValue() {
@@ -127,7 +129,7 @@ const TaxonomySearch = React.forwardRef<TaxonomySearchRef, TaxonomySearchProps>(
         // to prevent selected items from being deleted
         if (e.key === "Backspace" || e.key === "Delete") e.stopPropagation();
       }}
-      placeholder={"Search"}
+      placeholder={t("common.search")}
       data-testid={"taxonomy-search"}
       name={"taxonomy-search-input"}
       className={cn("taxonomy-search-input").toClassName()}

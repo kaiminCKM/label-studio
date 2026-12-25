@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "mobx-react";
+import { setLocale } from "@humansignal/core";
 
 mockModule("../Toolbar", () => {
   const actual = requireActual("../Toolbar");
@@ -25,6 +26,8 @@ mockModule("../Tool", () => ({
 const mockStore = { autoAnnotation: false };
 
 describe("Toolbar", () => {
+  beforeEach(() => setLocale("en-US"));
+
   it("renders with empty tools", () => {
     const { container } = render(
       <Provider store={mockStore}>
